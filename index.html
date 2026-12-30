@@ -3028,7 +3028,7 @@ function runGrowthAnimation(birthYear, regDisplay, name, onDone) {
     birthYear,
     durationMs: 6200,
     phases: [
-      { at: 0.00, pill: "出生",   title: `來到${regDisplay}`,       sub: `${birthYear} 年，故事開始` },
+      { at: 0.00, pill: "出生",   title: `出生於${regDisplay}`,     sub: `${birthYear} 年，故事開始` },
       { at: 0.22, pill: "幼兒園", title: "第一次背起書包",         sub: "對世界充滿好奇的年紀" },
       { at: 0.40, pill: "國小",   title: "操場與暑假作業",         sub: "長大好像是很遙遠的事" },
       { at: 0.60, pill: "國中",   title: `晚自習與${examLabel}`,   sub: "開始知道分數有重量" },
@@ -3126,6 +3126,29 @@ function renderStage0(root) {
   const saved = loadState();
   const hasResume = saved && saved.stage >= 1 && saved.stage <= 9 && saved.player && saved.player.name;
 
+  const savedDate = (state.player.birthDate || "1995-05-15").split("-");
+  const initY = clamp(Number(savedDate[0]) || 1995, 1982, 2008);
+  const initM = clamp(Number(savedDate[1]) || 5, 1, 12);
+  const initD = clamp(Number(savedDate[2]) || 15, 1, 31);
+  const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
+  const buildDayOpts = (y, m, selectedD) => {
+    const maxD = daysInMonth(y, m);
+    const d = clamp(selectedD, 1, maxD);
+    let html = "";
+    for (let i = 1; i <= maxD; i++) {
+      html += `<option value="${String(i).padStart(2, "0")}" ${i === d ? "selected" : ""}>${i} 日</option>`;
+    }
+    return html;
+  };
+  let yearOpts = "";
+  for (let y = 1982; y <= 2008; y++) {
+    yearOpts += `<option value="${y}" ${y === initY ? "selected" : ""}>${y} 年</option>`;
+  }
+  let monthOpts = "";
+  for (let m = 1; m <= 12; m++) {
+    monthOpts += `<option value="${String(m).padStart(2, "0")}" ${m === initM ? "selected" : ""}>${m} 月</option>`;
+  }
+
   root.innerHTML = `
     <section class="hero-section">
       <h1 class="hero-title">人生如果有如果</h1>
@@ -3139,8 +3162,12 @@ function renderStage0(root) {
           <input id="inp-name" class="input" type="text" maxlength="20" placeholder="輸入你的姓名" value="${escapeHtml(state.player.name)}" required />
         </div>
         <div class="field">
-          <label for="inp-birth">出生日期</label>
-          <input id="inp-birth" class="input num" type="date" min="1982-01-01" max="2008-12-31" value="${escapeHtml(state.player.birthDate || "1995-05-15")}" required />
+          <label for="inp-birth-y">出生日期</label>
+          <div style="display:grid;grid-template-columns:1.25fr 0.9fr 0.9fr;gap:8px;width:100%;min-width:0;">
+            <select id="inp-birth-y" class="select num" aria-label="出生年份">${yearOpts}</select>
+            <select id="inp-birth-m" class="select num" aria-label="出生月份">${monthOpts}</select>
+            <select id="inp-birth-d" class="select num" aria-label="出生日期">${buildDayOpts(initY, initM, initD)}</select>
+          </div>
         </div>
         <div class="field">
           <label for="inp-region">出生地點</label>
@@ -3157,6 +3184,16 @@ function renderStage0(root) {
       </form>
     </section>
   `;
+
+  const selY = document.getElementById("inp-birth-y");
+  const selM = document.getElementById("inp-birth-m");
+  const selD = document.getElementById("inp-birth-d");
+  const syncDays = () => {
+    const curD = Number(selD.value) || 1;
+    selD.innerHTML = buildDayOpts(Number(selY.value), Number(selM.value), curD);
+  };
+  selY.addEventListener("change", syncDays);
+  selM.addEventListener("change", syncDays);
 
   const selRegion = document.getElementById("inp-region");
   const customWrap = document.getElementById("custom-region-wrap");
@@ -3177,8 +3214,10 @@ function renderStage0(root) {
   document.getElementById("form-start").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("inp-name").value.trim() || "旅人";
-    const birthDate = document.getElementById("inp-birth").value || "1995-05-15";
-    const birthYear = clamp(Number(birthDate.split("-")[0]) || 1995, 1982, 2008);
+    const birthYear = clamp(Number(selY.value) || 1995, 1982, 2008);
+    const birthMonth = selM.value || "05";
+    const birthDay = selD.value || "15";
+    const birthDate = `${birthYear}-${birthMonth}-${birthDay}`;
     const region = selRegion.value;
     const customRegion = document.getElementById("inp-custom-region").value.trim();
     const regDisplay = region === "其他" ? (customRegion || "其他地區") : region;
