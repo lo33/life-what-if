@@ -2009,17 +2009,6 @@
       </div>
       <button type="button" class="audio-btn is-on" id="btn-audio-toggle">音樂：開</button>
     </div>
-    <div class="topbar-actions">
-      <button type="button" class="nav-chip" id="btn-open-invest">
-        投資市場 <span id="badge-invest" class="badge-dot hidden">0</span>
-      </button>
-      <button type="button" class="nav-chip" id="btn-open-house">
-        買房置產 <span id="badge-house" class="badge-dot hidden">0</span>
-      </button>
-      <button type="button" class="nav-chip" id="btn-open-family">
-        家庭規劃 <span id="badge-family" class="badge-dot hidden">0</span>
-      </button>
-    </div>
   </header>
 
   <main id="app-root" class="app-main"></main>
@@ -2869,13 +2858,45 @@ function matchCustomCompany(name) {
   const clean = (name || "").trim();
   const lower = clean.toLowerCase();
   if (clean) {
+    // 頂級全球 AI / 晶片 / 美商巨頭（含 RSU 與分紅總薪酬基準）
+    const globalTechPresets = [
+      { kws: ["nvda", "nvidia", "輝達"], id: "nvda_global", sector: "半導體與科技", baseSalary: 290, growthRate: 0.095, bonusFactor: 1.85, workStress: 72, scarcity: 98, stability: 84, globalTech: true },
+      { kws: ["openai", "anthropic"], id: "openai_global", sector: "半導體與科技", baseSalary: 320, growthRate: 0.100, bonusFactor: 1.85, workStress: 78, scarcity: 99, stability: 65, globalTech: true },
+      { kws: ["meta", "facebook", "fb"], id: "meta_global", sector: "半導體與科技", baseSalary: 265, growthRate: 0.074, bonusFactor: 1.60, workStress: 70, scarcity: 94, stability: 76, globalTech: true },
+      { kws: ["broadcom", "博通"], id: "avgo_global", sector: "半導體與科技", baseSalary: 255, growthRate: 0.082, bonusFactor: 1.70, workStress: 70, scarcity: 94, stability: 82, globalTech: true },
+      { kws: ["apple", "蘋果", "aapl"], id: "aapl_global", sector: "半導體與科技", baseSalary: 245, growthRate: 0.070, bonusFactor: 1.50, workStress: 66, scarcity: 95, stability: 86, globalTech: true },
+      { kws: ["netflix", "網飛", "nflx"], id: "nflx_global", sector: "半導體與科技", baseSalary: 280, growthRate: 0.072, bonusFactor: 1.40, workStress: 72, scarcity: 92, stability: 75, globalTech: true },
+      { kws: ["amazon", "aws", "亞馬遜", "amzn"], id: "amzn_global", sector: "半導體與科技", baseSalary: 235, growthRate: 0.070, bonusFactor: 1.48, workStress: 74, scarcity: 92, stability: 78, globalTech: true },
+      { kws: ["amd", "超微"], id: "amd_global", sector: "半導體與科技", baseSalary: 225, growthRate: 0.080, bonusFactor: 1.58, workStress: 68, scarcity: 93, stability: 80, globalTech: true },
+      { kws: ["tesla", "特斯拉", "tsla"], id: "tsla_global", sector: "半導體與科技", baseSalary: 225, growthRate: 0.078, bonusFactor: 1.55, workStress: 80, scarcity: 91, stability: 70, globalTech: true },
+      { kws: ["qualcomm", "高通", "qcom"], id: "qcom_global", sector: "半導體與科技", baseSalary: 195, growthRate: 0.064, bonusFactor: 1.40, workStress: 66, scarcity: 90, stability: 82, globalTech: false },
+      { kws: ["intel", "英特爾"], id: "intc_global", sector: "半導體與科技", baseSalary: 175, growthRate: 0.052, bonusFactor: 1.25, workStress: 64, scarcity: 86, stability: 74, globalTech: false }
+    ];
+    for (const gp of globalTechPresets) {
+      if (gp.kws.some(k => lower.includes(k))) {
+        return {
+          id: gp.id,
+          name: clean,
+          sector: gp.sector,
+          baseSalary: gp.baseSalary,
+          growthRate: gp.growthRate,
+          bonusFactor: gp.bonusFactor,
+          workStress: gp.workStress,
+          scarcity: gp.scarcity,
+          stability: gp.stability,
+          globalTech: gp.globalTech,
+          isCustom: false
+        };
+      }
+    }
+
     // 優先比對內建指標企業（避免玩家手打「台積電」卻被歸類成一般企業基準）
     const presetAliases = [
       { id: "tsmc",   kws: ["台積", "tsmc"] },
-      { id: "mtk",    kws: ["聯發", "mtk"] },
+      { id: "mtk",    kws: ["聯發", "mtk", "瑞昱", "聯詠", "群聯", "novatek", "realtek"] },
       { id: "asml",   kws: ["asml", "艾司摩爾"] },
-      { id: "google", kws: ["google", "谷歌"] },
-      { id: "msft",   kws: ["微軟", "microsoft"] },
+      { id: "google", kws: ["google", "谷歌", "googl", "alphabet"] },
+      { id: "msft",   kws: ["微軟", "microsoft", "msft"] },
       { id: "honhai", kws: ["鴻海", "foxconn", "富士康"] },
       { id: "quanta", kws: ["廣達", "quanta"] },
       { id: "esun",   kws: ["玉山"] },
@@ -2896,7 +2917,7 @@ function matchCustomCompany(name) {
     if (direct) return { ...direct, name: clean, isCustom: false };
   }
   for (const rule of GAME_DATA.customCompanyRules) {
-    if (rule.keywords.length && rule.keywords.some(kw => clean.includes(kw))) {
+    if (rule.keywords.length && rule.keywords.some(kw => lower.includes(kw.toLowerCase()))) {
       return { id: "custom_" + Date.now(), name: clean || "自訂企業", ...rule, isCustom: true };
     }
   }
@@ -3102,9 +3123,10 @@ function evaluateStartupOutcome(industryId, startYear, stats, majorCluster, work
 
 // 隱藏職場篩選邏輯（平時不顯示給玩家，僅於投遞知名企業時觸發）
 const FAMOUS_TIER_S_KEYWORDS = [
-  "台積", "TSMC", "聯發", "MTK", "輝達", "NVIDIA", "Google", "蘋果", "Apple",
-  "微軟", "Microsoft", "Meta", "Amazon", "亞馬遜", "ASML", "高通", "Qualcomm",
-  "AMD", "Intel", "瑞昱", "聯詠", "大立光", "麥肯錫", "BCG", "高盛", "摩根",
+  "台積", "TSMC", "聯發", "MTK", "輝達", "NVIDIA", "NVDA", "Google", "蘋果", "Apple",
+  "微軟", "Microsoft", "Meta", "Facebook", "Amazon", "亞馬遜", "AWS", "ASML", "高通", "Qualcomm",
+  "AMD", "Intel", "OpenAI", "Anthropic", "Broadcom", "博通", "Netflix", "Tesla", "特斯拉",
+  "瑞昱", "聯詠", "群聯", "大立光", "麥肯錫", "BCG", "高盛", "摩根",
   "JPMorgan", "台大醫院", "長庚", "榮總"
 ];
 const FAMOUS_TIER_A_KEYWORDS = [
@@ -3396,17 +3418,33 @@ function updateTopbar() {
   document.getElementById("sb-age").textContent = String(getCurrentAge());
 
   const bi = document.getElementById("badge-invest");
-  bi.textContent = state.investments.length;
-  bi.classList.toggle("hidden", state.investments.length === 0);
+  if (bi) {
+    bi.textContent = state.investments.length;
+    bi.classList.toggle("hidden", state.investments.length === 0);
+  }
 
   const bh = document.getElementById("badge-house");
-  bh.textContent = state.properties.length;
-  bh.classList.toggle("hidden", state.properties.length === 0);
+  if (bh) {
+    bh.textContent = state.properties.length;
+    bh.classList.toggle("hidden", state.properties.length === 0);
+  }
 
   const famCnt = (state.family.married ? 1 : 0) + calcTotalChildrenCount(state.family);
   const bf = document.getElementById("badge-family");
-  bf.textContent = famCnt;
-  bf.classList.toggle("hidden", famCnt === 0);
+  if (bf) {
+    bf.textContent = famCnt;
+    bf.classList.toggle("hidden", famCnt === 0);
+  }
+
+  const bbInfo = document.getElementById("bb-info");
+  if (bbInfo) {
+    if (state.stage === 8.2) bbInfo.textContent = `已紀錄 ${state.investments.length} 筆投資`;
+    else if (state.stage === 8.5) bbInfo.textContent = `已紀錄 ${state.properties.length} 間房產`;
+    else if (state.stage === 8.8) {
+      const kids = calcTotalChildrenCount(state.family);
+      bbInfo.textContent = state.family.married ? `${state.family.marriageAge} 歲婚・${kids} 子` : (kids > 0 ? `單身・${kids} 子` : "黃金單身");
+    }
+  }
 
   const ab = document.getElementById("btn-audio-toggle");
   if (ab) {
@@ -3818,6 +3856,9 @@ function render() {
     case 6: renderStage6(root); break;
     case 7: renderStage7(root); break;
     case 8: renderStage8(root); break;
+    case 8.2: renderStageInvest(root); break;
+    case 8.5: renderStageHouse(root); break;
+    case 8.8: renderStageFamily(root); break;
     case 9: renderSummary(root); break;
     default: renderStage0(root);
   }
@@ -4584,15 +4625,75 @@ function renderStage7(root) {
 /* 工作前幾年 */
 const WORK_LABELS = ["專業深耕與工作衝刺", "跨部門人脈與向上管理", "進修與轉職準備", "家庭／伴侶與社交", "運動休息與生活健康"];
 
+function finalizeTo2027() {
+  const startYearForAnim = state.currentYear;
+  const [focus, manage, upskill, familyPct, healthPct] = state.choices.workAlloc;
+  const compObj = state.choices.company || GAME_DATA.companies[0];
+  state.currentYear = 2027;
+
+  const salBoost = 1 + (focus * 0.0055 + manage * 0.0042 + upskill * 0.0048) - (100 - focus - manage - upskill) * 0.0012;
+  const finalSal = Math.max(40, Math.round(state.stats.annualSalary * salBoost));
+  state.cash += Math.round((finalSal - state.stats.annualSalary) * Math.max(1, Math.min(5, state.choices.workYearsPre || 1)) * 0.32);
+  state.stats.annualSalary = finalSal;
+
+  state.stats.career = clamp(Math.round(state.stats.career * 0.55 + focus * 0.55 + manage * 0.48 + upskill * 0.42 + compObj.scarcity * 0.22 - (state.choices.forcedHire ? 7 : 0)), 25, 99);
+  state.stats.scarcity = clamp(Math.round(compObj.scarcity * 0.6 + upskill * 0.5 + focus * 0.35), 30, 99);
+
+  // 若玩家選擇「自行創業」，依產業歷史景氣視窗、學經歷與投入計算到 2027 的創業結果
+  if (state.choices.startup) {
+    const majorObj = findMajorById(state.choices.gradMajorId || state.choices.majorId);
+    const result = evaluateStartupOutcome(
+      state.choices.startup.industryId,
+      state.choices.startup.startYear,
+      state.stats,
+      majorObj ? majorObj.cluster : null,
+      state.choices.workAlloc
+    );
+    state.choices.startup = result;
+    state.cash += result.cashDelta;
+    state.stats.annualSalary = result.annualSalary;
+    if (result.outcome === "大獲成功") {
+      state.stats.career = clamp(state.stats.career + 16, 40, 99);
+    } else if (result.outcome === "創業失敗") {
+      state.stats.career = clamp(state.stats.career - 12, 25, 99);
+    }
+    state.timeline.push({
+      year: 2027,
+      title: `創業結果：${result.outcome}`,
+      sub: `${result.industryName}・${result.timingLabel}`
+    });
+  } else {
+    state.timeline.push({ year: 2027, title: "來到 2027 年", sub: `年薪 ${fmt(finalSal)} 萬` });
+  }
+
+  state.stats._baseRelBeforeFinal = state.stats.relationship;
+  state.stats._baseHealthBeforeFinal = state.stats.health;
+
+  const kids = calcTotalChildrenCount(state.family);
+  const marriedBonus = state.family.married ? 20 : 0;
+  const childBonus = Math.min(18, kids * 9);
+  const ageBonus = (state.family.married && state.family.marriageAge >= 25 && state.family.marriageAge <= 36) ? 6 : 0;
+  state.stats.relationship = clamp(Math.round(state.stats._baseRelBeforeFinal * 0.55 + familyPct * 0.72 + marriedBonus + childBonus + ageBonus - (focus > 45 ? 6 : 0)), 15, 99);
+
+  state.stats.health = clamp(Math.round(state.stats._baseHealthBeforeFinal * 0.58 + healthPct * 0.76 - (compObj.workStress - 45) * 0.32 - state.properties.length * 4 - Math.min(12, kids * 3.5) - (focus > 45 ? 5 : 0)), 18, 99);
+
+  syncFamilyCashFlow(true);
+  recordNetWorthPoint();
+  state.stage = 9;
+  ui.resultTab = "overview";
+  Sound.confirm();
+  saveState();
+
+  runTimeFliesAnimation(startYearForAnim, () => {
+    render();
+    window.scrollTo({ top: 0 });
+  });
+}
+
 function renderStage8(root) {
   const startAge = getCurrentAge();
   const endAge = getAgeIn2027();
   root.innerHTML = `
-    <div class="callout-gold">
-      <div class="callout-gold-text">
-        最後機會：點擊上方<strong>「投資市場」</strong>、<strong>「買房置產」</strong>或<strong>「家庭規劃」</strong>調整你的人生配置。
-      </div>
-    </div>
     <div class="card">
       ${renderHeader(`${startAge}–${endAge} 歲`, "工作前幾年")}
       <div id="alloc-work"></div>
@@ -4600,73 +4701,96 @@ function renderStage8(root) {
   `;
   renderCleanAllocation("alloc-work", WORK_LABELS, "workAlloc");
 
-  const finalizeTo2027 = () => {
-    const startYearForAnim = state.currentYear;
-    const [focus, manage, upskill, familyPct, healthPct] = state.choices.workAlloc;
-    const compObj = state.choices.company || GAME_DATA.companies[0];
-    state.currentYear = 2027;
-
-    const salBoost = 1 + (focus * 0.0055 + manage * 0.0042 + upskill * 0.0048) - (100 - focus - manage - upskill) * 0.0012;
-    const finalSal = Math.max(40, Math.round(state.stats.annualSalary * salBoost));
-    state.cash += Math.round((finalSal - state.stats.annualSalary) * Math.max(1, Math.min(5, state.choices.workYearsPre || 1)) * 0.32);
-    state.stats.annualSalary = finalSal;
-
-    state.stats.career = clamp(Math.round(state.stats.career * 0.55 + focus * 0.55 + manage * 0.48 + upskill * 0.42 + compObj.scarcity * 0.22 - (state.choices.forcedHire ? 7 : 0)), 25, 99);
-    state.stats.scarcity = clamp(Math.round(compObj.scarcity * 0.6 + upskill * 0.5 + focus * 0.35), 30, 99);
-
-    // 若玩家選擇「自行創業」，依產業歷史景氣視窗、學經歷與投入計算到 2027 的創業結果
-    if (state.choices.startup) {
-      const majorObj = findMajorById(state.choices.gradMajorId || state.choices.majorId);
-      const result = evaluateStartupOutcome(
-        state.choices.startup.industryId,
-        state.choices.startup.startYear,
-        state.stats,
-        majorObj ? majorObj.cluster : null,
-        state.choices.workAlloc
-      );
-      state.choices.startup = result;
-      state.cash += result.cashDelta;
-      state.stats.annualSalary = result.annualSalary;
-      if (result.outcome === "大獲成功") {
-        state.stats.career = clamp(state.stats.career + 16, 40, 99);
-      } else if (result.outcome === "創業失敗") {
-        state.stats.career = clamp(state.stats.career - 12, 25, 99);
-      }
-      state.timeline.push({
-        year: 2027,
-        title: `創業結果：${result.outcome}`,
-        sub: `${result.industryName}・${result.timingLabel}`
-      });
-    } else {
-      state.timeline.push({ year: 2027, title: "來到 2027 年", sub: `年薪 ${fmt(finalSal)} 萬` });
-    }
-
-    state.stats._baseRelBeforeFinal = state.stats.relationship;
-    state.stats._baseHealthBeforeFinal = state.stats.health;
-
-    const kids = calcTotalChildrenCount(state.family);
-    const marriedBonus = state.family.married ? 20 : 0;
-    const childBonus = Math.min(18, kids * 9);
-    const ageBonus = (state.family.married && state.family.marriageAge >= 25 && state.family.marriageAge <= 36) ? 6 : 0;
-    state.stats.relationship = clamp(Math.round(state.stats._baseRelBeforeFinal * 0.55 + familyPct * 0.72 + marriedBonus + childBonus + ageBonus - (focus > 45 ? 6 : 0)), 15, 99);
-
-    state.stats.health = clamp(Math.round(state.stats._baseHealthBeforeFinal * 0.58 + healthPct * 0.76 - (compObj.workStress - 45) * 0.32 - state.properties.length * 4 - Math.min(12, kids * 3.5) - (focus > 45 ? 5 : 0)), 18, 99);
-
-    syncFamilyCashFlow(true);
-    recordNetWorthPoint();
-    state.stage = 9;
-    ui.resultTab = "overview";
+  setBottomBar("接下來安排投資、買房與家庭", "下一步：投資市場 →", () => {
     Sound.confirm();
+    state.stage = 8.2;
     saveState();
+    render();
+    window.scrollTo({ top: 0 });
+  });
+}
 
-    runTimeFliesAnimation(startYearForAnim, () => {
-      render();
-      window.scrollTo({ top: 0 });
-    });
-  };
+function renderStageInvest(root) {
+  root.innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <span class="step-kicker">人生配置 1 / 3</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-work" style="min-height:30px;padding:2px 10px;font-size:12px;">← 工作分配</button>
+      </div>
+      <h2 class="stage-title" style="margin-bottom:4px;">投資市場</h2>
+      <p class="stage-desc" style="margin-bottom:14px;">選擇年份、標的與投入金額；暫不投資也可以直接下一步。</p>
+      <div id="inline-invest-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  `;
+  renderInvestModal(document.getElementById("inline-invest-body"));
+  document.getElementById("btn-back-work").addEventListener("click", () => {
+    Sound.click();
+    state.stage = 8;
+    saveState();
+    render();
+    window.scrollTo({ top: 0 });
+  });
+  setBottomBar(`已紀錄 ${state.investments.length} 筆投資`, "下一步：買房置產 →", () => {
+    Sound.confirm();
+    state.stage = 8.5;
+    saveState();
+    render();
+    window.scrollTo({ top: 0 });
+  });
+}
 
-  setBottomBar("準備好了嗎", "活到現在 →", () => {
-    openPre2027ReminderSheet(finalizeTo2027);
+function renderStageHouse(root) {
+  root.innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <span class="step-kicker">人生配置 2 / 3</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-invest" style="min-height:30px;padding:2px 10px;font-size:12px;">← 投資市場</button>
+      </div>
+      <h2 class="stage-title" style="margin-bottom:4px;">買房置產</h2>
+      <p class="stage-desc" style="margin-bottom:14px;">挑選購屋年份、地點與房型；暫不買房也可以直接下一步。</p>
+      <div id="inline-house-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  `;
+  renderHouseModal(document.getElementById("inline-house-body"));
+  document.getElementById("btn-back-invest").addEventListener("click", () => {
+    Sound.click();
+    state.stage = 8.2;
+    saveState();
+    render();
+    window.scrollTo({ top: 0 });
+  });
+  setBottomBar(`已紀錄 ${state.properties.length} 間房產`, "下一步：家庭規劃 →", () => {
+    Sound.confirm();
+    state.stage = 8.8;
+    saveState();
+    render();
+    window.scrollTo({ top: 0 });
+  });
+}
+
+function renderStageFamily(root) {
+  const kids = calcTotalChildrenCount(state.family);
+  root.innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <span class="step-kicker">人生配置 3 / 3</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-back-house" style="min-height:30px;padding:2px 10px;font-size:12px;">← 買房置產</button>
+      </div>
+      <h2 class="stage-title" style="margin-bottom:4px;">家庭規劃</h2>
+      <p class="stage-desc" style="margin-bottom:14px;">設定感情狀態與生育計畫，完成後就能看到你的 2027 人生檔案。</p>
+      <div id="inline-family-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  `;
+  renderFamilyModal(document.getElementById("inline-family-body"));
+  document.getElementById("btn-back-house").addEventListener("click", () => {
+    Sound.click();
+    state.stage = 8.5;
+    saveState();
+    render();
+    window.scrollTo({ top: 0 });
+  });
+  setBottomBar(state.family.married ? `${state.family.marriageAge} 歲婚・${kids} 子` : (kids > 0 ? `單身・${kids} 子` : "黃金單身"), "活到現在 →", () => {
+    finalizeTo2027();
   });
 }
 
@@ -4735,6 +4859,16 @@ function getRealisticSalaryFloor(roleInfo, compObj) {
   const idx = roleInfo.levelIdx || 0;
   const sector = compObj.sector || "一般企業基準";
   const tier = getCompanyTier(compObj);
+  const nm = (compObj.name || "").toLowerCase();
+  const isGlobalTech = !!compObj.globalTech || [
+    "nvda", "nvidia", "輝達", "openai", "anthropic", "meta", "facebook",
+    "google", "alphabet", "apple", "蘋果", "broadcom", "博通", "amd", "超微",
+    "amazon", "aws", "亞馬遜", "netflix", "網飛", "tesla", "特斯拉"
+  ].some(k => nm.includes(k));
+  if (isGlobalTech) {
+    const floorTable = [260, 380, 560, 820, 1250, 1900, 2900, 4500, 6800];
+    return floorTable[Math.min(idx, floorTable.length - 1)] || 260;
+  }
   if (sector === "半導體與科技" && tier === 2) {
     const floorTable = [155, 225, 315, 440, 620, 880, 1250, 1900, 2600];
     return floorTable[Math.min(idx, floorTable.length - 1)] || 155;
@@ -5254,9 +5388,9 @@ function renderSummary(root) {
   const port = computePortfolioAt(2027);
   const age = getAgeIn2027();
   let comp = state.choices.company;
-  if (comp && comp.isCustom && comp.name && !comp.isStartup) {
+  if (comp && comp.name && !comp.isStartup && (comp.isCustom || comp.sector === "一般企業基準")) {
     const resolvedComp = matchCustomCompany(comp.name);
-    if (!resolvedComp.isCustom) {
+    if (!resolvedComp.isCustom || resolvedComp.sector !== "一般企業基準") {
       comp = resolvedComp;
       state.choices.company = resolvedComp;
     }
@@ -6194,7 +6328,7 @@ function closeModal(id) {
   }
 }
 
-function renderInvestModal() {
+function renderInvestModal(containerEl = null) {
   const { minYear, maxYear } = getTimelineYearBounds();
   const years = [];
   for (let y = minYear; y <= maxYear; y++) years.push(y);
@@ -6208,9 +6342,14 @@ function renderInvestModal() {
   const active = available.find(a => a.id === ui.investSelectedAssetId);
   const buyIdx = active ? active.multipliers[buyYear] : 0;
 
-  document.getElementById("invest-modal-sub").textContent = "選擇年份、標的與投入金額";
+  if (!containerEl) {
+    const subEl = document.getElementById("invest-modal-sub");
+    if (subEl) subEl.textContent = "選擇年份、標的與投入金額";
+  }
 
-  const body = document.getElementById("invest-modal-body");
+  const body = containerEl || document.getElementById("invest-modal-body");
+  if (!body) return;
+  const rerender = () => renderInvestModal(containerEl);
   body.innerHTML = `
     <div class="section-box">
       <div class="field">
@@ -6264,14 +6403,14 @@ function renderInvestModal() {
   document.getElementById("sel-invest-year").addEventListener("change", (e) => {
     Sound.click();
     ui.investBuyYear = Number(e.target.value);
-    renderInvestModal();
+    rerender();
   });
 
   body.querySelectorAll("[data-aid]").forEach(btn => {
     btn.addEventListener("click", () => {
       Sound.click();
       ui.investSelectedAssetId = btn.dataset.aid;
-      renderInvestModal();
+      rerender();
     });
   });
 
@@ -6294,7 +6433,7 @@ function renderInvestModal() {
       Sound.confirm();
       refreshAfterLifeEdit();
       showToast(`已紀錄 ${buyYear} 年 ${active.name} ${fmt(amount)} 萬`);
-      renderInvestModal();
+      rerender();
     });
   }
 
@@ -6306,7 +6445,7 @@ function renderInvestModal() {
       state.investments.splice(idx, 1);
       Sound.click();
       refreshAfterLifeEdit();
-      renderInvestModal();
+      rerender();
     });
   });
 }
@@ -6314,7 +6453,7 @@ function renderInvestModal() {
 /* ==========================================================================
    Bottom Sheet Modal 2：買房置產（年份、地點、房型等級）
    ========================================================================== */
-function renderHouseModal() {
+function renderHouseModal(containerEl = null) {
   const { minYear, maxYear } = getTimelineYearBounds();
   const years = [];
   for (let y = minYear; y <= maxYear; y++) years.push(y);
@@ -6330,9 +6469,14 @@ function renderHouseModal() {
   const loanAmt = totalPrice - downPay;
   const monthly = calcMortgagePaymentMonthly(loanAmt, GAME_DATA.housing.mortgageRate, GAME_DATA.housing.mortgageYears);
 
-  document.getElementById("house-modal-sub").textContent = "選擇年份、地點與房型";
+  if (!containerEl) {
+    const subEl = document.getElementById("house-modal-sub");
+    if (subEl) subEl.textContent = "選擇年份、地點與房型";
+  }
 
-  const body = document.getElementById("house-modal-body");
+  const body = containerEl || document.getElementById("house-modal-body");
+  if (!body) return;
+  const rerender = () => renderHouseModal(containerEl);
   body.innerHTML = `
     <div class="section-box">
       <div class="field">
@@ -6383,7 +6527,7 @@ function renderHouseModal() {
   document.getElementById("sel-house-year").addEventListener("change", (e) => {
     Sound.click();
     ui.houseBuyYear = Number(e.target.value);
-    renderHouseModal();
+    rerender();
   });
   document.getElementById("inp-h-dist").addEventListener("input", (e) => {
     ui.houseDistrict = e.target.value;
@@ -6391,13 +6535,13 @@ function renderHouseModal() {
   document.getElementById("sel-h-type").addEventListener("change", (e) => {
     Sound.click();
     ui.houseTypeId = e.target.value;
-    renderHouseModal();
+    rerender();
   });
   body.querySelectorAll("[data-hd]").forEach(btn => {
     btn.addEventListener("click", () => {
       Sound.click();
       ui.houseDistrict = btn.dataset.hd;
-      renderHouseModal();
+      rerender();
     });
   });
 
@@ -6420,7 +6564,7 @@ function renderHouseModal() {
     Sound.confirm();
     refreshAfterLifeEdit();
     showToast(`已紀錄 ${buyYear} 年 ${r.label} ${hType.name}`);
-    renderHouseModal();
+    rerender();
   });
 
   body.querySelectorAll("[data-undo-house]").forEach(btn => {
@@ -6431,7 +6575,7 @@ function renderHouseModal() {
       state.properties.splice(idx, 1);
       Sound.click();
       refreshAfterLifeEdit();
-      renderHouseModal();
+      rerender();
     });
   });
 }
@@ -6439,14 +6583,19 @@ function renderHouseModal() {
 /* ==========================================================================
    Bottom Sheet Modal 3：家庭規劃（黃金單身 / 結婚、幾歲生小孩）
    ========================================================================== */
-function renderFamilyModal() {
+function renderFamilyModal(containerEl = null) {
   const f = state.family;
   const maxAge = Math.max(18, 2027 - state.player.birthYear);
   const totalKids = calcTotalChildrenCount(f);
 
-  document.getElementById("family-modal-sub").textContent = "設定你的感情與生育規劃";
+  if (!containerEl) {
+    const subEl = document.getElementById("family-modal-sub");
+    if (subEl) subEl.textContent = "設定你的感情與生育規劃";
+  }
 
-  const body = document.getElementById("family-modal-body");
+  const body = containerEl || document.getElementById("family-modal-body");
+  if (!body) return;
+  const rerender = () => renderFamilyModal(containerEl);
   body.innerHTML = `
     <div class="section-box">
       <div class="section-title">
@@ -6509,21 +6658,21 @@ function renderFamilyModal() {
   document.getElementById("btn-f-single").addEventListener("click", () => {
     Sound.click();
     f.married = false; f.marriageYear = null;
-    syncFamilyCashFlow(true); refreshAfterLifeEdit(); showToast("已設為黃金單身"); renderFamilyModal();
+    syncFamilyCashFlow(true); refreshAfterLifeEdit(); showToast("已設為黃金單身"); rerender();
   });
   document.getElementById("btn-f-married").addEventListener("click", () => {
     Sound.click();
     f.married = true;
     f.marriageAge = clamp(f.marriageAge || 29, 18, maxAge);
     f.marriageYear = clamp(state.player.birthYear + f.marriageAge, state.player.birthYear + 18, 2027);
-    syncFamilyCashFlow(true); refreshAfterLifeEdit(); showToast(`已紀錄 ${f.marriageAge} 歲結婚`); renderFamilyModal();
+    syncFamilyCashFlow(true); refreshAfterLifeEdit(); showToast(`已紀錄 ${f.marriageAge} 歲結婚`); rerender();
   });
   const inpMA = document.getElementById("inp-f-mage");
   if (inpMA) {
     inpMA.addEventListener("change", () => {
       f.marriageAge = clamp(Math.round(Number(inpMA.value) || 29), 18, maxAge);
       f.marriageYear = clamp(state.player.birthYear + f.marriageAge, state.player.birthYear + 18, 2027);
-      syncFamilyCashFlow(true); refreshAfterLifeEdit(); renderFamilyModal();
+      syncFamilyCashFlow(true); refreshAfterLifeEdit(); rerender();
     });
   }
   document.getElementById("btn-f-addc").addEventListener("click", () => {
@@ -6533,19 +6682,19 @@ function renderFamilyModal() {
     ui.childDraftAge = String(age);
     ui.childDraftCount = cnt;
     f.children.push({ id: "ch_" + Date.now() + "_" + Math.floor(Math.random() * 999), age, year: yr, count: cnt });
-    syncFamilyCashFlow(true); Sound.confirm(); refreshAfterLifeEdit(); showToast(`已紀錄 ${age} 歲生 ${cnt} 位`); renderFamilyModal();
+    syncFamilyCashFlow(true); Sound.confirm(); refreshAfterLifeEdit(); showToast(`已紀錄 ${age} 歲生 ${cnt} 位`); rerender();
   });
   body.querySelectorAll("[data-delc]").forEach(btn => {
     btn.addEventListener("click", () => {
       f.children = f.children.filter(c => c.id !== btn.dataset.delc);
-      syncFamilyCashFlow(true); Sound.click(); refreshAfterLifeEdit(); renderFamilyModal();
+      syncFamilyCashFlow(true); Sound.click(); refreshAfterLifeEdit(); rerender();
     });
   });
   const clBtn = document.getElementById("btn-f-clearc");
   if (clBtn) {
     clBtn.addEventListener("click", () => {
       f.children = [];
-      syncFamilyCashFlow(true); Sound.click(); refreshAfterLifeEdit(); renderFamilyModal();
+      syncFamilyCashFlow(true); Sound.click(); refreshAfterLifeEdit(); rerender();
     });
   }
 }
@@ -6554,9 +6703,12 @@ function renderFamilyModal() {
    啟動
    ========================================================================== */
 function init() {
-  document.getElementById("btn-open-invest").addEventListener("click", () => openModal("modal-invest"));
-  document.getElementById("btn-open-house").addEventListener("click", () => openModal("modal-house"));
-  document.getElementById("btn-open-family").addEventListener("click", () => openModal("modal-family"));
+  const bInv = document.getElementById("btn-open-invest");
+  if (bInv) bInv.addEventListener("click", () => openModal("modal-invest"));
+  const bHou = document.getElementById("btn-open-house");
+  if (bHou) bHou.addEventListener("click", () => openModal("modal-house"));
+  const bFam = document.getElementById("btn-open-family");
+  if (bFam) bFam.addEventListener("click", () => openModal("modal-family"));
   document.getElementById("btn-audio-toggle").addEventListener("click", () => {
     Sound.enabled = !Sound.enabled;
     if (Sound.enabled) {
