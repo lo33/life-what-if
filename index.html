@@ -4826,28 +4826,108 @@ function openFamilyReportModal() {
   Sound.click();
   const rel = state.stats.relationship;
   const kids = calcTotalChildrenCount(state.family);
-  const uniLove = state.choices.uniAlloc ? state.choices.uniAlloc[3] : 0;
-  const workFam = state.choices.workAlloc ? state.choices.workAlloc[3] : 0;
+  const age = getAgeIn2027();
+  const hasGrad = state.choices.gradPath === "domestic" || state.choices.gradPath === "abroad";
+  const uniLove = state.choices.uniAlloc ? (state.choices.uniAlloc[3] || 0) : 0;
+  const gradLove = (hasGrad && state.choices.gradAlloc) ? (state.choices.gradAlloc[4] || 0) : 0;
+  const workFam = state.choices.workAlloc ? (state.choices.workAlloc[3] || 0) : 0;
+  const comp = state.choices.company;
+  const stress = comp ? comp.workStress : 50;
+  const port = computePortfolioAt(2027);
   const regDisplay = getDisplayRegion();
   const mCost = state.family.married ? calcMarriageCost(state.family, regDisplay) : 0;
   const cCost = calcChildcareCostThrough(state.family, regDisplay, 2027);
-  const barColor = rel >= 70 ? "#2F7D61" : (rel >= 45 ? "#A9763B" : "#B44D46");
-  const statusText = rel >= 78
-    ? "家庭與親密關係結構非常穩健，長期情感支持度高。"
-    : (rel >= 55 ? "整體互動維持平衡，若能再增加固定陪伴時間會更穩定。" : "時間重心多放在職涯與個人發展，與伴侶或家人的連結相對薄弱。");
+  const loveHeavy = uniLove >= 32 || gradLove >= 32;
+  const isRich = port.netWorth >= 5000;
+  const isTight = state.properties.length >= 1 && port.totalDebt > port.houseVal * 0.62 && port.netWorth < 1500;
+  const barColor = rel >= 70 ? "#2F7D61" : (rel >= 50 ? "#A9763B" : "#B44D46");
+
+  // 10+ 種關係型態與情境描述
+  let tag = "穩健日常派";
+  let statusText = "整體互動維持平衡，生活與情感之間仍有彈性。";
+  let snapshot = "平時各忙各的，周末偶爾約一頓飯，平淡裡有自己的安心感。";
+
+  if (state.family.married && kids >= 2) {
+    if (isTight) {
+      tag = "雙薪育兒硬仗派";
+      statusText = `成家後迎來 ${kids} 個孩子，加上房貸壓力仍在，每天都在時間與帳單之間精打細算。`;
+      snapshot = "冰箱門上貼滿接送表與繳費單，累歸累，但家裡的燈永遠是最亮的地方。";
+    } else if (workFam >= 22 && rel >= 75) {
+      tag = "多子暖心大家庭";
+      statusText = `你在工作之外留了 ${workFam}% 的時間給家人，讓 ${kids} 個孩子的成長都有你的參與。`;
+      snapshot = "假日最常出現的地方是公園、親子景點與外婆家的餐桌，吵吵鬧鬧卻很踏實。";
+    } else {
+      tag = "忙碌多寶家庭";
+      statusText = `家裡有 ${kids} 位小孩要照顧，但工作壓力（${stress}/100）讓你常常覺得分身乏術。`;
+      snapshot = "滑手機總會看到家人傳來的生活照，心裡暖了一下，卻又得趕回下一場會議。";
+    }
+  } else if (state.family.married && kids === 1) {
+    if (state.family.marriageAge <= 26) {
+      tag = "早婚育兒戰隊";
+      statusText = `${state.family.marriageAge} 歲就提早成家，比多數同學更早學會分工與承擔一個家。`;
+      snapshot = "當別人還在考慮要不要同居時，你和另一半已經很有默契地把生活理順了。";
+    } else if (state.family.marriageAge >= 34) {
+      tag = "晚婚成熟伴侶";
+      statusText = `${state.family.marriageAge} 歲在事業與心態都穩定後步入婚姻，少了很多無謂的磨合。`;
+      snapshot = "彼此都知道對方要什麼，爭吵變少了，剩下的多是安靜而堅定的陪伴。";
+    } else {
+      tag = "穩健核心家庭";
+      statusText = "兩人一子的節奏剛好，既有家的溫度，也還保有一點各自的喘息空間。";
+      snapshot = "下班後一起煮頓簡單的晚餐、陪孩子睡前讀幾頁書，是你最常重複的小確幸。";
+    }
+  } else if (state.family.married && kids === 0) {
+    if (isRich) {
+      tag = "頂客自由享樂派";
+      statusText = "沒有育兒束縛，又有厚實資產撐腰，兩個人的生活品質與選擇權都很高。";
+      snapshot = "機票說訂就訂、餐廳不用看假日人潮，把時間花在真正想體驗的世界裡。";
+    } else {
+      tag = "自在兩人頂客族";
+      statusText = "選擇不生小孩、專注經營兩人關係，生活彈性大、彼此陪伴度高。";
+      snapshot = "偶爾聊起未來，你們更在意今天彼此過得開不開心、週末要去哪裡散步。";
+    }
+  } else if (!state.family.married && kids > 0) {
+    tag = "獨力守護型家長";
+    statusText = `雖然沒有走進婚姻，但你親自扛起 ${kids} 位孩子的日常與成長，韌性非常驚人。`;
+    snapshot = "一個人當兩個人用，雖然夜深偶爾疲憊，但你知道自己把該負的責任都接住了。";
+  } else if (loveHeavy && !state.family.married) {
+    if (isRich) {
+      tag = "黃金單身・情場老手";
+      statusText = `學生時期談了濃烈的戀愛（大學 ${uniLove}%${hasGrad ? `／碩士 ${gradLove}%` : ""}），如今財務早已自由，感情上反而更挑剔、更自在。`;
+      snapshot = "不是沒遇過心動的人，只是在見過世界之後，你更清楚什麼才值得你交出自由。";
+    } else {
+      tag = "高甜過去・獨身現在";
+      statusText = `學生時期把大量心力放在戀愛裡（大學 ${uniLove}%${hasGrad ? `／碩士 ${gradLove}%` : ""}），走到 ${age} 歲卻仍保持單身。`;
+      snapshot = "回憶裡有好幾段閃亮的片段，只是如今的你習慣了一個人吃飯、一個人決定明天。";
+    }
+  } else if (!state.family.married && isRich) {
+    tag = "高自主黃金單身";
+    statusText = "沒有婚姻牽絆也沒有經濟壓力，時間與空間完全照自己的規則運轉。";
+    snapshot = "生活像一張乾淨的畫布，想社交就約朋友，想安靜就可以整週末不開訊息。";
+  } else if (!state.family.married && stress >= 72 && workFam < 15) {
+    tag = "職涯孤狼型";
+    statusText = "高壓職場與低家庭投入讓你的社交圈慢慢收窄，親密關係的推進也一再延後。";
+    snapshot = "手機裡工作群組永遠置頂，但真正能半夜打電話聊天的人卻沒幾個。";
+  } else {
+    tag = "自由獨居探索派";
+    statusText = "維持單身、節奏單純，與家人朋友保持著剛剛好的距離。";
+    snapshot = "不用遷就誰的作息，偶爾孤單，但多數時候很享受屬於自己的安靜時光。";
+  }
 
   document.getElementById("detail-modal-title").textContent = "家庭關係報告";
-  document.getElementById("detail-modal-sub").textContent = `2027 年綜合指數：${rel} / 100`;
+  document.getElementById("detail-modal-sub").textContent = `${tag}・綜合指數 ${rel} / 100`;
   document.getElementById("detail-modal-body").innerHTML = `
     <div class="section-box">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="font-size:13px;font-weight:700;">關係指數</span>
-        <span class="big-val" style="font-size:28px;color:${barColor};">${rel} <span style="font-size:13px;color:var(--text-dim);">/ 100</span></span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="tag ${rel >= 70 ? "tag-green" : (rel >= 50 ? "tag-gold" : "tag-red")}">${escapeHtml(tag)}</span>
+        <span class="big-val" style="font-size:26px;color:${barColor};">${rel} <span style="font-size:12px;color:var(--text-dim);">/ 100</span></span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" style="width:${rel}%;background:${barColor};"></div>
       </div>
-      <p style="font-size:13px;color:#4A4037;line-height:1.65;">${escapeHtml(statusText)}</p>
+      <p style="font-size:13px;color:#2B2520;line-height:1.65;margin:0;">${escapeHtml(statusText)}</p>
+      <div style="font-size:12px;color:#6C6156;line-height:1.6;padding:8px 10px;border-radius:10px;background:rgba(169,118,59,0.07);border-left:3px solid #A9763B;">
+        日常縮影：${escapeHtml(snapshot)}
+      </div>
     </div>
 
     <div class="section-box">
@@ -4858,24 +4938,29 @@ function openFamilyReportModal() {
           <div class="record-right num ${state.family.married ? "text-green" : "text-muted"}">${state.family.married ? "穩定加成" : "彈性高"}</div>
         </div>
         <div class="record-row">
-          <div class="record-left"><div class="record-name">子女人數</div><div class="record-meta">${kids > 0 ? state.family.children.map(c => `${c.age}歲生${c.count}位`).join("、") : "無生育紀錄"}</div></div>
+          <div class="record-left"><div class="record-name">子女人數</div><div class="record-meta">${kids > 0 ? state.family.children.map(c => `${c.age} 歲生 ${c.count} 位`).join("、") : "無生育紀錄"}</div></div>
           <div class="record-right num">${kids} 位</div>
         </div>
         <div class="record-row">
-          <div class="record-left"><div class="record-name">大學談戀愛比例</div><div class="record-meta">情感基礎建立</div></div>
-          <div class="record-right num">${uniLove}%</div>
+          <div class="record-left"><div class="record-name">學生時期戀愛投入</div><div class="record-meta">大學 ${uniLove}%${hasGrad ? `・碩士 ${gradLove}%` : ""}</div></div>
+          <div class="record-right num">${loveHeavy ? "高" : (uniLove >= 15 ? "中" : "低")}</div>
         </div>
         <div class="record-row">
           <div class="record-left"><div class="record-name">工作期家庭投入</div><div class="record-meta">前 5 年時間分配</div></div>
           <div class="record-right num">${workFam}%</div>
         </div>
         <div class="record-row">
-          <div class="record-left"><div class="record-name">累計家庭與育兒支出</div><div class="record-meta">結婚 ${fmt(mCost)} 萬＋育兒 ${fmt(cCost)} 萬</div></div>
-          <div class="record-right num text-red">-${fmt(mCost + cCost)} 萬</div>
+          <div class="record-left"><div class="record-name">經濟安全感</div><div class="record-meta">${isRich ? "資產充裕，少有金錢摩擦" : (isTight ? "房貸與育兒支出壓力較高" : "現金流大致可控")}</div></div>
+          <div class="record-right num ${isRich ? "text-green" : (isTight ? "text-red" : "text-muted")}">${isRich ? "餘裕高" : (isTight ? "偏緊" : "普通")}</div>
+        </div>
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">累計家庭與育兒支出</div><div class="record-meta">結婚 ${fmtMoney(mCost)}＋育兒 ${fmtMoney(cCost)}</div></div>
+          <div class="record-right num ${mCost + cCost > 0 ? "text-red" : "text-muted"}">${mCost + cCost > 0 ? "-" : ""}${fmtMoney(mCost + cCost)}</div>
         </div>
       </div>
     </div>
   `;
+  document.body.classList.add("modal-open");
   document.getElementById("modal-detail").classList.remove("hidden");
 }
 
@@ -4884,39 +4969,118 @@ function openHealthReportModal() {
   const hp = state.stats.health;
   const comp = state.choices.company;
   const stress = comp ? comp.workStress : 50;
-  const uniCampus = state.choices.uniAlloc ? state.choices.uniAlloc[2] : 0;
-  const workRest = state.choices.workAlloc ? state.choices.workAlloc[4] : 0;
+  const forced = !!state.choices.forcedHire;
+  const hasPhd = state.choices.postGradPath === "phd";
+  const st = state.choices.startup;
+  const uniCampus = state.choices.uniAlloc ? (state.choices.uniAlloc[2] || 0) : 0;
+  const workFocus = state.choices.workAlloc ? (state.choices.workAlloc[0] || 0) : 0;
+  const workRest = state.choices.workAlloc ? (state.choices.workAlloc[4] || 0) : 0;
   const kids = calcTotalChildrenCount(state.family);
   const houses = state.properties.length;
+  const port = computePortfolioAt(2027);
   const barColor = hp >= 70 ? "#2F7D61" : (hp >= 50 ? "#A9763B" : "#B44D46");
-  const statusText = hp >= 75
-    ? "作息規律、體能與恢復力良好，能穩定承接長期生活節奏。"
-    : (hp >= 55 ? "整體健康維持在可控區間，建議持續保留固定運動與睡眠時間。" : "長期壓力與負荷偏高，疲勞累積明顯，需要調整工作強度與休息比例。");
+
+  // 四維子指標（0-100）
+  const restScore = clamp(Math.round(35 + workRest * 2.1), 15, 99);
+  const stressResist = clamp(Math.round(108 - stress - (forced ? 8 : 0)), 15, 99);
+  const fitnessBase = clamp(Math.round(42 + uniCampus * 1.15 + workRest * 0.65 - (hasPhd ? 8 : 0)), 18, 99);
+  const moneyBuffer = clamp(Math.round(port.netWorth >= 10000 ? 96 : (port.netWorth >= 2000 ? 78 : (port.netWorth >= 500 ? 60 : 38))), 20, 99);
+
+  // 10+ 種健康／生活型態
+  let tag = "可控平衡型";
+  let statusText = "整體健康維持在可控區間，偶爾累了一點，但只要刻意留出睡眠時間就能恢復。";
+  let snapshot = "桌上有維他命和水壺，會提醒自己多走路，但遇到忙碌期還是會不小心熬夜。";
+
+  if (hp >= 78 && port.netWorth >= 5000) {
+    tag = "財富自由慢活派";
+    statusText = "既不用看老闆臉色，也能隨時安排健檢、教練與長假，身心都在極佳狀態。";
+    snapshot = "早上自然醒後去運動、喝杯好咖啡，身體是你最滿意也最捨得投資的資產。";
+  } else if (hp >= 75) {
+    tag = "長壽養生典範";
+    statusText = "作息規律、體能與恢復力都很出色，在這個年紀裡屬於非常稀有的健康狀態。";
+    snapshot = "健檢報告幾乎一路綠字，連朋友聚餐都會笑你比大家看起來更年輕。";
+  } else if (st && st.outcome === "創業失敗") {
+    tag = "創業耗損恢復期";
+    statusText = "創業那段日子長期睡不好、神經緊繃，現在雖然喘口氣了，身體還在慢慢還債。";
+    snapshot = "以前半夜兩點還在盯報表，現在終於試著關掉提醒，重新學習怎麼好好睡一覺。";
+  } else if (forced && hp < 55) {
+    tag = "硬闖大廠硬撐型";
+    statusText = "當初硬闖高壓企業，加上工時與績效壓力疊加，身體長期處在緊繃狀態。";
+    snapshot = "咖啡已經不是提神而是開機鍵，每次放假都像把電量從 10% 充回 40%。";
+  } else if (hp < 50 && (houses >= 1 || kids >= 1)) {
+    tag = "三明治雙重負荷";
+    statusText = `職場壓力（${stress}/100）加上 ${houses} 戶房貸與 ${kids} 位孩子，讓你的休息時間幾乎被壓縮到零。`;
+    snapshot = "健檢紅字慢慢冒出來，但你總習慣先照顧所有人，把自己的疲勞排到最後。";
+  } else if (hp < 50) {
+    tag = "高壓衝刺燃燒型";
+    statusText = "把大量精力押在工作與衝刺上，長期睡眠不足與壓力已經亮起紅燈。";
+    snapshot = "肩頸僵硬、眼睛酸澀成了常態，是時候重新算算「薪水」和「身體」的帳了。";
+  } else if (uniCampus >= 35 && hp >= 58) {
+    tag = "社團運動底子派";
+    statusText = "大學時期累積的體能與社交緩衝，到現在依然幫你撐住了不少職場消耗。";
+    snapshot = "偶爾還是會約舊隊友去流流汗，那一兩個小時是你一週裡最舒壓的時刻。";
+  } else if (hasPhd && hp < 68) {
+    tag = "熬夜研究久坐型";
+    statusText = "漫長的研究與久坐寫作習慣，讓體能與肩頸成了需要特別補強的地方。";
+    snapshot = "明明腦袋很清醒，但走幾層樓梯卻意外覺得喘，開始認真考慮辦一張健身房會籍。";
+  } else if (workFocus >= 40 && workRest < 18) {
+    tag = "疲勞透支邊緣";
+    statusText = "工作前幾年衝太快、休息太少，目前雖然還撐得住，但邊際疲勞正在加速累積。";
+    snapshot = "週五晚上只想倒在沙發上放空，什麼局都懶得去。";
+  } else if (stress <= 52 && workRest >= 20) {
+    tag = "職場平衡實踐者";
+    statusText = "你選擇了壓力相對可控的環境，並把運動休息留在課表裡，整體狀態相當穩健。";
+    snapshot = "準時下班去吃晚餐、散步或上課，日子沒有戲劇性暴衝，但每一天都過得舒服。";
+  }
+
+  const miniBar = (label, val, color) => `
+    <div style="display:flex;flex-direction:column;gap:4px;">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#4A4037;">
+        <span>${label}</span><span class="num" style="font-weight:700;">${val}</span>
+      </div>
+      <div class="progress-track" style="height:6px;margin:0;">
+        <div class="progress-fill" style="width:${val}%;background:${color};"></div>
+      </div>
+    </div>
+  `;
 
   document.getElementById("detail-modal-title").textContent = "生活健康報告";
-  document.getElementById("detail-modal-sub").textContent = `2027 年綜合指數：${hp} / 100`;
+  document.getElementById("detail-modal-sub").textContent = `${tag}・綜合指數 ${hp} / 100`;
   document.getElementById("detail-modal-body").innerHTML = `
     <div class="section-box">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="font-size:13px;font-weight:700;">健康指數</span>
-        <span class="big-val" style="font-size:28px;color:${barColor};">${hp} <span style="font-size:13px;color:var(--text-dim);">/ 100</span></span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="tag ${hp >= 70 ? "tag-green" : (hp >= 50 ? "tag-gold" : "tag-red")}">${escapeHtml(tag)}</span>
+        <span class="big-val" style="font-size:26px;color:${barColor};">${hp} <span style="font-size:12px;color:var(--text-dim);">/ 100</span></span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" style="width:${hp}%;background:${barColor};"></div>
       </div>
-      <p style="font-size:13px;color:#4A4037;line-height:1.65;">${escapeHtml(statusText)}</p>
+      <p style="font-size:13px;color:#2B2520;line-height:1.65;margin:0;">${escapeHtml(statusText)}</p>
+      <div style="font-size:12px;color:#6C6156;line-height:1.6;padding:8px 10px;border-radius:10px;background:rgba(47,125,97,0.07);border-left:3px solid ${barColor};">
+        日常縮影：${escapeHtml(snapshot)}
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title">健康四維雷達條</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        ${miniBar("作息與恢復", restScore, restScore >= 65 ? "#2F7D61" : "#A9763B")}
+        ${miniBar("職場抗壓", stressResist, stressResist >= 55 ? "#2F7D61" : "#B44D46")}
+        ${miniBar("體能基礎", fitnessBase, fitnessBase >= 65 ? "#2F7D61" : "#A9763B")}
+        ${miniBar("財務喘息", moneyBuffer, moneyBuffer >= 70 ? "#2F7D61" : "#A9763B")}
+      </div>
     </div>
 
     <div class="section-box">
       <div class="section-title">負荷與緩衝因子</div>
       <div class="record-list">
         <div class="record-row">
-          <div class="record-left"><div class="record-name">職場工時壓力</div><div class="record-meta">${escapeHtml(comp ? comp.name : "一般職場")}</div></div>
+          <div class="record-left"><div class="record-name">職場工時壓力</div><div class="record-meta">${escapeHtml(comp ? comp.name : "一般職場")}${forced ? "・含強制入職適應壓力" : ""}</div></div>
           <div class="record-right num ${stress >= 70 ? "text-red" : (stress >= 55 ? "text-gold" : "text-green")}">${stress} / 100</div>
         </div>
         <div class="record-row">
           <div class="record-left"><div class="record-name">工作期運動休息比例</div><div class="record-meta">前 5 年時間分配</div></div>
-          <div class="record-right num text-green">${workRest}%</div>
+          <div class="record-right num ${workRest >= 22 ? "text-green" : (workRest >= 12 ? "text-gold" : "text-red")}">${workRest}%</div>
         </div>
         <div class="record-row">
           <div class="record-left"><div class="record-name">大學社團／系學會／系隊</div><div class="record-meta">體能與社交緩衝</div></div>
@@ -4924,11 +5088,16 @@ function openHealthReportModal() {
         </div>
         <div class="record-row">
           <div class="record-left"><div class="record-name">房貸與育兒負荷</div><div class="record-meta">${houses} 戶房貸・${kids} 位子女</div></div>
-          <div class="record-right num ${(houses + kids) > 0 ? "text-gold" : "text-muted"}">${(houses + kids) === 0 ? "低負荷" : "中～高負荷"}</div>
+          <div class="record-right num ${(houses + kids) === 0 ? "text-green" : ((houses + kids) >= 3 ? "text-red" : "text-gold")}">${(houses + kids) === 0 ? "低負荷" : ((houses + kids) >= 3 ? "高負荷" : "中負荷")}</div>
+        </div>
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">財務喘息空間</div><div class="record-meta">${port.netWorth >= 5000 ? "可隨時健檢、請教練與減工時" : (port.netWorth >= 1000 ? "基本醫療與休閒無虞" : "仍需靠本業現金流支撐")}</div></div>
+          <div class="record-right num">${fmtMoney(port.netWorth)}</div>
         </div>
       </div>
     </div>
   `;
+  document.body.classList.add("modal-open");
   document.getElementById("modal-detail").classList.remove("hidden");
 }
 
