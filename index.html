@@ -8,30 +8,33 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232B2520'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-size='32' font-family='sans-serif' font-weight='700' fill='%23D6A665'%3E如%3C/text%3E%3C/svg%3E" />
 <style>
   :root {
-    --bg: #E9E2D6;
-    --app-bg: #F5F1E9;
-    --surface: rgba(255, 253, 249, 0.90);
+    --bg: #E6DFD2;
+    --app-bg: #F6F2EA;
+    --surface: rgba(255, 253, 249, 0.92);
     --surface-solid: #FFFDF9;
     --surface-soft: rgba(94, 79, 63, 0.05);
     --surface-hover: rgba(94, 79, 63, 0.09);
-    --border: rgba(68, 56, 44, 0.10);
-    --border-strong: rgba(68, 56, 44, 0.20);
-    --text: #2B2520;
-    --text-muted: #6C6156;
-    --text-dim: #928578;
-    --green: #2F7D61;
-    --green-soft: rgba(47, 125, 97, 0.12);
-    --red: #B44D46;
-    --red-soft: rgba(180, 77, 70, 0.11);
-    --gold: #A9763B;
-    --gold-soft: rgba(169, 118, 59, 0.13);
-    --blue: #465B6E;
-    --blue-soft: rgba(70, 91, 110, 0.12);
-    --blue-strong: #374A5A;
-    --radius: 18px;
-    --radius-sm: 12px;
+    --border: rgba(68, 56, 44, 0.11);
+    --border-strong: rgba(68, 56, 44, 0.21);
+    --text: #27211C;
+    --text-muted: #685D52;
+    --text-dim: #908275;
+    --green: #2B785C;
+    --green-soft: rgba(43, 120, 92, 0.12);
+    --red: #B04942;
+    --red-soft: rgba(176, 73, 66, 0.11);
+    --gold: #A67235;
+    --gold-bright: #C9944F;
+    --gold-soft: rgba(166, 114, 53, 0.13);
+    --blue: #42576A;
+    --blue-soft: rgba(66, 87, 106, 0.12);
+    --blue-strong: #334555;
+    --radius: 20px;
+    --radius-sm: 13px;
     --radius-xs: 9px;
-    --shadow: 0 18px 40px rgba(64, 52, 38, 0.12);
+    --shadow: 0 18px 44px rgba(56, 44, 30, 0.13);
+    --shadow-card: 0 8px 24px rgba(56, 44, 30, 0.06), 0 1px 2px rgba(56, 44, 30, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    --font-display: "Songti TC", "Noto Serif TC", "Iowan Old Style", "Palatino Linotype", "PMingLiU", Georgia, serif;
   }
 
   * {
@@ -58,9 +61,9 @@
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(560px 440px at 50% -10%, rgba(202, 175, 140, 0.28), transparent 72%),
-      radial-gradient(480px 380px at 88% 88%, rgba(169, 118, 59, 0.12), transparent 72%),
-      radial-gradient(480px 380px at 12% 86%, rgba(122, 142, 132, 0.12), transparent 72%);
+      radial-gradient(620px 480px at 50% -12%, rgba(202, 175, 140, 0.34), transparent 72%),
+      radial-gradient(500px 400px at 90% 88%, rgba(166, 114, 53, 0.14), transparent 72%),
+      radial-gradient(500px 400px at 10% 84%, rgba(114, 138, 126, 0.14), transparent 72%);
     z-index: 0;
   }
 
@@ -76,9 +79,27 @@
     max-width: 440px;
     min-height: 100vh;
     margin: 0 auto;
-    background: var(--app-bg);
+    background:
+      radial-gradient(420px 280px at 50% 0%, rgba(212, 184, 142, 0.13), transparent 75%),
+      var(--app-bg);
     display: flex;
     flex-direction: column;
+  }
+
+  /* Subtle cotton stationery paper grain */
+  .phone-frame::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
   @media (min-width: 520px) {
@@ -87,10 +108,16 @@
     }
     .phone-frame {
       min-height: calc(100vh - 36px);
-      border-radius: 28px;
-      border: 1px solid rgba(68, 56, 44, 0.12);
-      box-shadow: 0 28px 72px rgba(64, 52, 38, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.55) inset;
+      border-radius: 30px;
+      border: 1px solid rgba(68, 56, 44, 0.13);
+      box-shadow:
+        0 32px 84px rgba(56, 44, 30, 0.22),
+        0 4px 16px rgba(56, 44, 30, 0.08),
+        0 0 0 1px rgba(255, 255, 255, 0.65) inset;
       overflow: clip;
+    }
+    .phone-frame::after {
+      border-radius: 30px;
     }
   }
 
@@ -99,10 +126,11 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(245, 241, 233, 0.90);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--border);
+    background: rgba(246, 242, 234, 0.91);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border-bottom: 1px solid rgba(68, 56, 44, 0.11);
+    box-shadow: 0 4px 18px rgba(56, 44, 30, 0.045);
     padding: 10px 14px 10px;
     display: flex;
     flex-direction: column;
@@ -210,13 +238,39 @@
   .audio-btn {
     appearance: none;
     border: 1px solid var(--border-strong);
-    background: rgba(255, 253, 249, 0.65);
+    background: rgba(255, 253, 249, 0.78);
     color: var(--text-muted);
     font-family: inherit;
     font-size: 11px;
-    padding: 4px 8px;
+    font-weight: 600;
+    padding: 4px 10px;
     border-radius: 999px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s ease;
+    box-shadow: 0 1px 4px rgba(56, 44, 30, 0.05);
+  }
+  .audio-btn::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .audio-btn.is-on {
+    border-color: rgba(166, 114, 53, 0.36);
+    color: #7E511E;
+    background: rgba(255, 252, 245, 0.92);
+  }
+  .audio-btn.is-on::before {
+    background: var(--gold-bright);
+    box-shadow: 0 0 0 3px rgba(201, 148, 79, 0.22);
+  }
+  .audio-btn:active {
+    transform: scale(0.95);
   }
 
   /* Main Scroll Content */
@@ -226,6 +280,11 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
   /* Cards */
@@ -240,7 +299,8 @@
     max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
-    box-shadow: 0 6px 20px rgba(68, 56, 44, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    box-shadow: var(--shadow-card);
+    animation: cardReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   /* Sticky Bottom Action Bar */
@@ -252,10 +312,11 @@
     width: 100%;
     max-width: 440px;
     z-index: 45;
-    background: rgba(245, 241, 233, 0.92);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border);
+    background: rgba(246, 242, 234, 0.93);
+    backdrop-filter: blur(20px) saturate(1.2);
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    border-top: 1px solid rgba(68, 56, 44, 0.12);
+    box-shadow: 0 -6px 24px rgba(56, 44, 30, 0.06);
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
@@ -265,9 +326,9 @@
   @media (min-width: 520px) {
     .bottom-bar {
       bottom: 18px;
-      border-radius: 0 0 28px 28px;
-      border-left: 1px solid rgba(68, 56, 44, 0.10);
-      border-right: 1px solid rgba(68, 56, 44, 0.10);
+      border-radius: 0 0 30px 30px;
+      border-left: 1px solid rgba(68, 56, 44, 0.12);
+      border-right: 1px solid rgba(68, 56, 44, 0.12);
     }
   }
 
@@ -294,28 +355,30 @@
     padding: 10px 16px;
     border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(56, 44, 30, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   }
 
-  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn:active:not(:disabled) { transform: scale(0.975); }
   .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
   .btn-primary {
-    border-color: #3D352E;
-    background: linear-gradient(135deg, #4A4037 0%, #342D27 100%);
+    border-color: #2E2721;
+    background: linear-gradient(155deg, #4B4036 0%, #2D2620 100%);
     color: #FDFBF7;
-    box-shadow: 0 6px 16px rgba(52, 45, 39, 0.22);
+    box-shadow: 0 8px 20px rgba(45, 38, 32, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 
   .btn-gold {
-    border-color: rgba(169, 118, 59, 0.45);
-    background: rgba(169, 118, 59, 0.14);
-    color: #8A5B26;
+    border-color: rgba(166, 114, 53, 0.48);
+    background: linear-gradient(145deg, rgba(201, 148, 79, 0.18) 0%, rgba(166, 114, 53, 0.11) 100%);
+    color: #7D501E;
+    box-shadow: 0 4px 14px rgba(166, 114, 53, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
   }
 
   .btn-ghost {
@@ -480,11 +543,12 @@
   }
 
   .hero-title {
-    font-size: 32px;
-    font-weight: 800;
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 700;
     text-align: center;
-    letter-spacing: -0.025em;
-    color: #2B2520;
+    letter-spacing: 0.04em;
+    color: #27211C;
   }
 
   .hero-lead {
@@ -1145,7 +1209,7 @@
 
   .hidden { display: none !important; }
 
-  /* ===== Growth & Time-Flies Montage Overlay ===== */
+  /* ===== Cinematic Growth & Time-Flies Montage Overlay ===== */
   .montage-overlay {
     position: fixed;
     inset: 0;
@@ -1153,58 +1217,170 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(233, 226, 214, 0.72);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(230, 223, 210, 0.88);
     padding: 0;
+    opacity: 1;
+    transition: opacity 0.35s ease;
   }
 
   .montage-frame {
     width: 100%;
     max-width: 440px;
+    min-height: 100dvh;
     min-height: 100vh;
     background:
-      radial-gradient(380px 300px at 50% 30%, rgba(169, 118, 59, 0.16), transparent 72%),
-      radial-gradient(360px 280px at 20% 80%, rgba(47, 125, 97, 0.10), transparent 70%),
-      linear-gradient(180deg, #F7F3EB 0%, #ECE5D8 100%);
+      radial-gradient(380px 320px at 50% 34%, rgba(201, 148, 79, 0.22), transparent 72%),
+      radial-gradient(360px 280px at 20% 82%, rgba(43, 120, 92, 0.14), transparent 70%),
+      linear-gradient(180deg, #FBF8F2 0%, #EFE8DB 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 36px 28px;
+    padding: 36px 26px 56px;
     position: relative;
     text-align: center;
     overflow: hidden;
+    transition: background 1.1s ease;
+  }
+
+  .montage-frame[data-era="dawn"] {
+    background:
+      radial-gradient(400px 340px at 50% 28%, rgba(229, 190, 134, 0.30), transparent 72%),
+      radial-gradient(320px 280px at 15% 88%, rgba(166, 114, 53, 0.12), transparent 72%),
+      linear-gradient(180deg, #FCF8F0 0%, #F1E7D6 100%);
+  }
+  .montage-frame[data-era="youth"] {
+    background:
+      radial-gradient(420px 320px at 65% 24%, rgba(132, 178, 160, 0.26), transparent 72%),
+      radial-gradient(360px 300px at 20% 78%, rgba(224, 185, 122, 0.22), transparent 72%),
+      linear-gradient(180deg, #F7FBF8 0%, #E7EEE8 100%);
+  }
+  .montage-frame[data-era="amber"] {
+    background:
+      radial-gradient(420px 320px at 50% 35%, rgba(209, 152, 82, 0.30), transparent 72%),
+      radial-gradient(340px 280px at 85% 85%, rgba(125, 92, 68, 0.16), transparent 72%),
+      linear-gradient(180deg, #FAF4E8 0%, #E9DCC8 100%);
+  }
+  .montage-frame[data-era="twilight"] {
+    background:
+      radial-gradient(420px 340px at 50% 32%, rgba(201, 148, 79, 0.24), transparent 70%),
+      radial-gradient(380px 320px at 20% 80%, rgba(66, 87, 106, 0.22), transparent 72%),
+      linear-gradient(180deg, #EDE9E3 0%, #D9D2C8 100%);
+  }
+  .montage-frame[data-era="gold"] {
+    background:
+      radial-gradient(460px 360px at 50% 36%, rgba(214, 164, 88, 0.38), transparent 68%),
+      radial-gradient(320px 260px at 80% 18%, rgba(255, 240, 204, 0.55), transparent 72%),
+      linear-gradient(180deg, #FFFBF1 0%, #EEE1C8 100%);
   }
 
   @media (min-width: 520px) {
     .montage-frame {
       min-height: calc(100vh - 36px);
       max-height: calc(100vh - 36px);
-      border-radius: 28px;
-      border: 1px solid rgba(68, 56, 44, 0.12);
-      box-shadow: 0 28px 72px rgba(64, 52, 38, 0.22);
+      border-radius: 30px;
+      border: 1px solid rgba(68, 56, 44, 0.14);
+      box-shadow: 0 32px 84px rgba(56, 44, 30, 0.26);
     }
   }
 
-  .montage-ring {
+  /* Cinematic viewfinder corner marks */
+  .montage-corner {
     position: absolute;
-    width: 280px;
-    height: 280px;
+    width: 18px;
+    height: 18px;
+    border-color: rgba(166, 114, 53, 0.36);
+    border-style: solid;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .montage-corner.tl { top: 20px; left: 20px; border-width: 1.5px 0 0 1.5px; }
+  .montage-corner.tr { top: 20px; right: 20px; border-width: 1.5px 1.5px 0 0; }
+  .montage-corner.bl { bottom: 20px; left: 20px; border-width: 0 0 1.5px 1.5px; }
+  .montage-corner.br { bottom: 20px; right: 20px; border-width: 0 1.5px 1.5px 0; }
+
+  /* Floating warm memory bokeh particles */
+  .montage-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+  .montage-dot {
+    position: absolute;
+    bottom: -24px;
     border-radius: 50%;
-    border: 1px dashed rgba(169, 118, 59, 0.28);
-    animation: montageSpin 18s linear infinite;
+    background: radial-gradient(circle, rgba(214, 166, 94, 0.55) 0%, rgba(214, 166, 94, 0) 70%);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0; }
+    18% { opacity: 0.75; }
+    82% { opacity: 0.45; }
+    100% { transform: translateY(-108vh) translateX(18px) scale(1.15); opacity: 0; }
+  }
+
+  /* Central SVG chronometer ring */
+  .montage-chrono {
+    position: relative;
+    width: 248px;
+    height: 248px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  .montage-chrono-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
     pointer-events: none;
   }
-
+  .montage-chrono-track {
+    fill: none;
+    stroke: rgba(68, 56, 44, 0.10);
+    stroke-width: 2;
+  }
+  .montage-chrono-arc {
+    fill: none;
+    stroke: url(#mtgArcGrad);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.12s linear;
+  }
+  .montage-ring {
+    position: absolute;
+    width: 286px;
+    height: 286px;
+    border-radius: 50%;
+    border: 1px dashed rgba(166, 114, 53, 0.28);
+    animation: montageSpin 24s linear infinite;
+    pointer-events: none;
+  }
   .montage-ring.inner {
-    width: 210px;
-    height: 210px;
+    width: 214px;
+    height: 214px;
     border-style: solid;
     border-color: rgba(68, 56, 44, 0.08);
-    animation: montageSpinRev 14s linear infinite;
+    animation: montageSpinRev 18s linear infinite;
   }
-
+  .montage-aura {
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 148, 79, 0.18) 0%, transparent 68%);
+    animation: auraPulse 3.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes auraPulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
   @keyframes montageSpin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
@@ -1215,74 +1391,106 @@
   }
 
   .montage-kicker {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.24em;
     color: var(--gold);
-    margin-bottom: 10px;
+    margin-bottom: 18px;
     position: relative;
     z-index: 2;
+    text-transform: uppercase;
   }
 
   .montage-year {
-    font-size: 56px;
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    color: #2B2520;
+    font-family: var(--font-display);
+    font-size: 58px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #27211C;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
+  }
+  .montage-year.decade-pop {
+    transform: scale(1.08);
+    color: #7E511E;
+    text-shadow: 0 4px 20px rgba(201, 148, 79, 0.45);
+  }
+
+  .montage-age {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #7E511E;
+    background: rgba(255, 252, 245, 0.78);
+    border: 1px solid rgba(166, 114, 53, 0.28);
+    padding: 3px 12px;
+    border-radius: 999px;
     font-variant-numeric: tabular-nums;
     position: relative;
     z-index: 2;
   }
 
-  .montage-age {
-    margin-top: 8px;
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-muted);
+  .montage-chapter-num {
+    margin-top: 22px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--text-dim);
     font-variant-numeric: tabular-nums;
     position: relative;
     z-index: 2;
   }
 
   .montage-phase {
-    margin-top: 22px;
-    min-height: 62px;
+    margin-top: 8px;
+    min-height: 76px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
+    padding: 12px 18px;
+    border-radius: 16px;
+    background: rgba(255, 253, 249, 0.56);
+    border: 1px solid rgba(68, 56, 44, 0.08);
+    box-shadow: 0 8px 24px rgba(56, 44, 30, 0.05);
+    width: 100%;
+    max-width: 340px;
     position: relative;
     z-index: 2;
   }
 
   .montage-phase-title {
-    font-size: 22px;
+    font-family: var(--font-display);
+    font-size: 21px;
     font-weight: 700;
-    color: #2B2520;
-    animation: phaseFade 0.35s ease;
+    color: #27211C;
+    letter-spacing: 0.02em;
+    animation: phaseFade 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .montage-phase-sub {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--text-muted);
-    animation: phaseFade 0.45s ease;
+    animation: phaseFade 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @keyframes phaseFade {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(10px) scale(0.98); filter: blur(2px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
   }
 
   .montage-progress-wrap {
     width: 100%;
     max-width: 280px;
-    height: 6px;
+    height: 5px;
     border-radius: 999px;
     background: rgba(68, 56, 44, 0.12);
     overflow: hidden;
-    margin-top: 28px;
+    margin-top: 22px;
     position: relative;
     z-index: 2;
   }
@@ -1291,7 +1499,7 @@
     height: 100%;
     width: 0%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #A9763B 0%, #3B332C 100%);
+    background: linear-gradient(90deg, #C9944F 0%, #8A5B26 55%, #342D27 100%);
     transition: width 0.12s linear;
   }
 
@@ -1300,44 +1508,45 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 6px;
-    margin-top: 18px;
-    max-width: 320px;
+    margin-top: 16px;
+    max-width: 330px;
     position: relative;
     z-index: 2;
   }
 
   .montage-pill {
     font-size: 11px;
-    padding: 4px 9px;
+    padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(255, 253, 249, 0.55);
+    background: rgba(255, 253, 249, 0.58);
     border: 1px solid rgba(68, 56, 44, 0.1);
     color: var(--text-dim);
-    transition: all 0.25s ease;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .montage-pill.active {
-    background: #3B332C;
-    border-color: #3B332C;
+    background: #2D2620;
+    border-color: #2D2620;
     color: #FDFBF7;
-    font-weight: 600;
-    transform: scale(1.06);
+    font-weight: 700;
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(45, 38, 32, 0.22);
   }
 
   .montage-pill.passed {
-    background: rgba(169, 118, 59, 0.14);
-    border-color: rgba(169, 118, 59, 0.35);
-    color: #8A5B26;
+    background: rgba(166, 114, 53, 0.16);
+    border-color: rgba(166, 114, 53, 0.36);
+    color: #7E511E;
   }
 
   .montage-skip {
     position: absolute;
-    bottom: 28px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
     right: 22px;
-    z-index: 3;
+    z-index: 4;
     appearance: none;
     border: 1px solid var(--border-strong);
-    background: rgba(255, 253, 249, 0.72);
+    background: rgba(255, 253, 249, 0.80);
     color: var(--text-muted);
     font-family: inherit;
     font-size: 12px;
@@ -1345,113 +1554,318 @@
     padding: 6px 14px;
     border-radius: 999px;
     cursor: pointer;
+    box-shadow: 0 2px 10px rgba(56, 44, 30, 0.08);
   }
 
-  /* ===== Redesigned Fun 2027 Result Dashboard ===== */
+  /* Golden curtain reveal on transition end */
+  .montage-flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 45%, #FFFDF6 0%, #F4E6C9 60%, #E9D3A5 100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.5s ease;
+  }
+  .montage-flash.show { opacity: 0.96; }
+
+  /* ===== Grand 2027 Result Dashboard ===== */
+  @keyframes heroStagger {
+    from { opacity: 0; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .stagger-1 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both; }
+  .stagger-2 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+  .stagger-3 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+  .stagger-4 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both; }
+  .stagger-5 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.40s both; }
+
   .passport-hero {
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(240px 180px at 92% 10%, rgba(169, 118, 59, 0.20), transparent 72%),
-      radial-gradient(220px 160px at 10% 95%, rgba(47, 125, 97, 0.14), transparent 72%),
-      linear-gradient(145deg, #FFFDF9 0%, #F3ECE0 100%);
-    border: 1px solid rgba(169, 118, 59, 0.28);
-    border-radius: 20px;
-    padding: 18px 16px;
-    box-shadow: 0 12px 30px rgba(68, 56, 44, 0.10);
+      radial-gradient(280px 210px at 95% 4%, rgba(201, 148, 79, 0.28), transparent 72%),
+      radial-gradient(260px 180px at 4% 98%, rgba(43, 120, 92, 0.16), transparent 72%),
+      linear-gradient(155deg, #FFFEFA 0%, #F5EDE0 62%, #EFE4D1 100%);
+    border: 1px solid rgba(166, 114, 53, 0.38);
+    border-radius: 24px;
+    padding: 20px 18px 18px;
+    box-shadow:
+      0 18px 42px rgba(56, 44, 30, 0.14),
+      0 2px 6px rgba(56, 44, 30, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  .passport-hero::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: 18px;
+    border: 1px solid rgba(166, 114, 53, 0.16);
+    pointer-events: none;
   }
 
   .passport-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
   }
 
   .archetype-stamp {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: #3B332C;
-    color: #FDFBF7;
-    font-size: 11px;
+    background: linear-gradient(135deg, #3D332B 0%, #241E19 100%);
+    color: #F6DFB7;
+    border: 1px solid rgba(201, 148, 79, 0.38);
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(36, 30, 25, 0.18);
+  }
+
+  .passport-name {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: #27211C;
+    line-height: 1.2;
+    margin-top: 10px;
   }
 
   .passport-seal {
-    width: 56px;
-    height: 56px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    border: 2px solid rgba(169, 118, 59, 0.45);
-    background: rgba(169, 118, 59, 0.10);
+    border: 2.5px solid rgba(166, 114, 53, 0.52);
+    background: radial-gradient(circle at 32% 28%, rgba(255, 251, 240, 0.95) 0%, rgba(201, 148, 79, 0.18) 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transform: rotate(-8deg);
+    transform: rotate(-7deg);
+    box-shadow: 0 8px 20px rgba(166, 114, 53, 0.16), inset 0 0 0 3px rgba(255, 253, 249, 0.55);
+    position: relative;
   }
-
   .passport-seal strong {
-    font-size: 20px;
+    font-family: var(--font-display);
+    font-size: 25px;
     font-weight: 800;
-    color: #8A5B26;
+    color: #7E511E;
     line-height: 1;
+    letter-spacing: -0.02em;
   }
-
   .passport-seal span {
-    font-size: 9px;
+    font-size: 9.5px;
     color: #8A5B26;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    margin-top: 2px;
+    letter-spacing: 0.12em;
+    margin-top: 3px;
   }
+  .passport-seal.tier-ss {
+    border-color: #C9944F;
+    background: radial-gradient(circle at 30% 25%, #FFF8E6 0%, #E7C382 100%);
+    box-shadow: 0 0 24px rgba(201, 148, 79, 0.42), inset 0 0 0 3px rgba(255, 253, 249, 0.65);
+  }
+  .passport-seal.tier-ss strong { color: #5C3810; font-size: 24px; }
+  .passport-seal.tier-sss {
+    border-color: #D9A74A;
+    background: linear-gradient(145deg, #FFF3CC 0%, #D9A243 60%, #9E6B1E 100%);
+    box-shadow: 0 0 32px rgba(217, 167, 74, 0.62), 0 8px 22px rgba(114, 72, 16, 0.30), inset 0 0 0 3px rgba(255, 250, 232, 0.72);
+    animation: sssGlow 2.8s ease-in-out infinite;
+  }
+  .passport-seal.tier-sss strong { color: #3D2406; font-size: 21px; letter-spacing: -0.04em; }
+  .passport-seal.tier-sss span { color: #4A2C08; }
+  @keyframes sssGlow {
+    0%, 100% { box-shadow: 0 0 26px rgba(217, 167, 74, 0.55), 0 8px 22px rgba(114, 72, 16, 0.28), inset 0 0 0 3px rgba(255, 250, 232, 0.72); transform: rotate(-7deg) scale(1); }
+    50% { box-shadow: 0 0 38px rgba(235, 186, 86, 0.85), 0 10px 26px rgba(114, 72, 16, 0.34), inset 0 0 0 3px rgba(255, 253, 240, 0.9); transform: rotate(-5deg) scale(1.045); }
+  }
+  .passport-seal.tier-s {
+    border-color: rgba(43, 120, 92, 0.55);
+    background: radial-gradient(circle at 30% 28%, #F4FBF8 0%, rgba(43, 120, 92, 0.16) 100%);
+  }
+  .passport-seal.tier-s strong, .passport-seal.tier-s span { color: #215F48; }
+
+  /* Net Worth Spotlight inside Passport Hero */
+  .hero-networth-strip {
+    margin-top: 14px;
+    padding: 14px 14px 12px;
+    border-radius: 16px;
+    background: rgba(255, 253, 249, 0.78);
+    border: 1px solid rgba(166, 114, 53, 0.22);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-networth-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+  }
+  .hero-networth-val {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #84531D;
+    font-variant-numeric: tabular-nums;
+    margin-top: 3px;
+  }
+  .hero-networth-val.is-neg { color: var(--red); }
 
   .passport-role-row {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px dashed rgba(68, 56, 44, 0.16);
+    border-top: 1px dashed rgba(68, 56, 44, 0.18);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-quote {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--gold-bright);
+    background: rgba(255, 252, 245, 0.68);
+    border-radius: 0 12px 12px 0;
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: #362E26;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Top 3 Life Highlights Chips */
+  .highlights-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .highlight-chip {
+    background: linear-gradient(155deg, rgba(255, 253, 249, 0.94) 0%, rgba(244, 236, 222, 0.88) 100%);
+    border: 1px solid rgba(166, 114, 53, 0.24);
+    border-radius: 14px;
+    padding: 10px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    box-shadow: 0 4px 12px rgba(56, 44, 30, 0.05);
+  }
+  .highlight-chip-k {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+  }
+  .highlight-chip-v {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #27211C;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .highlight-chip-s {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Prominent Story Invitation CTA */
+  .story-cta-btn {
+    appearance: none;
+    width: 100%;
+    border: 1px solid #C9944F;
+    border-radius: 16px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, #3A3129 0%, #241E19 100%);
+    color: #FAF2E4;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(36, 30, 25, 0.22), inset 0 1px 0 rgba(255, 232, 188, 0.22);
+    transition: transform 0.14s ease, box-shadow 0.18s ease;
+    text-align: left;
+  }
+  .story-cta-btn:active { transform: scale(0.98); }
+  .story-cta-title {
+    font-family: var(--font-display);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #F7DFB3;
+    letter-spacing: 0.03em;
+  }
+  .story-cta-sub {
+    font-size: 11.5px;
+    color: rgba(250, 242, 228, 0.72);
+    margin-top: 2px;
+  }
+  .story-cta-arrow {
+    font-size: 20px;
+    color: #E2B86F;
+    font-weight: 300;
+    flex-shrink: 0;
   }
 
   .kpi-grid-4 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 9px;
   }
 
   .kpi-tile {
-    background: rgba(255, 253, 249, 0.92);
+    background: rgba(255, 253, 249, 0.94);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px;
+    border-top: 2.5px solid rgba(166, 114, 53, 0.35);
+    border-radius: 16px;
+    padding: 13px 13px 12px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
+    box-shadow: 0 6px 16px rgba(56, 44, 30, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   }
+  .kpi-tile.accent-green { border-top-color: rgba(43, 120, 92, 0.55); }
+  .kpi-tile.accent-blue { border-top-color: rgba(66, 87, 106, 0.55); }
+  .kpi-tile.accent-red { border-top-color: rgba(176, 73, 66, 0.58); }
 
   .kpi-tile-label {
     font-size: 11px;
     color: var(--text-dim);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .kpi-tile-val {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
-    line-height: 1.2;
+    line-height: 1.18;
   }
 
   .kpi-tile-sub {
-    font-size: 10.5px;
+    font-size: 11px;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -1462,12 +1876,14 @@
     font-family: inherit;
     color: inherit;
     cursor: pointer;
-    border-color: rgba(169, 118, 59, 0.24);
-    transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    border-left-color: rgba(166, 114, 53, 0.22);
+    border-right-color: rgba(166, 114, 53, 0.22);
+    border-bottom-color: rgba(166, 114, 53, 0.22);
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }
 
   .kpi-tile-btn:active {
-    transform: scale(0.975);
+    transform: scale(0.97);
     border-color: var(--gold);
   }
 
@@ -1475,6 +1891,16 @@
     font-size: 11px;
     color: var(--gold);
     font-weight: 700;
+  }
+
+  .report-epitaph {
+    text-align: center;
+    padding: 12px 10px 4px;
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    line-height: 1.7;
   }
 
   .result-tabs {
@@ -1503,8 +1929,8 @@
 
   .result-tab-btn.active {
     background: #FFFDF9;
-    color: #2B2520;
-    box-shadow: 0 2px 8px rgba(68, 56, 44, 0.12);
+    color: #27211C;
+    box-shadow: 0 2px 8px rgba(56, 44, 30, 0.12);
   }
 
   .radar-wrap {
@@ -1529,7 +1955,7 @@
     top: 8px;
     bottom: 8px;
     width: 2px;
-    background: rgba(169, 118, 59, 0.28);
+    background: rgba(166, 114, 53, 0.28);
   }
 
   .tl-v-item {
@@ -1547,9 +1973,9 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #A9763B;
+    background: #A67235;
     border: 2px solid #FFFDF9;
-    box-shadow: 0 0 0 1px rgba(169, 118, 59, 0.45);
+    box-shadow: 0 0 0 1px rgba(166, 114, 53, 0.45);
   }
 
   .tl-v-yr {
@@ -1581,7 +2007,7 @@
         <span id="sb-name">—</span>
         <span class="yr num"><span id="sb-year">2013</span> 年・<span id="sb-age">18</span> 歲</span>
       </div>
-      <button type="button" class="audio-btn" id="btn-audio-toggle">音效：開</button>
+      <button type="button" class="audio-btn is-on" id="btn-audio-toggle">音樂：開</button>
     </div>
     <div class="topbar-actions">
       <button type="button" class="nav-chip" id="btn-open-invest">
@@ -2144,13 +2570,93 @@ const GAME_DATA = {
 const Sound = {
   enabled: true,
   ctx: null,
+  masterGain: null,
+  bgmGain: null,
+  echoIn: null,
+  bgmTimer: null,
+  bgmRunning: false,
+  mood: "nostalgia",
+  step: 0,
+  moods: {
+    // 童年成長：溫暖懷舊（Cmaj7 -> Am7 -> Fmaj7 -> G6）
+    nostalgia: {
+      tempoMs: 560,
+      chords: [
+        [261.63, 329.63, 392.00, 493.88, 659.25], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00, 523.25], // Am7
+        [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
+        [196.00, 246.94, 293.66, 329.63, 493.88]  // G6
+      ],
+      melody: [783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 880.00, 659.25]
+    },
+    // 大學研究所：明亮微風（Fmaj7 -> G6 -> Em7 -> Am7）
+    youth: {
+      tempoMs: 490,
+      chords: [
+        [174.61, 220.00, 261.63, 329.63, 440.00], // Fmaj7
+        [196.00, 246.94, 293.66, 329.63, 493.88], // G6
+        [164.81, 196.00, 246.94, 293.66, 392.00], // Em7
+        [220.00, 261.63, 329.63, 392.00, 523.25]  // Am7
+      ],
+      melody: [659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25, 659.25]
+    },
+    // 職涯置產：穩重前行（Dm7 -> G7 -> Cmaj7 -> Am7）
+    journey: {
+      tempoMs: 530,
+      chords: [
+        [146.83, 220.00, 261.63, 329.63, 440.00], // Dm9
+        [196.00, 246.94, 293.66, 349.23, 493.88], // G7
+        [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
+        [220.00, 261.63, 329.63, 392.00, 493.88]  // Am9
+      ],
+      melody: [587.33, 659.25, 523.25, 493.88, 587.33, 659.25, 783.99, 523.25]
+    },
+    // 歲月飛逝與 2027 報告：電影感回望（Cmaj7 -> Em7 -> Fmaj7 -> Fm6）
+    finale: {
+      tempoMs: 640,
+      chords: [
+        [261.63, 329.63, 392.00, 493.88, 659.25], // Cmaj7
+        [164.81, 246.94, 293.66, 392.00, 587.33], // Em7
+        [174.61, 220.00, 261.63, 329.63, 523.25], // Fmaj7
+        [174.61, 207.65, 261.63, 293.66, 523.25]  // Fm6
+      ],
+      melody: [783.99, 987.77, 880.00, 659.25, 783.99, 659.25, 523.25, 659.25]
+    }
+  },
   ensure() {
     if (!this.enabled) return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      if (!AC) return null;
+      this.ctx = new AC();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.85;
+      this.masterGain.connect(this.ctx.destination);
+
+      this.bgmGain = this.ctx.createGain();
+      this.bgmGain.gain.value = 0.0;
+      this.bgmGain.connect(this.masterGain);
+
+      // Gentle warm room echo bus
+      const delay = this.ctx.createDelay(1.0);
+      delay.delayTime.value = 0.36;
+      const fb = this.ctx.createGain();
+      fb.gain.value = 0.24;
+      const damp = this.ctx.createBiquadFilter();
+      damp.type = "lowpass";
+      damp.frequency.value = 1350;
+      const wet = this.ctx.createGain();
+      wet.gain.value = 0.34;
+      delay.connect(damp);
+      damp.connect(fb);
+      fb.connect(delay);
+      damp.connect(wet);
+      wet.connect(this.bgmGain);
+      this.echoIn = delay;
     }
-    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
     return this.ctx;
   },
   play(freq = 520, duration = 0.04, gainVal = 0.022, type = "sine") {
@@ -2164,17 +2670,131 @@ const Sound = {
       gain.gain.setValueAtTime(gainVal, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.masterGain || ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + duration);
     } catch (_) {}
   },
-  click() { this.play(560, 0.032, 0.018, "triangle"); },
-  confirm() {
-    this.play(520, 0.055, 0.02, "sine");
-    setTimeout(() => this.play(740, 0.075, 0.016, "sine"), 45);
+  playPianoNote(freq, dur = 1.9, vel = 0.036, isPad = false) {
+    try {
+      const ctx = this.ctx;
+      if (!ctx || !this.bgmGain || !this.enabled) return;
+      const t = ctx.currentTime;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const env = ctx.createGain();
+
+      osc1.type = "triangle";
+      osc2.type = "sine";
+      osc1.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * (isPad ? 1.002 : 2.0), t);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(isPad ? 480 : Math.min(2200, freq * 3.4), t);
+      if (!isPad) filter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.4), t + dur * 0.7);
+
+      const g2 = ctx.createGain();
+      g2.gain.value = isPad ? 0.55 : 0.16;
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(vel, t + (isPad ? 0.48 : 0.018));
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(env);
+      env.connect(this.bgmGain);
+      if (this.echoIn && !isPad) env.connect(this.echoIn);
+
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + dur + 0.05);
+      osc2.stop(t + dur + 0.05);
+    } catch (_) {}
   },
-  warn() { this.play(260, 0.09, 0.02, "sawtooth"); }
+  setMood(nextMood) {
+    if (!this.moods[nextMood] || this.mood === nextMood) return;
+    this.mood = nextMood;
+    if (this.bgmRunning) {
+      this.stopBGM(true);
+      this.startBGM(nextMood);
+    }
+  },
+  startBGM(mood) {
+    if (mood && this.moods[mood]) this.mood = mood;
+    if (!this.enabled) return;
+    const ctx = this.ensure();
+    if (!ctx || !this.bgmGain) return;
+    this.bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+    this.bgmGain.gain.setTargetAtTime(0.75, ctx.currentTime, 0.45);
+    if (this.bgmRunning) return;
+    this.bgmRunning = true;
+
+    const tick = () => {
+      if (!this.bgmRunning || !this.enabled) return;
+      const m = this.moods[this.mood] || this.moods.nostalgia;
+      const bar = Math.floor(this.step / 8) % m.chords.length;
+      const beat = this.step % 8;
+      const chord = m.chords[bar];
+
+      // Soft warm pad chord on beat 0
+      if (beat === 0) {
+        this.playPianoNote(chord[0] * 0.5, (m.tempoMs * 8) / 1000 * 1.12, 0.032, true);
+        this.playPianoNote(chord[1], (m.tempoMs * 8) / 1000 * 1.05, 0.014, true);
+        this.playPianoNote(chord[2], (m.tempoMs * 8) / 1000 * 1.05, 0.012, true);
+      }
+
+      // Gentle broken-chord arpeggio pattern
+      const arpOrder = [0, 2, 1, 3, 4, 2, 3, 1];
+      const noteFreq = chord[arpOrder[beat]];
+      if (noteFreq) {
+        const vel = beat === 0 ? 0.042 : (beat === 4 ? 0.034 : 0.025);
+        this.playPianoNote(noteFreq, 2.2, vel, false);
+      }
+
+      // Sparse nostalgic melody note on select beats
+      if (beat === 2 || beat === 6 || (beat === 4 && (bar % 2 === 1))) {
+        const melIdx = (bar * 2 + (beat === 6 ? 1 : 0)) % m.melody.length;
+        const melFreq = m.melody[melIdx];
+        if (melFreq && Math.random() > 0.16) {
+          this.playPianoNote(melFreq, 2.6, 0.024, false);
+        }
+      }
+
+      this.step += 1;
+      this.bgmTimer = setTimeout(tick, m.tempoMs);
+    };
+    tick();
+  },
+  stopBGM(keepGain = false) {
+    this.bgmRunning = false;
+    if (this.bgmTimer) {
+      clearTimeout(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    if (!keepGain && this.ctx && this.bgmGain) {
+      try {
+        this.bgmGain.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.bgmGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.22);
+      } catch (_) {}
+    }
+  },
+  chime(notes = [523.25, 659.25, 783.99, 1046.5]) {
+    if (!this.enabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    notes.forEach((f, i) => {
+      setTimeout(() => this.playPianoNote(f, 3.0, 0.038, false), i * 85);
+    });
+  },
+  click() { this.play(560, 0.036, 0.014, "sine"); },
+  confirm() {
+    this.play(523.25, 0.075, 0.018, "sine");
+    setTimeout(() => this.play(659.25, 0.095, 0.016, "sine"), 55);
+  },
+  warn() { this.play(260, 0.09, 0.018, "triangle"); }
 };
 
 /* ==========================================================================
@@ -2788,7 +3408,11 @@ function updateTopbar() {
   bf.textContent = famCnt;
   bf.classList.toggle("hidden", famCnt === 0);
 
-  document.getElementById("btn-audio-toggle").textContent = Sound.enabled ? "音效：開" : "音效：關";
+  const ab = document.getElementById("btn-audio-toggle");
+  if (ab) {
+    ab.textContent = Sound.enabled ? "音樂：開" : "音樂：關";
+    ab.classList.toggle("is-on", Sound.enabled);
+  }
 }
 
 function setBottomBar(infoText, buttonLabel, onClick, disabled = false) {
@@ -2916,22 +3540,61 @@ function renderPrevSummary() {
 /* ==========================================================================
    過場動畫：從小長大到高中（誕生 → 18 歲）＋ 時光飛逝到 2027
    ========================================================================== */
-function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs = 5800, onDone }) {
+function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs = 6000, mood = "nostalgia", onDone }) {
   const overlay = document.getElementById("montage");
   if (!overlay) { onDone(); return; }
+
+  Sound.startBGM(mood);
 
   let finished = false;
   let rafId = null;
   let lastPhaseIdx = -1;
+  let lastDecade = Math.floor(startYear / 10);
+
+  const radius = 114;
+  const circumference = 2 * Math.PI * radius;
+  const eras = ["dawn", "youth", "amber", "twilight", "gold"];
+  const particlesHtml = Array.from({ length: 14 }, (_, i) => {
+    const left = (i * 7.3 + 4) % 96;
+    const size = 12 + (i % 4) * 8;
+    const dur = 5.5 + (i % 5) * 1.4;
+    const delay = -(i * 0.65);
+    return `<span class="montage-dot" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+  }).join("");
 
   const pillLabels = phases.map(p => p.pill);
   overlay.innerHTML = `
-    <div class="montage-frame">
-      <div class="montage-ring"></div>
-      <div class="montage-ring inner"></div>
+    <div class="montage-frame" id="mtg-frame" data-era="dawn">
+      <div class="montage-corner tl"></div>
+      <div class="montage-corner tr"></div>
+      <div class="montage-corner bl"></div>
+      <div class="montage-corner br"></div>
+      <div class="montage-particles">${particlesHtml}</div>
+
       <div class="montage-kicker">${escapeHtml(kicker)}</div>
-      <div class="montage-year num" id="mtg-year">${startYear}</div>
-      <div class="montage-age num" id="mtg-age">${Math.max(0, startYear - birthYear)} 歲</div>
+
+      <div class="montage-chrono">
+        <div class="montage-aura"></div>
+        <div class="montage-ring"></div>
+        <div class="montage-ring inner"></div>
+        <svg class="montage-chrono-svg" viewBox="0 0 248 248" aria-hidden="true">
+          <defs>
+            <linearGradient id="mtgArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D9A74A" />
+              <stop offset="55%" stop-color="#A67235" />
+              <stop offset="100%" stop-color="#342D27" />
+            </linearGradient>
+          </defs>
+          <circle class="montage-chrono-track" cx="124" cy="124" r="${radius}"></circle>
+          <circle class="montage-chrono-arc" id="mtg-arc" cx="124" cy="124" r="${radius}"
+            stroke-dasharray="${circumference.toFixed(2)}"
+            stroke-dashoffset="${circumference.toFixed(2)}"></circle>
+        </svg>
+        <div class="montage-year num" id="mtg-year">${startYear}</div>
+        <div class="montage-age num" id="mtg-age">${Math.max(0, startYear - birthYear)} 歲</div>
+      </div>
+
+      <div class="montage-chapter-num" id="mtg-ch-num">CHAPTER 01 / ${String(phases.length).padStart(2, "0")}</div>
       <div class="montage-phase">
         <div class="montage-phase-title" id="mtg-title">${escapeHtml(phases[0].title)}</div>
         <div class="montage-phase-sub" id="mtg-sub">${escapeHtml(phases[0].sub || "")}</div>
@@ -2942,43 +3605,75 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
       <div class="montage-steps">
         ${pillLabels.map((lbl, i) => `<span class="montage-pill ${i === 0 ? "active" : ""}" id="mtg-pill-${i}">${escapeHtml(lbl)}</span>`).join("")}
       </div>
-      <button type="button" class="montage-skip" id="mtg-skip">跳過</button>
+      <button type="button" class="montage-skip" id="mtg-skip">跳過 ›</button>
+      <div class="montage-flash" id="mtg-flash"></div>
     </div>
   `;
   overlay.classList.remove("hidden");
 
-  const finish = () => {
+  const finish = (withFlash = false) => {
     if (finished) return;
     finished = true;
     if (rafId) cancelAnimationFrame(rafId);
-    overlay.classList.add("hidden");
-    overlay.innerHTML = "";
-    onDone();
+    const doClose = () => {
+      overlay.classList.add("hidden");
+      overlay.innerHTML = "";
+      onDone();
+    };
+    if (withFlash) {
+      const fl = document.getElementById("mtg-flash");
+      if (fl) fl.classList.add("show");
+      Sound.chime(mood === "finale" ? [523.25, 659.25, 783.99, 987.77, 1046.5] : [440, 523.25, 659.25]);
+      setTimeout(doClose, 520);
+    } else {
+      doClose();
+    }
   };
 
   document.getElementById("mtg-skip").addEventListener("click", () => {
     Sound.click();
-    finish();
+    finish(false);
   });
 
   const t0 = performance.now();
+  const frameEl = document.getElementById("mtg-frame");
+  const arcEl = document.getElementById("mtg-arc");
   const yrEl = document.getElementById("mtg-year");
   const ageEl = document.getElementById("mtg-age");
+  const chNumEl = document.getElementById("mtg-ch-num");
   const fillEl = document.getElementById("mtg-fill");
   const titleEl = document.getElementById("mtg-title");
   const subEl = document.getElementById("mtg-sub");
 
+  const scaleNotes = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99];
+
   const tick = (now) => {
     if (finished) return;
     const p = clamp((now - t0) / durationMs, 0, 1);
-    // Smooth easeInOutSine
     const eased = 0.5 - 0.5 * Math.cos(Math.PI * p);
     const curY = Math.round(startYear + (endYear - startYear) * eased);
     const curAge = Math.max(0, curY - birthYear);
+    const curDecade = Math.floor(curY / 10);
 
-    if (yrEl) yrEl.textContent = String(curY);
+    if (yrEl) {
+      yrEl.textContent = String(curY);
+      if (curDecade !== lastDecade) {
+        lastDecade = curDecade;
+        yrEl.classList.remove("decade-pop");
+        void yrEl.offsetWidth;
+        yrEl.classList.add("decade-pop");
+        setTimeout(() => yrEl && yrEl.classList.remove("decade-pop"), 320);
+      }
+    }
     if (ageEl) ageEl.textContent = `${curAge} 歲`;
-    if (fillEl) fillEl.style.width = `${Math.round(p * 100)}%`;
+    if (fillEl) fillEl.style.width = `${(p * 100).toFixed(1)}%`;
+    if (arcEl) arcEl.style.strokeDashoffset = `${(circumference * (1 - p)).toFixed(2)}`;
+
+    if (frameEl) {
+      const eraIdx = Math.min(eras.length - 1, Math.floor(p * eras.length));
+      const targetEra = eras[eraIdx];
+      if (frameEl.dataset.era !== targetEra) frameEl.dataset.era = targetEra;
+    }
 
     let phaseIdx = 0;
     for (let i = 0; i < phases.length; i++) {
@@ -2987,17 +3682,18 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
     if (phaseIdx !== lastPhaseIdx) {
       lastPhaseIdx = phaseIdx;
       const ph = phases[phaseIdx];
+      if (chNumEl) chNumEl.textContent = `CHAPTER ${String(phaseIdx + 1).padStart(2, "0")} / ${String(phases.length).padStart(2, "0")}`;
       if (titleEl) {
         titleEl.textContent = ph.title;
         titleEl.style.animation = "none";
         void titleEl.offsetWidth;
-        titleEl.style.animation = "phaseFade 0.35s ease";
+        titleEl.style.animation = "phaseFade 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
       }
       if (subEl) {
         subEl.textContent = ph.sub || "";
         subEl.style.animation = "none";
         void subEl.offsetWidth;
-        subEl.style.animation = "phaseFade 0.4s ease";
+        subEl.style.animation = "phaseFade 0.52s cubic-bezier(0.22, 1, 0.36, 1)";
       }
       phases.forEach((_, idx) => {
         const pill = document.getElementById(`mtg-pill-${idx}`);
@@ -3006,13 +3702,15 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
         if (idx < phaseIdx) pill.classList.add("passed");
         else if (idx === phaseIdx) pill.classList.add("active");
       });
-      Sound.play(420 + phaseIdx * 65, 0.045, 0.015, "sine");
+      if (Sound.enabled && Sound.ctx) {
+        Sound.playPianoNote(scaleNotes[phaseIdx % scaleNotes.length], 1.6, 0.032, false);
+      }
     }
 
     if (p < 1) {
       rafId = requestAnimationFrame(tick);
     } else {
-      setTimeout(finish, 800);
+      setTimeout(() => finish(true), 620);
     }
   };
   rafId = requestAnimationFrame(tick);
@@ -3091,7 +3789,8 @@ function runTimeFliesAnimation(startYear, onDone) {
     startYear: Math.min(startYear, 2026),
     endYear: 2027,
     birthYear,
-    durationMs: 5800,
+    durationMs: 6400,
+    mood: "finale",
     phases,
     onDone
   });
@@ -3102,6 +3801,10 @@ function runTimeFliesAnimation(startYear, onDone) {
    ========================================================================== */
 function render() {
   updateTopbar();
+  const moodMap = state.stage === 0 ? "nostalgia"
+    : (state.stage <= 3.5 ? "youth"
+    : (state.stage === 9 ? "finale" : "journey"));
+  Sound.setMood(moodMap);
   const root = document.getElementById("app-root");
   if (!root) return;
   switch (state.stage) {
@@ -3205,6 +3908,7 @@ function renderStage0(root) {
 
   if (hasResume) {
     document.getElementById("btn-resume").addEventListener("click", () => {
+      Sound.startBGM();
       Sound.confirm();
       state = saved;
       render();
@@ -3243,6 +3947,7 @@ function renderStage0(root) {
     ui.selectedMajorId = null;
     ui.investBuyYear = startY;
     ui.houseBuyYear = startY;
+    Sound.startBGM("nostalgia");
     Sound.confirm();
     saveState();
 
@@ -4620,8 +5325,39 @@ function renderSummary(root) {
     `;
   }).join("");
 
+  const sealTierClass = careerInfo.grade === "SSS" ? "tier-sss"
+    : (careerInfo.grade === "SS" ? "tier-ss"
+    : (careerInfo.grade === "S" ? "tier-s" : ""));
+
+  // Top 3 Life Highlights derived directly from player's choices
+  const bestInv = state.investments.length > 0
+    ? state.investments.map(inv => {
+        const v27 = getInvestmentValueAt(inv, 2027);
+        return { name: inv.name, gain: v27 - inv.amount, pct: inv.amount > 0 ? ((v27 - inv.amount) / inv.amount) * 100 : 0, v27 };
+      }).sort((a, b) => b.gain - a.gain)[0]
+    : null;
+  const firstProp = state.properties.length > 0
+    ? state.properties.slice().sort((a, b) => a.buyYear - b.buyYear)[0]
+    : null;
+
+  const hlCareer = {
+    k: state.choices.startup ? "創業歷程" : "職涯高光",
+    v: roleInfo.title,
+    s: comp ? comp.name : `${workYears} 年歷練`
+  };
+  const hlAsset = bestInv && bestInv.gain > 0
+    ? { k: "最佳投資", v: bestInv.name, s: `+${fmtMoney(bestInv.gain)}` }
+    : (firstProp
+      ? { k: "置產足跡", v: `${firstProp.district}`, s: `${firstProp.buyYear} 年交屋` }
+      : { k: "財富座標", v: fmtMoney(port.netWorth), s: "2027 淨資產" });
+  const hlLife = state.family.married
+    ? { k: "家庭里程", v: kids > 0 ? `${kids} 位孩子` : "兩人成家", s: `${state.family.marriageAge} 歲步入婚姻` }
+    : (state.stats.relationship >= 72
+      ? { k: "人際風景", v: "身邊溫暖", s: `關係指數 ${state.stats.relationship}` }
+      : { k: "出發與落腳", v: regDisplay.replace(/[縣市]/g, ""), s: `${state.player.birthYear} 年出生` });
+
   const tabContent = tab === "overview" ? `
-    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card stagger-5" style="display:flex;flex-direction:column;gap:14px;">
       <div>
         <div class="chart-label" style="margin-bottom:4px;"><span>四維平衡</span><span class="num">${careerInfo.grade} 級</span></div>
         <div class="radar-wrap">
@@ -4643,11 +5379,9 @@ function renderSummary(root) {
         <div class="chart-label" style="margin-bottom:8px;"><span>人生時間分配</span><span class="text-dim">比例圖</span></div>
         ${renderLifeAllocMiniChart()}
       </div>
-
-      <button type="button" class="btn btn-gold btn-block" id="btn-open-story">查看詳細人生故事（5 章節） ›</button>
     </div>
   ` : `
-    <div class="card">
+    <div class="card stagger-5">
       <div class="text-muted" style="font-size:12.5px;font-weight:700;margin-bottom:12px;">人生軌跡</div>
       <div class="tl-vertical">
         ${events.map(e => `
@@ -4662,71 +5396,131 @@ function renderSummary(root) {
   `;
 
   root.innerHTML = `
-    <div class="passport-hero">
+    <div class="passport-hero stagger-1">
       <div class="passport-top">
         <div style="min-width:0;">
           <span class="archetype-stamp">${escapeHtml(archetype)}</span>
-          <h1 class="profile-title" style="margin-top:8px;">${escapeHtml(state.player.name)} · <span class="num">${age}</span> 歲</h1>
-          <div class="text-muted" style="font-size:12px;margin-top:2px;">
-            ${escapeHtml(eduText)}
+          <h1 class="passport-name">${escapeHtml(state.player.name)} · <span class="num">${age}</span> 歲</h1>
+          <div class="text-muted" style="font-size:12.5px;margin-top:3px;">
+            ${escapeHtml(regDisplay)}出生 · ${escapeHtml(eduText)}
           </div>
         </div>
-        <div class="passport-seal" aria-label="職涯評級">
+        <div class="passport-seal ${sealTierClass}" aria-label="職涯評級">
           <strong>${careerInfo.grade}</strong>
           <span>2027</span>
         </div>
       </div>
+
+      <div class="hero-networth-strip">
+        <div style="min-width:0;">
+          <div class="hero-networth-label">2027 淨資產</div>
+          <div class="hero-networth-val ${port.netWorth < 0 ? "is-neg" : ""}" id="hero-nw-num">${fmtMoney(port.netWorth)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="hero-networth-label">目前年薪</div>
+          <div style="font-size:17px;font-weight:800;color:#27211C;font-variant-numeric:tabular-nums;margin-top:2px;">${fmtMoney(state.stats.annualSalary)}</div>
+          <div class="text-dim" style="font-size:10.5px;">年資 ${workYears} 年</div>
+        </div>
+      </div>
+
       <div class="passport-role-row">
         <div>
-          <div class="text-dim" style="font-size:10.5px;font-weight:600;">目前職位</div>
-          <div style="font-size:17px;font-weight:800;color:#2B2520;">${escapeHtml(roleInfo.title)}</div>
+          <div class="text-dim" style="font-size:10.5px;font-weight:700;letter-spacing:0.05em;">目前職位</div>
+          <div style="font-size:18px;font-weight:800;color:#27211C;">${escapeHtml(roleInfo.title)}</div>
         </div>
         <div style="text-align:right;">
-          <div class="text-dim" style="font-size:10.5px;font-weight:600;">單位</div>
-          <div style="font-size:13px;font-weight:600;color:var(--text-muted);">${escapeHtml(comp ? comp.name : "—")}</div>
+          <div class="text-dim" style="font-size:10.5px;font-weight:700;letter-spacing:0.05em;">單位</div>
+          <div style="font-size:13.5px;font-weight:700;color:var(--text-muted);">${escapeHtml(comp ? comp.name : "—")}</div>
           ${state.choices.startup && state.choices.startup.outcome ? `<span class="tag ${state.choices.startup.tone === "green" ? "tag-green" : (state.choices.startup.tone === "red" ? "tag-red" : "tag-gold")}" style="margin-top:4px;">${escapeHtml(state.choices.startup.outcome)}</span>` : ""}
         </div>
       </div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(68,56,44,0.16);font-size:12.5px;color:#4A4037;line-height:1.6;">
-        ${escapeHtml(story.summary)}
+
+      <div class="hero-quote">${escapeHtml(story.summary)}</div>
+    </div>
+
+    <div class="highlights-row stagger-2">
+      <div class="highlight-chip">
+        <span class="highlight-chip-k">${escapeHtml(hlCareer.k)}</span>
+        <span class="highlight-chip-v">${escapeHtml(hlCareer.v)}</span>
+        <span class="highlight-chip-s">${escapeHtml(hlCareer.s)}</span>
+      </div>
+      <div class="highlight-chip">
+        <span class="highlight-chip-k">${escapeHtml(hlAsset.k)}</span>
+        <span class="highlight-chip-v">${escapeHtml(hlAsset.v)}</span>
+        <span class="highlight-chip-s">${escapeHtml(hlAsset.s)}</span>
+      </div>
+      <div class="highlight-chip">
+        <span class="highlight-chip-k">${escapeHtml(hlLife.k)}</span>
+        <span class="highlight-chip-v">${escapeHtml(hlLife.v)}</span>
+        <span class="highlight-chip-s">${escapeHtml(hlLife.s)}</span>
       </div>
     </div>
 
-    <div class="kpi-grid-4">
+    <div class="kpi-grid-4 stagger-3">
       <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-assets">
-        <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">總資產 <span class="kpi-tile-arrow">明細 ›</span></span>
+        <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">資產明細 <span class="kpi-tile-arrow">展開 ›</span></span>
         <span class="kpi-tile-val ${port.netWorth >= 0 ? "text-gold" : "text-red"}">${fmtMoney(port.netWorth)}</span>
         <span class="kpi-tile-sub">投資 ${state.investments.length}・房 ${state.properties.length}</span>
       </button>
-      <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-career">
+      <button type="button" class="kpi-tile kpi-tile-btn accent-blue" id="btn-report-career">
         <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">預估年薪 <span class="kpi-tile-arrow">詳情 ›</span></span>
         <span class="kpi-tile-val">${fmtMoney(state.stats.annualSalary)}</span>
-        <span class="kpi-tile-sub">年資 ${workYears} 年</span>
+        <span class="kpi-tile-sub">年資 ${workYears} 年・${careerInfo.grade} 級</span>
       </button>
-      <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-family">
+      <button type="button" class="kpi-tile kpi-tile-btn accent-green" id="btn-report-family">
         <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">家庭關係 <span class="kpi-tile-arrow">詳情 ›</span></span>
         <span class="kpi-tile-val text-green">${state.stats.relationship}</span>
         <span class="kpi-tile-sub">${state.family.married ? `${state.family.marriageAge} 歲婚` : "單身"}・${kids} 子</span>
       </button>
-      <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-health">
+      <button type="button" class="kpi-tile kpi-tile-btn ${state.stats.health < 50 ? "accent-red" : "accent-green"}" id="btn-report-health">
         <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">生活健康 <span class="kpi-tile-arrow">詳情 ›</span></span>
         <span class="kpi-tile-val" style="color:${state.stats.health >= 70 ? "var(--green)" : (state.stats.health >= 50 ? "var(--gold)" : "var(--red)")};">${state.stats.health}</span>
         <span class="kpi-tile-sub">${state.stats.health >= 70 ? "狀態佳" : (state.stats.health >= 50 ? "疲態累積" : "過勞警訊")}</span>
       </button>
     </div>
 
-    <div class="result-tabs" role="tablist" style="grid-template-columns:1fr 1fr;">
+    <button type="button" class="story-cta-btn stagger-3" id="btn-open-story">
+      <div>
+        <div class="story-cta-title">打開你的人生故事</div>
+        <div class="story-cta-sub">五個章節回顧你從${escapeHtml(regDisplay)}走到 2027 年的選擇</div>
+      </div>
+      <span class="story-cta-arrow">›</span>
+    </button>
+
+    <div class="result-tabs stagger-4" role="tablist" style="grid-template-columns:1fr 1fr;">
       <button type="button" class="result-tab-btn ${tab === "overview" ? "active" : ""}" data-rtab="overview">圖表總覽</button>
       <button type="button" class="result-tab-btn ${tab === "timeline" ? "active" : ""}" data-rtab="timeline">時間軸</button>
     </div>
 
     ${tabContent}
 
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+    <div class="report-epitaph stagger-5">
+      每一次如果，都是平行時空裡另一個你的答案。
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
+      <button type="button" class="btn btn-gold btn-block" id="btn-copy-summary">複製我的人生摘要卡片</button>
       <button type="button" class="btn btn-primary btn-block" id="btn-replay-same">保留基本資料，再走一次</button>
       <button type="button" class="btn btn-ghost btn-block" id="btn-restart-new">重新設定新角色</button>
     </div>
   `;
+
+  // Smooth count-up animation for Net Worth spotlight on first entry
+  const nwEl = document.getElementById("hero-nw-num");
+  if (nwEl && !ui._skipNwCount && Math.abs(port.netWorth) >= 10) {
+    const target = port.netWorth;
+    const t0 = performance.now();
+    const dur = 1100;
+    const stepNw = (now) => {
+      const p = clamp((now - t0) / dur, 0, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      nwEl.textContent = fmtMoney(target * eased);
+      if (p < 1) requestAnimationFrame(stepNw);
+      else nwEl.textContent = fmtMoney(target);
+    };
+    requestAnimationFrame(stepNw);
+  }
+  ui._skipNwCount = false;
 
   document.getElementById("btn-report-assets").addEventListener("click", () => openAssetsReportModal(port, invRows, propRows, totalFamCost));
   document.getElementById("btn-report-career").addEventListener("click", () => openCareerReportModal(roleInfo, careerInfo, workYears, comp));
@@ -4735,9 +5529,32 @@ function renderSummary(root) {
   const storyBtn = document.getElementById("btn-open-story");
   if (storyBtn) storyBtn.addEventListener("click", () => openLifeStoryModal(story, age));
 
+  const copyBtn = document.getElementById("btn-copy-summary");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      const shareText = [
+        `《人生如果有如果》2027 年度檔案`,
+        `${state.player.name}（${age} 歲・${regDisplay}出生）｜${archetype}｜評級 ${careerInfo.grade}`,
+        `職涯：${comp ? comp.name : "—"} ${roleInfo.title}（年薪 ${fmtMoney(state.stats.annualSalary)}）`,
+        `資產：淨值 ${fmtMoney(port.netWorth)}`,
+        `關係：${state.stats.relationship}｜健康：${state.stats.health}｜${state.family.married ? `${state.family.marriageAge}歲結婚` : "單身"}${kids > 0 ? `・${kids}子` : ""}`,
+        `「${story.summary}」`
+      ].join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => {
+          Sound.confirm();
+          showToast("已複製你的人生摘要，快去分享給朋友！");
+        }).catch(() => showToast("無法自動複製，請手動截圖保存"));
+      } else {
+        showToast("已準備好，歡迎截圖保存這份檔案");
+      }
+    });
+  }
+
   root.querySelectorAll("[data-rtab]").forEach(btn => {
     btn.addEventListener("click", () => {
       Sound.click();
+      ui._skipNwCount = true;
       ui.resultTab = btn.dataset.rtab;
       renderSummary(root);
     });
@@ -5742,8 +6559,20 @@ function init() {
   document.getElementById("btn-open-family").addEventListener("click", () => openModal("modal-family"));
   document.getElementById("btn-audio-toggle").addEventListener("click", () => {
     Sound.enabled = !Sound.enabled;
-    if (Sound.enabled) Sound.click();
+    if (Sound.enabled) {
+      Sound.startBGM();
+      Sound.click();
+    } else {
+      Sound.stopBGM();
+    }
     updateTopbar();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      Sound.stopBGM();
+    } else if (Sound.enabled && state.stage >= 1) {
+      Sound.startBGM();
+    }
   });
   document.querySelectorAll("[data-close-modal]").forEach(b => {
     b.addEventListener("click", () => closeModal(b.dataset.closeModal));
