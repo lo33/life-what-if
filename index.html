@@ -4032,6 +4032,7 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   const comp = state.choices.company;
   const sector = comp ? comp.sector : "一般企業";
   const compName = comp ? comp.name : "職場";
+  const compCity = comp && comp.city ? comp.city : "";
   const uMajor = findMajorById(state.choices.majorId);
   const gMajor = state.choices.gradMajorId ? findMajorById(state.choices.gradMajorId) : null;
   const hasGrad = state.choices.gradPath === "domestic" || state.choices.gradPath === "abroad";
@@ -4044,8 +4045,20 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   const careerScore = state.stats.career;
   const relScore = state.stats.relationship;
   const healthScore = state.stats.health;
+  const birthYear = state.player.birthYear || 1995;
 
-  // 投資分析：找出最賺與最虧的一筆
+  // 世代與離鄉背景
+  const eraNote = birthYear <= 1989
+    ? "在網際網路起飛、房價尚未完全失控的年代長大"
+    : (birthYear <= 1998
+      ? "成長於智慧型手機普及、職場與房市劇烈洗牌的世代"
+      : "在 AI 與加密貨幣浪潮中迎來成年");
+  const movedCity = compCity && regDisplay && !regDisplay.includes(compCity) && !compCity.includes(regDisplay.replace(/[縣市]/g, ""));
+  const moveNote = movedCity
+    ? `從${regDisplay}一路移動到${compCity}打拚`
+    : `選擇留在熟悉的${regDisplay}生活圈紮根`;
+
+  // 投資分析：找出最賺、最虧與分散度
   const invDetails = state.investments.map(inv => {
     const v27 = getInvestmentValueAt(inv, 2027);
     const mult = inv.amount > 0 ? v27 / inv.amount : 1;
@@ -4055,32 +4068,55 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   const bestInv = invDetails[0] || null;
   const worstInv = invDetails.length > 0 ? invDetails[invDetails.length - 1] : null;
   const invRatio = port.netWorth > 0 ? port.invVal / Math.max(1, port.netWorth) : 0;
+  const highLeverage = state.properties.length > 0 && port.totalDebt > port.houseVal * 0.62;
 
-  // 18+ 種動態稱號排列組合
+  // 20+ 種動態稱號排列組合（綜合所有階段選擇）
   let archetype = "穩健累積派";
   if (st && st.outcome === "大獲成功") archetype = "時代風口創業家";
   else if (st && st.outcome === "創業失敗") archetype = "逆風不屈創業者";
+  else if (bestInv && bestInv.mult >= 8 && port.netWorth >= 10000000) archetype = "時代造富傳奇";
   else if (bestInv && bestInv.mult >= 8 && bestInv.v27 >= 500) archetype = "早期信仰傳奇";
   else if (port.netWorth >= 3000 && careerScore >= 75 && relScore >= 70 && healthScore >= 65) archetype = "全能人生設計者";
   else if (switchedMajor && ["電資工程", "理工製造", "醫藥生技"].includes(gMajor.cluster)) archetype = "跨界翻轉逆襲者";
   else if (forced) archetype = "硬闖大廠生存者";
   else if (hasPhd) archetype = "學術象牙塔學者";
+  else if (isAbroad && careerScore >= 70) archetype = "海歸精英領航者";
   else if (uMajor && ["med", "dent"].includes(uMajor.id) && sector === "醫療與生技") archetype = "醫界鐵血職人";
   else if (state.family.married && kids === 0 && healthScore >= 68 && port.netWorth >= 1000) archetype = "頂客享樂派";
   else if (!state.family.married && port.netWorth >= 1500) archetype = "黃金單身贏家";
+  else if (state.properties.length >= 2 && highLeverage) archetype = "高槓桿置產派";
   else if (state.properties.length >= 2) archetype = "多屋置產家";
   else if (sector === "公部門與國營" && healthScore >= 65) archetype = "公門安穩生活派";
-  else if (careerScore >= 82 && healthScore < 55) archetype = "高壓衝刺戰士";
+  else if (careerScore >= 82 && healthScore < 50) archetype = "高壓衝刺戰士";
+  else if (state.investments.length >= 3 && invRatio >= 0.45 && port.netWorth >= 800) archetype = "多元複利玩家";
   else if (state.investments.length >= 2 && invRatio >= 0.5 && port.netWorth >= 800) archetype = "複利配置派";
   else if (state.properties.length >= 1 && port.houseVal > port.invVal * 1.6) archetype = "築巢買房派";
   else if ((state.family.married || kids > 0) && relScore >= 72) archetype = "溫馨成家派";
   else if (careerScore >= 78) archetype = "職場登頂者";
   else if (healthScore >= 78) archetype = "健康平衡家";
 
-  // 生活重心分析
+  // 全部階段生活重心分析
   const uniTop = getTopAllocLabel(state.choices.uniAlloc, UNI_LABELS);
   const gradTop = hasGrad ? getTopAllocLabel(state.choices.gradAlloc, GRAD_LABELS) : null;
+  const phdTop = hasPhd ? getTopAllocLabel(state.choices.phdAlloc, PHD_LABELS) : null;
   const workTop = getTopAllocLabel(state.choices.workAlloc, WORK_LABELS);
+
+  const uniLove = state.choices.uniAlloc ? (state.choices.uniAlloc[3] || 0) : 0;
+  const gradLove = (hasGrad && state.choices.gradAlloc) ? (state.choices.gradAlloc[4] || 0) : 0;
+  const loveHeavyBoth = hasGrad && uniLove >= 30 && gradLove >= 30;
+  const loveHeavyUni = !loveHeavyBoth && uniLove >= 35;
+  const loveHeavyGrad = !loveHeavyBoth && gradLove >= 35;
+
+  const clusterFlavorMap = {
+    "電資工程": "寫程式與解邏輯題成了日常肌肉記憶",
+    "理工製造": "實驗室、製程與工程思維塑形了你的務實",
+    "商管財經": "習慣用數據、成本與報酬率衡量每一個選擇",
+    "醫藥生技": "在高強度的專業訓練裡練出抗壓與細心",
+    "法政社會": "對制度、規則與社會結構特別敏銳",
+    "人文傳播": "文字、敘事與觀察力成了你獨有的底色",
+    "設計建築": "在美感、空間與無數次改圖中磨出執著",
+    "教育心理與農林": "對人心與生活本身有著比常人更深的感受力"
+  };
 
   const uniPersonaMap = {
     "念書顧課業": "是系上有名的書卷派，把時間牢牢投資在成績與基礎上",
@@ -4090,67 +4126,112 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
     "打工賺錢": "早早學會靠自己賺生活費，對金錢比同齡人更有感"
   };
 
-  // 戀愛濃度偵測（大學＋研究所是否都在談戀愛）
-  const uniLove = state.choices.uniAlloc ? (state.choices.uniAlloc[3] || 0) : 0;
-  const gradLove = (hasGrad && state.choices.gradAlloc) ? (state.choices.gradAlloc[4] || 0) : 0;
-  const loveHeavyBoth = hasGrad && uniLove >= 30 && gradLove >= 30;
-  const loveHeavyUni = !loveHeavyBoth && uniLove >= 35;
-  const loveHeavyGrad = !loveHeavyBoth && gradLove >= 35;
+  const gradPersonaMap = {
+    "論文研究": "幾乎把實驗室和文獻當成第二個家",
+    "念書顧課業": "穩紮穩打把專業課與核心理論吃透",
+    "企業實習": "一邊寫論文一邊搶進業界卡位",
+    "社團／系學會／系隊": "即便進了研究所也沒放下人脈與熱血",
+    "談戀愛": "把研究所過成了另一段濃烈的戀愛篇章",
+    "打工賺錢／接計畫案": "靠計畫案與打工提前累積了第一桶金"
+  };
 
-  // 更有故事感的「人生總結」
+  const phdPersonaMap = {
+    "學術發表與核心研究": "把數年光陰壓在國際期刊與實驗突破上",
+    "產學合作與接案": "讓學術研究成果直接對接業界實戰",
+    "海外交換與研討會": "頻繁穿梭於國際研討會與不同國家的研究室",
+    "教學助理／授課": "在講台上帶過一屆又一屆的學弟妹",
+    "生活健康與社交": "在漫長博士生涯裡刻意守住了生活節奏"
+  };
+
+  const workPersonaMap = {
+    "專業深耕與工作衝刺": "在職場全力衝刺，把績效與專業深度拉到最滿",
+    "跨部門人脈與向上管理": "懂得協調資源與向上溝通，很早就摸透組織遊戲",
+    "進修與轉職準備": "始終保留危機感，邊工作邊替下一站鋪路",
+    "家庭／伴侶與社交": "沒有讓工作吞噬全部生活，把時間留給身邊重要的人",
+    "運動休息與生活健康": "刻意放慢步調，守住運動、睡眠與身心餘裕"
+  };
+
+  // 開場勾勒（涵蓋所有大學與研究所重心，不只談戀愛）
   let opening = "";
   if (loveHeavyBoth) {
     opening = `大學和研究所幾乎把青春全押在談戀愛上的你，`;
   } else if (loveHeavyUni) {
     opening = `大學四年幾乎把大半青春都談進戀愛裡的你，`;
   } else if (loveHeavyGrad) {
-    opening = `研究所整整兩年幾乎都在談戀愛的你，`;
+    opening = `研究所這段時間幾乎都在談戀愛的你，`;
+  } else if (hasPhd) {
+    opening = `一路念到博士班、把黃金年華獻給研究的你，`;
+  } else if (isAbroad) {
+    opening = `選擇遠赴海外深造、打開國際視野的你，`;
   } else if (uniTop.label === "念書顧課業") {
-    opening = `一路咬牙把書讀到極致的你，`;
+    opening = uniTop.pct >= 45 ? `一路咬牙把書讀到極致的你，` : `底子紮實、以課業為主軸的你，`;
+  } else if (uniTop.label === "企業實習") {
+    opening = `從大學就搶先卡位業界實習的你，`;
   } else if (uniTop.label === "社團／系學會／系隊") {
     opening = `把大學燃燒在社團與球場、人脈滿點的你，`;
   } else if (uniTop.label === "打工賺錢") {
-    opening = `從學生時代就提早嚐遍社會滋味的你，`;
+    opening = `從學生時代就提早靠自己打工存錢的你，`;
+  } else {
+    opening = `在大學時期保持平衡節奏的你，`;
   }
 
+  // 職涯主軸（涵蓋創業成敗、硬闖、轉系、離鄉與各產業）
   const careerTag = st && st.outcome === "大獲成功"
-    ? "踩中時代風口創業突圍"
-    : (st && st.outcome === "創業失敗"
-      ? "創業歷經逆風卻練出一身實戰底氣"
-      : (forced
-        ? `繞了一圈硬闖進${compName}扛住 ${workYears} 年高壓試煉`
-        : (switchedMajor
-          ? `從${uMajor.name}跨考${gMajor.name}完成人生轉彎`
-          : `在${compName}踏實走過 ${workYears} 年累積`)));
+    ? `踩中時代風口創辦「${st.industryName}」強勢突圍`
+    : (st && st.outcome === "穩健存活"
+      ? `靠「${st.industryName}」創業穩穩站住腳跟`
+      : (st && st.outcome === "創業失敗"
+        ? `在「${st.industryName}」創業歷經逆風卻練出一身底氣`
+        : (forced
+          ? `繞了一圈硬闖進${compName}扛住 ${workYears} 年高壓試煉`
+          : (switchedMajor
+            ? `從${uMajor.name}跨考${gMajor.name}完成轉彎，在${compName}站穩腳步`
+            : `在${compName}以「${workTop.label.replace(/與.*/, "")}」節奏走過 ${workYears} 年`))));
 
+  // 財富主軸（投資暴富／虧損／多元／買房／高槓桿／純儲蓄）
   const isTrillion = port.netWorth >= 100000000;
   const isBillion = port.netWorth >= 10000;
   let wealthTag = "";
   if (bestInv && bestInv.mult >= 8 && isTrillion) {
-    wealthTag = `；沒想到真正改寫命運的不是考績，而是 ${bestInv.buyYear} 年在低點買下的那筆 ${bestInv.name}——如今身價直衝 ${fmtMoney(port.netWorth)}，早已超脫薪水遊戲`;
+    wealthTag = `；真正改寫命運的不是考績，而是 ${bestInv.buyYear} 年低點買下的 ${bestInv.name}——身價直衝 ${fmtMoney(port.netWorth)}，早已超脫薪水遊戲`;
   } else if (bestInv && bestInv.mult >= 8 && isBillion) {
-    wealthTag = `；真正讓你實現階級躍升的，是 ${bestInv.buyYear} 年低點押中 ${bestInv.name}，把資產推上 ${fmtMoney(port.netWorth)} 的新高度`;
+    wealthTag = `；真正讓你完成階級躍升的，是 ${bestInv.buyYear} 年低點押中 ${bestInv.name}，把資產推上 ${fmtMoney(port.netWorth)}`;
   } else if (bestInv && bestInv.mult >= 5) {
     wealthTag = `，靠 ${bestInv.buyYear} 年低點押中 ${bestInv.name} 徹底翻轉資產`;
+  } else if (worstInv && worstInv.gain < -20 && (!bestInv || bestInv.mult < 2)) {
+    wealthTag = `，雖然投資上曾因 ${worstInv.name} 吃過苦頭，仍靠本業撐住基本盤`;
+  } else if (state.properties.length >= 2 && highLeverage) {
+    wealthTag = `，同時背著高槓桿持有 ${state.properties.length} 戶房產，資產與壓力一起放大`;
   } else if (state.properties.length >= 2) {
     wealthTag = `，靠 ${state.properties.length} 戶房產築起厚實資產底盤`;
   } else if (state.properties.length === 1) {
     wealthTag = `，守著${state.properties[0].district}的家與穩定現金流`;
+  } else if (state.investments.length >= 3) {
+    wealthTag = `，靠 ${state.investments.length} 筆多元配置穩穩讓錢滾錢`;
   } else {
-    wealthTag = port.netWorth >= 1000 ? "，憑穩健累積拉開同齡差距" : "，還在為下一步累積籌碼";
+    wealthTag = port.netWorth >= 1000 ? "，憑穩健累積拉開同齡差距" : "，仍在為下一步累積籌碼";
   }
 
+  // 家庭與健康收尾（含戀愛狂卻單身反差、早婚／晚婚／頂客／多子／健康警訊）
   let lifeTag = "";
   if ((loveHeavyBoth || loveHeavyUni || loveHeavyGrad) && !state.family.married) {
-    lifeTag = healthScore <= 50
-      ? `；只是回頭看，${age} 歲的你依然單身，身體也悄悄亮起警訊。`
-      : `；只是繞了一大圈，${age} 歲的你依然選擇維持黃金單身。`;
+    lifeTag = healthScore < 50
+      ? `；只是回頭看，${age} 歲的你依然單身，身體也亮起紅燈。`
+      : (healthScore < 70
+        ? `；只是回頭看，${age} 歲的你依然單身，身體也累積了不少疲態。`
+        : `；只是繞了一大圈，${age} 歲的你依然選擇維持黃金單身。`);
   } else if (healthScore < 50) {
-    lifeTag = "，代價是身體已亮起紅燈。";
-  } else if (state.family.married && kids > 0) {
-    lifeTag = "，身旁也多了熱鬧的家。";
+    lifeTag = "，代價是長期高壓已讓身體亮起紅燈。";
+  } else if (state.family.married && kids >= 2) {
+    lifeTag = `，也在 ${state.family.marriageAge} 歲成家後迎來 ${kids} 個孩子的熱鬧日常。`;
+  } else if (state.family.married && kids === 1) {
+    lifeTag = "，身旁多了伴侶與一個溫暖的家。";
   } else if (state.family.married) {
-    lifeTag = "，過著自在的兩人生活。";
+    lifeTag = "，過著自在從容的兩人頂客生活。";
+  } else if (kids > 0) {
+    lifeTag = `，獨自扛起與 ${kids} 位孩子相伴的生活。`;
+  } else if (healthScore >= 75) {
+    lifeTag = "，自在掌握生活節奏與健康餘裕。";
   } else {
     lifeTag = "，把人生主導權牢牢留給自己。";
   }
@@ -4159,36 +4240,42 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   // 5 章節個人化「人生故事」（點進 Detail 才看）
   const uName = uMajor ? uMajor.name.replace(/（\d+年）/, "") : "大學";
   const gName = gMajor ? gMajor.name.replace(/（\d+年）/, "") : "";
+  const uFlavor = (uMajor && clusterFlavorMap[uMajor.cluster]) ? clusterFlavorMap[uMajor.cluster] : "慢慢摸索自己的長處";
+  const uniExtreme = uniTop.pct >= 50 ? "幾乎把一半以上的時間都砸在這一件事上。" : "在各種選擇之間找到自己的比例。";
 
-  const ch1 = `${state.player.birthYear} 年出生於${regDisplay}，${state.player.birthYear + 18} 年走進「${uName}」的大門。大學時期你最重視的是「${uniTop.label}」（${uniTop.pct}%），${uniPersonaMap[uniTop.label] || "一步步摸索自己的節奏"}。`;
+  const ch1 = `${birthYear} 年出生於${regDisplay}，${eraNote}。${birthYear + 18} 年你走進「${uName}」，${uFlavor}。大學四年最重視的是「${uniTop.label}」（${uniTop.pct}%），${uniPersonaMap[uniTop.label] || "一步步摸索自己的節奏"}，${uniExtreme}`;
 
   let ch2 = "";
   if (hasPhd) {
-    ch2 = `${isAbroad ? "出國留學" : "讀完國內碩士"}後，你選擇繼續攻讀博士班。相較於早就領薪水的同學，你把最黃金的幾年交給研究與發表，換來極高的專業壁壘。`;
+    ch2 = `${isAbroad ? "出國深造" : "讀完國內碩士"}後你選擇繼續攻讀博士班，重心放在「${phdTop.label}」（${phdTop.pct}%），${phdPersonaMap[phdTop.label] || "累積深厚的學術實力"}。這條路比別人多走了好幾年，卻也建立起難以取代的專業門檻。`;
   } else if (hasGrad && switchedMajor) {
-    ch2 = `大學畢業後你決定「翻轉跑道」，${isAbroad ? "遠赴海外" : "考取國內"}攻讀「${gName}所」。${gradTop ? `研究所重心放在「${gradTop.label}」（${gradTop.pct}%），` : ""}這場跨領域轉彎，成了往後人生最重要的槓桿。`;
+    ch2 = `大學畢業後你決定「翻轉跑道」，${isAbroad ? "遠赴海外" : "考取國內"}攻讀「${gName}所」。研究所時期重心放在「${gradTop.label}」（${gradTop.pct}%），${gradPersonaMap[gradTop.label] || "逐步完成轉換"}。這場跨領域轉彎，成了往後人生最重要的槓桿。`;
   } else if (hasGrad) {
-    ch2 = `大學畢業後你選擇繼續${isAbroad ? "出國" : "在國內"}深造「${gName}所」，${gradTop ? `把 ${gradTop.pct}% 的心力放在「${gradTop.label}」，` : ""}讓學歷與專業底氣更紮實。`;
+    ch2 = `大學畢業後你選擇${isAbroad ? "出國留學" : "留在國內"}深造「${gName}所」，把 ${gradTop.pct}% 的心力放在「${gradTop.label}」，${gradPersonaMap[gradTop.label] || "讓專業底氣更紮實"}。`;
   } else {
-    ch2 = `大學一畢業你就決定「直接進入職場」，比多數同學提早 2 年拿到薪水與社會經驗，也在更早的年紀開始面對現實世界。`;
+    ch2 = `大學一畢業你就決定「直接進入職場」，比多數同學提早 2 年拿到薪水與社會經驗，也在更早的年紀開始面對現實世界與資產選擇。`;
   }
 
   let ch3 = "";
+  const workStyleNote = workPersonaMap[workTop.label] || "穩穩往前推進";
   if (st && st.outcome === "大獲成功") {
-    ch3 = `你選擇自行創業投入「${st.industryName}」，剛好踩中「${st.timingLabel}」。加上你把 ${workTop.pct}% 的精力押在「${workTop.label}」，到了 2027 年已成為「${roleInfo.title}」，打下亮眼戰果。`;
+    ch3 = `你選擇自行創業投入「${st.industryName}」，剛好踩中「${st.timingLabel}」。加上你${workStyleNote}（${workTop.pct}%），到了 2027 年已成為「${roleInfo.title}」，打下亮眼戰果。`;
   } else if (st && st.outcome === "穩健存活") {
-    ch3 = `你自行創業投入「${st.industryName}」，熬過最初的現金流考驗與市場波動。雖然沒有一夕暴富，但這條路讓你自己掌控節奏，成為「${roleInfo.title}」。`;
+    ch3 = `你自行創業投入「${st.industryName}」，熬過最初的現金流考驗與市場波動。一路上你${workStyleNote}，雖沒有一夕暴富，卻牢牢握有自己的人生節奏。`;
   } else if (st && st.outcome === "創業失敗") {
     ch3 = `你勇敢投入「${st.industryName}」創業，無奈遇上「${st.timingLabel}」的逆風，最後選擇止損收場。帳面留下傷口，但也換來極少數人擁有的實戰視野。`;
   } else if (forced) {
-    ch3 = `雖然一開始書審／面試被擋在「${compName}」門外，你還是選擇硬闖入職。前幾年起薪較低、壓力爆表，但你頂著「${workTop.label}」（${workTop.pct}%）的節奏撐了 ${workYears} 年，在 2027 年站上「${roleInfo.title}」。`;
+    ch3 = `你${moveNote}。雖然一開始書審／面試被擋在「${compName}」門外，你還是選擇硬闖入職。前幾年起薪較低、壓力爆表，但你靠著「${workTop.label}」（${workTop.pct}%）一路撐了 ${workYears} 年，在 2027 年站上「${roleInfo.title}」（預估年薪 ${fmtMoney(state.stats.annualSalary)}）。`;
   } else {
-    ch3 = `你順利踏進「${compName}」，工作前幾年把最大比重放在「${workTop.label}」（${workTop.pct}%）。經過 ${workYears} 年累積，在 ${age} 歲來到「${roleInfo.title}」，職涯評級為 ${careerInfo.grade} 級。`;
+    ch3 = `你${moveNote}，順利踏進「${compName}」。工作前幾年你${workStyleNote}（${workTop.pct}%）。經過 ${workYears} 年累積，在 ${age} 歲來到「${roleInfo.title}」，預估年薪約 ${fmtMoney(state.stats.annualSalary)}。`;
   }
 
   let ch4 = "";
   if (bestInv && bestInv.mult >= 4) {
     ch4 = `資產上最關鍵的一筆，是你在 ${bestInv.buyYear} 年低點買進「${bestInv.name}」${fmtMoney(bestInv.amount)}，一路抱到 2027 年變成 ${fmtMoney(bestInv.v27)}（${bestInv.mult.toFixed(1)} 倍）。`;
+    if (worstInv && worstInv.id !== bestInv.id && worstInv.gain < -5) {
+      ch4 += ` 當然也並非每筆都順利，${worstInv.buyYear} 年買的「${worstInv.name}」帳面縮水至 ${fmtMoney(worstInv.v27)}。`;
+    }
   } else if (worstInv && worstInv.gain < -5) {
     ch4 = `投資路上並非一帆風順，${worstInv.buyYear} 年買進的「${worstInv.name}」到 2027 年帳面縮水至 ${fmtMoney(worstInv.v27)}，讓你更深刻體會市場的無情。`;
   } else if (state.investments.length > 0) {
@@ -4198,30 +4285,43 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   }
   if (state.properties.length > 0) {
     const p0 = state.properties[0];
-    ch4 += ` 房產方面，你在 ${p0.buyYear} 年於「${p0.district}」入手${p0.typeName}，目前共持有 ${state.properties.length} 戶、房產總值 ${fmtMoney(port.houseVal)}（剩餘負債 ${fmtMoney(port.totalDebt)}）。`;
+    const levText = highLeverage ? "，房貸槓桿偏高、現金流壓力不小" : "";
+    ch4 += ` 房產方面，你在 ${p0.buyYear} 年於「${p0.district}」入手${p0.typeName}，目前共持有 ${state.properties.length} 戶、房產總值 ${fmtMoney(port.houseVal)}（剩餘負債 ${fmtMoney(port.totalDebt)}${levText}）。`;
+  } else {
+    ch4 += ` 房產方面，這輪選擇不背房貸、保持租屋與資金彈性。`;
   }
 
+  let mTiming = "";
+  if (state.family.married) {
+    if (state.family.marriageAge <= 26) mTiming = `${state.family.marriageAge} 歲早早步入婚姻`;
+    else if (state.family.marriageAge >= 34) mTiming = `${state.family.marriageAge} 歲在成熟階段步入婚姻`;
+    else mTiming = `${state.family.marriageAge} 歲步入婚姻`;
+  }
   const famDesc = state.family.married
-    ? `${state.family.marriageAge} 歲步入婚姻${kids > 0 ? `，後來迎來 ${kids} 位小孩，家庭成為你最大的牽掛與動力` : "，維持自在的兩人世界（頂客族）"}。`
-    : (kids > 0 ? `雖然沒有步入婚姻，但你選擇親自迎接並撫養 ${kids} 位小孩。` : "選擇維持黃金單身，時間與金錢都由自己完全支配。");
-  const healthDesc = healthScore >= 75
+    ? `${mTiming}${kids > 0 ? `，後來迎來 ${kids} 位小孩，家庭成為你最大的牽掛與動力` : "，維持自在的兩人世界（頂客族）"}。`
+    : (kids > 0 ? `雖然沒有步入婚姻，但你選擇親自迎接並撫養 ${kids} 位小孩。` : (loveHeavyBoth || loveHeavyUni || loveHeavyGrad ? "雖然學生時期談了轟轟烈烈的戀愛，但走到最後仍選擇維持黃金單身。" : "選擇維持黃金單身，時間與金錢都由自己完全支配。"));
+  const healthDesc = healthScore >= 70
     ? `健康分數維持在 ${healthScore} 分，在工作與生活之間留住了難得的喘息。`
-    : (healthScore >= 55
-      ? `健康分數 ${healthScore} 分，偶爾會被專案與壓力追著跑，還不算失衡。`
-      : `健康分數跌到 ${healthScore} 分，長期的責任與工時，已悄悄寫在身體的疲憊裡。`);
-  const ch5 = `${famDesc}${healthDesc} 走到 2027 年，這組選擇排列出屬於你的總淨值 ${fmtMoney(port.netWorth)}，以及只有這條時間線才有的風景。`;
+    : (healthScore >= 50
+      ? `健康分數 ${healthScore} 分，偶爾會被專案與責任追著跑，疲態慢慢累積。`
+      : `健康分數跌到 ${healthScore} 分，長期的工時與高壓，已悄悄寫在身體的疲憊裡。`);
+  const ch5 = `${famDesc}${healthDesc} 走到 2027 年，這組選擇排列出屬於你的總淨值 ${fmtMoney(port.netWorth)}（評級 ${careerInfo.grade}），以及只有這條時間線才有的風景。`;
 
-  // 平行宇宙「另一個如果」
+  // 平行宇宙「另一個如果」（依最顯著分歧點客製）
   let altEnding = "";
   if (state.investments.length === 0) {
     altEnding = "如果當年少一點猶豫，在 2019 或 2020 年撥 20 萬押注輝達或比特幣，現在的資產曲線會完全改寫。";
   } else if (forced) {
-    altEnding = "如果當年先換一間更容易發揮的公司、或跨考研究所再進場，起薪與健康或許都不必付出這麼多代價。";
+    altEnding = "如果當年先換一間更容易發揮的公司、或跨考對應研究所再進場，起薪與健康或許都不必付出這麼多代價。";
+  } else if (loveHeavyBoth && !state.family.married) {
+    altEnding = "如果當年學生時代的某段感情真的走到了最後，你現在的家庭分數與人生重心或許會完全不同。";
+  } else if (highLeverage) {
+    altEnding = "如果少扛一戶房貸、把頭期款轉進指數型資產，2027 年的現金流會寬裕許多。";
   } else if (switchedMajor) {
     altEnding = "如果當初沒有鼓起勇氣在研究所翻轉科系，現在你可能正走在另一條截然不同的職涯軌跡上。";
   } else if (!hasGrad && !hasPhd) {
     altEnding = "如果大學畢業後多讀兩年研究所，你會晚兩年領薪水，但也可能敲開完全不同層級的企業大門。";
-  } else if (healthScore < 55) {
+  } else if (healthScore < 50) {
     altEnding = "如果工作前幾年多留 15% 給休息與運動，少一點加班，2027 年的你會更有餘裕享受成果。";
   } else if (!state.family.married) {
     altEnding = "如果某一年選擇走進婚姻、多一個人一起分擔，你的人生雷達圖重心將會明顯往「家庭」移動。";
@@ -4250,6 +4350,9 @@ function renderLifeAllocMiniChart() {
   }
   if (state.choices.gradPath === "domestic" || state.choices.gradPath === "abroad") {
     rows.push({ title: "碩士", labels: GRAD_LABELS, vals: state.choices.gradAlloc });
+  }
+  if (state.choices.postGradPath === "phd" && state.choices.phdAlloc) {
+    rows.push({ title: "博士", labels: PHD_LABELS, vals: state.choices.phdAlloc });
   }
   if (state.choices.workAlloc) {
     rows.push({ title: "職場", labels: WORK_LABELS, vals: state.choices.workAlloc });
