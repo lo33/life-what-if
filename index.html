@@ -45,25 +45,26 @@
   }
 
   html, body {
-    background-color: var(--bg);
+    background-color: var(--app-bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     line-height: 1.5;
-    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
 
-  /* Soft Milanese warm ambient backdrop */
+  /* Soft Milanese warm ambient backdrop (desktop outer frame) */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(620px 480px at 50% -12%, rgba(202, 175, 140, 0.34), transparent 72%),
-      radial-gradient(500px 400px at 90% 88%, rgba(166, 114, 53, 0.14), transparent 72%),
-      radial-gradient(500px 400px at 10% 84%, rgba(114, 138, 126, 0.14), transparent 72%);
+      radial-gradient(620px 480px at 50% -12%, rgba(202, 175, 140, 0.30), transparent 72%),
+      radial-gradient(500px 400px at 90% 88%, rgba(166, 114, 53, 0.12), transparent 72%),
+      radial-gradient(500px 400px at 10% 84%, rgba(114, 138, 126, 0.12), transparent 72%);
     z-index: 0;
   }
 
@@ -77,32 +78,21 @@
     z-index: 1;
     width: 100%;
     max-width: 440px;
-    min-height: 100vh;
+    min-height: 100svh;
+    min-height: 100dvh;
     margin: 0 auto;
     background:
-      radial-gradient(420px 280px at 50% 0%, rgba(212, 184, 142, 0.13), transparent 75%),
+      radial-gradient(420px 280px at 50% 0%, rgba(212, 184, 142, 0.14), transparent 75%),
       var(--app-bg);
     display: flex;
     flex-direction: column;
-  }
-
-  /* Subtle cotton stationery paper grain */
-  .phone-frame::after {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    max-width: 440px;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 2;
-    opacity: 0.032;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    overflow-x: clip;
   }
 
   @media (min-width: 520px) {
+    html, body {
+      background-color: var(--bg);
+    }
     body {
       padding: 18px 0;
     }
@@ -115,9 +105,6 @@
         0 4px 16px rgba(56, 44, 30, 0.08),
         0 0 0 1px rgba(255, 255, 255, 0.65) inset;
       overflow: clip;
-    }
-    .phone-frame::after {
-      border-radius: 30px;
     }
   }
 
@@ -276,10 +263,19 @@
   /* Main Scroll Content */
   .app-main {
     flex: 1;
-    padding: 14px 14px 96px;
+    padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body[data-stage="0"] .app-main {
+    padding: 12px 14px calc(20px + env(safe-area-inset-bottom));
+  }
+  body[data-stage="9"] .app-main {
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
   }
 
   @keyframes cardReveal {
@@ -289,9 +285,7 @@
 
   /* Cards */
   .card {
-    background: var(--surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--surface-solid);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 16px;
@@ -526,11 +520,11 @@
   body.modal-open { overflow: hidden; }
 
   .hero-section {
-    padding: 32px 0 20px;
+    padding: 16px 0 12px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: calc(100svh - 140px);
+    min-height: calc(100svh - 52px);
     gap: 14px;
     box-sizing: border-box;
     width: 100%;
@@ -3838,6 +3832,7 @@ function runTimeFliesAnimation(startYear, onDone) {
    主畫面路由
    ========================================================================== */
 function render() {
+  document.body.dataset.stage = String(state.stage);
   updateTopbar();
   const moodMap = state.stage === 0 ? "nostalgia"
     : (state.stage <= 3.5 ? "youth"
