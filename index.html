@@ -2233,6 +2233,34 @@ function resolveDistrictRate(rawInput) {
 
 function matchCustomCompany(name) {
   const clean = (name || "").trim();
+  const lower = clean.toLowerCase();
+  if (clean) {
+    // 優先比對內建指標企業（避免玩家手打「台積電」卻被歸類成一般企業基準）
+    const presetAliases = [
+      { id: "tsmc",   kws: ["台積", "tsmc"] },
+      { id: "mtk",    kws: ["聯發", "mtk"] },
+      { id: "asml",   kws: ["asml", "艾司摩爾"] },
+      { id: "google", kws: ["google", "谷歌"] },
+      { id: "msft",   kws: ["微軟", "microsoft"] },
+      { id: "honhai", kws: ["鴻海", "foxconn", "富士康"] },
+      { id: "quanta", kws: ["廣達", "quanta"] },
+      { id: "esun",   kws: ["玉山"] },
+      { id: "cathay", kws: ["國泰"] },
+      { id: "fubon",  kws: ["富邦"] },
+      { id: "hospital", kws: ["台大醫院", "長庚", "榮總", "馬偕", "醫療體系"] },
+      { id: "fpc",    kws: ["台塑"] },
+      { id: "uni",    kws: ["統一"] },
+      { id: "soe",    kws: ["台電", "中油", "中華電信", "台鐵", "高鐵"] }
+    ];
+    for (const pa of presetAliases) {
+      if (pa.kws.some(k => lower.includes(k))) {
+        const found = GAME_DATA.companies.find(c => c.id === pa.id);
+        if (found) return { ...found, name: clean, isCustom: false };
+      }
+    }
+    const direct = GAME_DATA.companies.find(c => c.id !== "founder" && (clean.includes(c.name) || c.name.includes(clean)));
+    if (direct) return { ...direct, name: clean, isCustom: false };
+  }
   for (const rule of GAME_DATA.customCompanyRules) {
     if (rule.keywords.length && rule.keywords.some(kw => clean.includes(kw))) {
       return { id: "custom_" + Date.now(), name: clean || "自訂企業", ...rule, isCustom: true };
@@ -3710,8 +3738,10 @@ function renderStage7(root) {
             cumSav += curSal * saveRate;
             curSal *= (1 + targetComp.growthRate);
           }
-          cumSav = Math.round(cumSav);
-          state.stats.annualSalary = Math.round(curSal);
+          const bonusMult = targetComp.bonusFactor || 1.0;
+          const totalSal = Math.round(curSal * bonusMult);
+          cumSav = Math.round(cumSav * Math.min(1.22, 0.85 + bonusMult * 0.25));
+          state.stats.annualSalary = totalSal;
           state.choices.workYearsPre = remYears;
           state.cash += cumSav;
 
@@ -3942,12 +3972,45 @@ function openPre2027ReminderSheet(onConfirm) {
 /* ==========================================================================
    最終結算：2027 年個人檔案（含職位角色）
    ========================================================================== */
-function getCareerGrade(score, salary) {
-  const c = score * 0.65 + clamp(salary / 3.2, 0, 100) * 0.35;
-  if (c >= 82) return { grade: "S", scarcity: "前 10% 高度稀缺" };
-  if (c >= 68) return { grade: "A", scarcity: "具明顯議價優勢" };
-  if (c >= 52) return { grade: "B", scarcity: "市場供需穩定" };
-  return { grade: "C", scarcity: "替代性較高" };
+function getRealisticSalaryFloor(roleInfo, compObj) {
+  if (!roleInfo || !compObj || compObj.isStartup) return 0;
+  const idx = roleInfo.levelIdx || 0;
+  const sector = compObj.sector || "一般企業基準";
+  const tier = getCompanyTier(compObj);
+  if (sector === "半導體與科技" && tier === 2) {
+    const floorTable = [155, 225, 315, 440, 620, 880, 1250, 1900, 2600];
+    return floorTable[Math.min(idx, floorTable.length - 1)] || 155;
+  }
+  if (sector === "半導體與科技") {
+    const floorTable = [95, 135, 185, 250, 360, 500, 720, 1050, 1500];
+    return floorTable[Math.min(idx, floorTable.length - 1)] || 95;
+  }
+  if (sector === "金融業") {
+    const floorTable = [85, 120, 165, 240, 360, 550, 850, 1300];
+    return floorTable[Math.min(idx, floorTable.length - 1)] || 85;
+  }
+  if (sector === "醫療與生技") {
+    const floorTable = [110, 160, 260, 380, 520, 720];
+    return floorTable[Math.min(idx, floorTable.length - 1)] || 110;
+  }
+  if (sector === "公部門與國營") {
+    const floorTable = [72, 92, 118, 148, 185, 230, 280];
+    return floorTable[Math.min(idx, floorTable.length - 1)] || 72;
+  }
+  const baseTable = [62, 85, 115, 165, 245, 360, 520, 780];
+  return baseTable[Math.min(idx, baseTable.length - 1)] || 62;
+}
+
+function getCareerGrade(score, salary, netWorth = 0, relScore = 60, healthScore = 60) {
+  if (netWorth >= 10000000) return { grade: "SSS", scarcity: "改寫時代的傳奇身價" };
+  if (netWorth >= 100000)   return { grade: "SS",  scarcity: "財富自由・頂級階層" };
+  const assetNorm = clamp(netWorth <= 0 ? 10 : 20 + Math.log10(Math.max(10, netWorth)) * 20, 10, 100);
+  const salNorm = clamp(salary / 4.2, 0, 100);
+  const c = score * 0.30 + salNorm * 0.22 + assetNorm * 0.28 + relScore * 0.10 + healthScore * 0.10;
+  if (c >= 78) return { grade: "S", scarcity: "前 10% 高度稀缺" };
+  if (c >= 64) return { grade: "A", scarcity: "具明顯人生優勢" };
+  if (c >= 48) return { grade: "B", scarcity: "穩健踏實區間" };
+  return { grade: "C", scarcity: "仍有成長空間" };
 }
 
 function getTopAllocLabel(arr, labels) {
@@ -4027,31 +4090,71 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
     "打工賺錢": "早早學會靠自己賺生活費，對金錢比同齡人更有感"
   };
 
-  // 一句話「人生總結」（主報告頁只顯示這一句）
+  // 戀愛濃度偵測（大學＋研究所是否都在談戀愛）
+  const uniLove = state.choices.uniAlloc ? (state.choices.uniAlloc[3] || 0) : 0;
+  const gradLove = (hasGrad && state.choices.gradAlloc) ? (state.choices.gradAlloc[4] || 0) : 0;
+  const loveHeavyBoth = hasGrad && uniLove >= 30 && gradLove >= 30;
+  const loveHeavyUni = !loveHeavyBoth && uniLove >= 35;
+  const loveHeavyGrad = !loveHeavyBoth && gradLove >= 35;
+
+  // 更有故事感的「人生總結」
+  let opening = "";
+  if (loveHeavyBoth) {
+    opening = `大學和研究所幾乎把青春全押在談戀愛上的你，`;
+  } else if (loveHeavyUni) {
+    opening = `大學四年幾乎把大半青春都談進戀愛裡的你，`;
+  } else if (loveHeavyGrad) {
+    opening = `研究所整整兩年幾乎都在談戀愛的你，`;
+  } else if (uniTop.label === "念書顧課業") {
+    opening = `一路咬牙把書讀到極致的你，`;
+  } else if (uniTop.label === "社團／系學會／系隊") {
+    opening = `把大學燃燒在社團與球場、人脈滿點的你，`;
+  } else if (uniTop.label === "打工賺錢") {
+    opening = `從學生時代就提早嚐遍社會滋味的你，`;
+  }
+
   const careerTag = st && st.outcome === "大獲成功"
     ? "踩中時代風口創業突圍"
     : (st && st.outcome === "創業失敗"
-      ? "創業歷經逆風但換來實戰底氣"
+      ? "創業歷經逆風卻練出一身實戰底氣"
       : (forced
-        ? `硬闖進${compName}扛住高壓試煉`
+        ? `繞了一圈硬闖進${compName}扛住 ${workYears} 年高壓試煉`
         : (switchedMajor
-          ? `從${uMajor.name}跨考${gMajor.name}完成轉彎`
-          : `在${compName}走過 ${workYears} 年累積`)));
-  const wealthTag = bestInv && bestInv.mult >= 5
-    ? `靠 ${bestInv.buyYear} 年低點押中 ${bestInv.name} 翻轉資產`
-    : (state.properties.length >= 2
-      ? `靠 ${state.properties.length} 戶房產築起資產底盤`
-      : (state.properties.length === 1
-        ? `守著${state.properties[0].district}的家與穩定現金流`
-        : (port.netWorth >= 1000 ? "憑穩健累積拉開同齡差距" : "還在為下一步累積籌碼")));
-  const lifeTag = healthScore < 50
-    ? "，代價是身體亮起紅燈。"
-    : (state.family.married && kids > 0
-      ? "，身旁也多了熱鬧的家。"
-      : (state.family.married
-        ? "，過著自在的兩人生活。"
-        : "，把主導權牢牢留給自己。"));
-  const summary = `${careerTag}，${wealthTag}${lifeTag}`;
+          ? `從${uMajor.name}跨考${gMajor.name}完成人生轉彎`
+          : `在${compName}踏實走過 ${workYears} 年累積`)));
+
+  const isTrillion = port.netWorth >= 100000000;
+  const isBillion = port.netWorth >= 10000;
+  let wealthTag = "";
+  if (bestInv && bestInv.mult >= 8 && isTrillion) {
+    wealthTag = `；沒想到真正改寫命運的不是考績，而是 ${bestInv.buyYear} 年在低點買下的那筆 ${bestInv.name}——如今身價直衝 ${fmtMoney(port.netWorth)}，早已超脫薪水遊戲`;
+  } else if (bestInv && bestInv.mult >= 8 && isBillion) {
+    wealthTag = `；真正讓你實現階級躍升的，是 ${bestInv.buyYear} 年低點押中 ${bestInv.name}，把資產推上 ${fmtMoney(port.netWorth)} 的新高度`;
+  } else if (bestInv && bestInv.mult >= 5) {
+    wealthTag = `，靠 ${bestInv.buyYear} 年低點押中 ${bestInv.name} 徹底翻轉資產`;
+  } else if (state.properties.length >= 2) {
+    wealthTag = `，靠 ${state.properties.length} 戶房產築起厚實資產底盤`;
+  } else if (state.properties.length === 1) {
+    wealthTag = `，守著${state.properties[0].district}的家與穩定現金流`;
+  } else {
+    wealthTag = port.netWorth >= 1000 ? "，憑穩健累積拉開同齡差距" : "，還在為下一步累積籌碼";
+  }
+
+  let lifeTag = "";
+  if ((loveHeavyBoth || loveHeavyUni || loveHeavyGrad) && !state.family.married) {
+    lifeTag = healthScore <= 50
+      ? `；只是回頭看，${age} 歲的你依然單身，身體也悄悄亮起警訊。`
+      : `；只是繞了一大圈，${age} 歲的你依然選擇維持黃金單身。`;
+  } else if (healthScore < 50) {
+    lifeTag = "，代價是身體已亮起紅燈。";
+  } else if (state.family.married && kids > 0) {
+    lifeTag = "，身旁也多了熱鬧的家。";
+  } else if (state.family.married) {
+    lifeTag = "，過著自在的兩人生活。";
+  } else {
+    lifeTag = "，把人生主導權牢牢留給自己。";
+  }
+  const summary = `${opening}${careerTag}${wealthTag}${lifeTag}`;
 
   // 5 章節個人化「人生故事」（點進 Detail 才看）
   const uName = uMajor ? uMajor.name.replace(/（\d+年）/, "") : "大學";
@@ -4236,10 +4339,21 @@ function renderSummary(root) {
   setBottomBar("", "", () => {}, true);
   const port = computePortfolioAt(2027);
   const age = getAgeIn2027();
-  const comp = state.choices.company;
+  let comp = state.choices.company;
+  if (comp && comp.isCustom && comp.name && !comp.isStartup) {
+    const resolvedComp = matchCustomCompany(comp.name);
+    if (!resolvedComp.isCustom) {
+      comp = resolvedComp;
+      state.choices.company = resolvedComp;
+    }
+  }
   const workYears = state.choices.workStartYear ? Math.max(0, 2027 - state.choices.workStartYear) : 0;
-  const careerInfo = getCareerGrade(state.stats.career, state.stats.annualSalary);
   const roleInfo = resolveRoleTitle(comp ? comp.sector : "一般企業基準", state.stats.career, workYears, port.netWorth, age);
+  const salaryFloor = getRealisticSalaryFloor(roleInfo, comp);
+  if (salaryFloor > (state.stats.annualSalary || 0)) {
+    state.stats.annualSalary = salaryFloor;
+  }
+  const careerInfo = getCareerGrade(state.stats.career, state.stats.annualSalary, port.netWorth, state.stats.relationship, state.stats.health);
   const major = findMajorById(state.choices.majorId);
   const gradMajor = state.choices.gradMajorId ? findMajorById(state.choices.gradMajorId) : null;
   const eduText = gradMajor && gradMajor.id !== (major && major.id)
@@ -4377,7 +4491,7 @@ function renderSummary(root) {
       </button>
       <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-career">
         <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">預估年薪 <span class="kpi-tile-arrow">詳情 ›</span></span>
-        <span class="kpi-tile-val">${fmt(state.stats.annualSalary)} 萬</span>
+        <span class="kpi-tile-val">${fmtMoney(state.stats.annualSalary)}</span>
         <span class="kpi-tile-sub">年資 ${workYears} 年</span>
       </button>
       <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-family">
@@ -4388,7 +4502,7 @@ function renderSummary(root) {
       <button type="button" class="kpi-tile kpi-tile-btn" id="btn-report-health">
         <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">生活健康 <span class="kpi-tile-arrow">詳情 ›</span></span>
         <span class="kpi-tile-val" style="color:${state.stats.health >= 70 ? "var(--green)" : (state.stats.health >= 50 ? "var(--gold)" : "var(--red)")};">${state.stats.health}</span>
-        <span class="kpi-tile-sub">${state.stats.health >= 75 ? "狀態佳" : (state.stats.health >= 55 ? "偶有疲態" : "過勞警訊")}</span>
+        <span class="kpi-tile-sub">${state.stats.health >= 70 ? "狀態佳" : (state.stats.health >= 50 ? "疲態累積" : "過勞警訊")}</span>
       </button>
     </div>
 
