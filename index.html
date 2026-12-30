@@ -460,7 +460,7 @@
   }
 
   /* Stage 0 Hero */
-  body.modal-open { overflow: hidden; touch-action: none; }
+  body.modal-open { overflow: hidden; }
 
   .hero-section {
     padding: 32px 0 20px;
@@ -840,14 +840,19 @@
   /* Bottom Sheet Modals */
   .modal-backdrop {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
     z-index: 100;
-    background: rgba(43, 37, 32, 0.42);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(43, 37, 32, 0.48);
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    overflow: hidden;
   }
 
   .modal-backdrop.hidden { display: none; }
@@ -855,7 +860,8 @@
   .modal-sheet {
     width: 100%;
     max-width: 440px;
-    max-height: 86vh;
+    max-height: 88vh;
+    max-height: 88dvh;
     background: #FBF8F3;
     border-top: 1px solid var(--border-strong);
     border-radius: 22px 22px 0 0;
@@ -863,7 +869,8 @@
     flex-direction: column;
     box-shadow: 0 -16px 48px rgba(43, 37, 32, 0.22);
     overflow: hidden;
-    animation: slideUp 0.2s ease-out;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: slideUp 0.18s ease-out;
   }
 
   @media (min-width: 520px) {
@@ -871,13 +878,14 @@
     .modal-sheet {
       border: 1px solid var(--border-strong);
       border-radius: 22px;
-      max-height: 82vh;
+      max-height: 84dvh;
+      padding-bottom: 0;
     }
   }
 
   @keyframes slideUp {
-    from { transform: translateY(24px); opacity: 0.6; }
-    to { transform: translateY(0); opacity: 1; }
+    from { opacity: 0.65; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: none; }
   }
 
   .sheet-handle {
@@ -886,6 +894,7 @@
     border-radius: 999px;
     background: rgba(68, 56, 44, 0.2);
     margin: 8px auto 2px;
+    flex-shrink: 0;
   }
 
   .modal-header {
@@ -895,14 +904,19 @@
     gap: 10px;
     padding: 10px 16px 12px;
     border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
   }
 
   .modal-title { font-size: 16px; font-weight: 700; }
   .modal-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
   .modal-body {
-    padding: 14px 16px 26px;
+    padding: 14px 16px 28px;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     gap: 14px;
