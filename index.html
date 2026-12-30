@@ -5178,6 +5178,33 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   }
   const summary = `${opening}${careerTag}${wealthTag}${lifeTag}`;
 
+  let headline = "";
+  if (bestInv && bestInv.mult >= 8 && isTrillion) {
+    headline = `押中時代浪頭，走出兆元級人生`;
+  } else if (bestInv && bestInv.mult >= 8 && isBillion) {
+    headline = `一筆遠見，徹底改寫你的資產曲線`;
+  } else if (st && st.outcome === "大獲成功") {
+    headline = `敢闖也敢賭，親手打下屬於自己的舞台`;
+  } else if (st && st.outcome === "創業失敗") {
+    headline = `跌過一場大跤，卻比誰都看清世界`;
+  } else if ((loveHeavyBoth || loveHeavyUni || loveHeavyGrad) && !state.family.married) {
+    headline = `學生時代愛得轟烈，最後選擇把自己留給自己`;
+  } else if (careerInfo.grade === "SSS" || careerInfo.grade === "SS") {
+    headline = `本業與資產雙引擎，站上人生金字塔頂端`;
+  } else if (state.stats.annualSalary >= 800 && healthScore < 50) {
+    headline = `拿到了頂尖年薪，也用健康付了學費`;
+  } else if (state.stats.annualSalary >= 800) {
+    headline = `憑實力站上高處，收入與選擇權都在手上`;
+  } else if (state.family.married && kids >= 2) {
+    headline = `職場努力前行，最珍貴的是家裡那盞燈`;
+  } else if (state.properties.length >= 2) {
+    headline = `用一間又一間的選擇，築起自己的安全感`;
+  } else if (healthScore >= 75) {
+    headline = `不急著跟誰比賽，活出剛剛好的節奏`;
+  } else {
+    headline = `走過每一個岔路，寫下只屬於你的 2027`;
+  }
+
   // 5 章節個人化「人生故事」（點進 Detail 才看）
   const uName = uMajor ? uMajor.name.replace(/（\d+年）/, "") : "大學";
   const gName = gMajor ? gMajor.name.replace(/（\d+年）/, "") : "";
@@ -5271,6 +5298,7 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
 
   return {
     archetype,
+    headline,
     summary,
     altEnding,
     chapters: [
@@ -5318,9 +5346,10 @@ function openLifeStoryModal(story, age) {
   document.getElementById("detail-modal-title").textContent = `${state.player.name}的人生故事`;
   document.getElementById("detail-modal-sub").textContent = `${story.archetype}・2027 年（${age} 歲）`;
   document.getElementById("detail-modal-body").innerHTML = `
-    <div class="section-box" style="background:rgba(169,118,59,0.08);border:1px solid rgba(169,118,59,0.22);">
-      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:4px;">一句話總結</div>
-      <div style="font-size:13.5px;line-height:1.7;color:#2B2520;font-weight:600;">${escapeHtml(story.summary)}</div>
+    <div class="section-box" style="background:rgba(166,114,53,0.08);border:1px solid rgba(166,114,53,0.22);">
+      <div style="font-size:10.5px;font-weight:700;color:var(--gold);letter-spacing:0.06em;margin-bottom:4px;">人生總結</div>
+      <div style="font-family:var(--font-display);font-size:17px;font-weight:800;color:#27211C;line-height:1.35;margin-bottom:6px;">${escapeHtml(story.headline || story.archetype)}</div>
+      <div style="font-size:13px;line-height:1.72;color:#4A4037;">${escapeHtml(story.summary)}</div>
     </div>
     ${story.chapters.map(ch => `
       <div class="section-box">
@@ -5564,7 +5593,10 @@ function renderSummary(root) {
         </div>
       </div>
 
-      <div class="hero-quote">${escapeHtml(story.summary)}</div>
+      <div class="hero-quote">
+        <div style="font-size:17.5px;font-weight:800;color:#27211C;line-height:1.35;margin-bottom:6px;letter-spacing:0.01em;">${escapeHtml(story.headline || archetype)}</div>
+        <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang TC','Noto Sans TC',sans-serif;font-size:13.5px;font-weight:400;line-height:1.7;color:#463C33;">${escapeHtml(story.summary)}</div>
+      </div>
     </div>
 
     <div class="highlights-row stagger-2">
@@ -5734,9 +5766,55 @@ function openAssetsReportModal(port, invRows, propRows, totalFamCost) {
   const debtLabel = stuLoan > 0 ? "剩餘負債（房貸＋學貸）" : "剩餘房貸";
   const cashOp = cashResidual >= 0 ? `＋ 存款 ${fmtMoney(cashResidual)}` : `－ 資金缺口 ${fmtMoney(Math.abs(cashResidual))}`;
 
+  const totalInvProfit = port.invVal - totalInvCost;
+  const totalInvPct = totalInvCost > 0 ? (totalInvProfit / totalInvCost) * 100 : 0;
+  const rankedInvs = state.investments.map(inv => {
+    const v27 = getInvestmentValueAt(inv, 2027);
+    const gain = v27 - (inv.amount || 0);
+    const pct = inv.amount > 0 ? (gain / inv.amount) * 100 : 0;
+    return { name: inv.name, buyYear: inv.buyYear, amount: inv.amount || 0, v27, gain, pct };
+  }).sort((a, b) => b.gain - a.gain);
+
+  const topInvSummaryHtml = rankedInvs.length > 0 ? `
+    <div class="section-box" style="background:linear-gradient(155deg,#FFFDF9 0%,#F4ECDD 100%);border:1px solid rgba(166,114,53,0.32);">
+      <div class="section-title" style="margin-bottom:8px;">
+        <span>主要投資獲利總覽</span>
+        <span class="tag ${totalInvProfit >= 0 ? "tag-green" : "tag-red"} num">${fmtSigned(totalInvPct, 0)}%</span>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px dashed rgba(68,56,44,0.16);margin-bottom:8px;">
+        <div>
+          <div class="text-dim" style="font-size:10.5px;font-weight:600;">投資總損益（本金 ${fmtMoney(totalInvCost)}）</div>
+          <div class="num ${totalInvProfit >= 0 ? "text-green" : "text-red"}" style="font-size:24px;font-weight:800;line-height:1.15;margin-top:2px;">${totalInvProfit >= 0 ? "+" : ""}${fmtMoney(totalInvProfit)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="text-dim" style="font-size:10.5px;">目前總市值</div>
+          <div class="num" style="font-size:15px;font-weight:700;color:#27211C;">${fmtMoney(port.invVal)}</div>
+        </div>
+      </div>
+      <div class="record-list" style="gap:6px;">
+        ${rankedInvs.map((item, idx) => `
+          <div class="record-row" style="padding:8px 10px;background:rgba(255,253,249,0.88);border-radius:10px;border:1px solid rgba(68,56,44,0.08);">
+            <div class="record-left">
+              <div class="record-name" style="display:flex;align-items:center;gap:5px;">
+                ${idx === 0 && item.gain > 0 ? `<span class="tag tag-gold" style="font-size:9.5px;padding:1px 6px;">主力</span>` : ""}
+                ${escapeHtml(item.name)}
+              </div>
+              <div class="record-meta">${item.buyYear} 年買進・本金 ${fmtMoney(item.amount)} → 市值 ${fmtMoney(item.v27)}</div>
+            </div>
+            <div class="record-right num" style="text-align:right;">
+              <div style="font-weight:800;font-size:14px;" class="${item.gain >= 0 ? "text-green" : "text-red"}">${item.gain >= 0 ? "+" : ""}${fmtMoney(item.gain)}</div>
+              <div style="font-size:11px;font-weight:700;" class="${item.gain >= 0 ? "text-green" : "text-red"}">${fmtSigned(item.pct, 0)}%</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  ` : "";
+
   document.getElementById("detail-modal-title").textContent = "資產明細";
   document.getElementById("detail-modal-sub").textContent = `2027 總淨值估算：${fmtMoney(port.netWorth)}`;
   document.getElementById("detail-modal-body").innerHTML = `
+    ${topInvSummaryHtml}
     <div class="section-box">
       <div class="kv-2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <div class="kv-box"><div class="kv-label">投資市值</div><div class="kv-val text-green">${fmtMoney(port.invVal)}</div></div>
@@ -6612,40 +6690,43 @@ function renderFamilyModal(containerEl = null) {
 
     <div class="section-box">
       <div class="section-title">
-        <span>幾歲生小孩</span>
-        <span class="tag tag-green num">${totalKids} 位</span>
+        <span>孩子與家庭</span>
+        <span class="tag ${totalKids > 0 ? "tag-green" : ""} num">${totalKids > 0 ? `${totalKids} 位小孩` : "目前沒有"}</span>
       </div>
-      <div class="kv-2" style="align-items:end;">
+      <div class="kv-2" style="grid-template-columns:1fr 1.15fr;align-items:end;gap:8px;">
         <div class="field">
-          <label for="inp-f-cage">幾歲生（18–${maxAge} 歲）</label>
+          <label for="inp-f-cage">幾歲迎接（18–${maxAge} 歲）</label>
           <input type="number" id="inp-f-cage" class="input num" min="18" max="${maxAge}" value="${escapeHtml(ui.childDraftAge)}" />
         </div>
         <div class="field">
-          <label for="sel-f-ccnt">人數</label>
-          <select id="sel-f-ccnt" class="select num">
-            <option value="1" ${ui.childDraftCount == 1 ? "selected" : ""}>1 位</option>
-            <option value="2" ${ui.childDraftCount == 2 ? "selected" : ""}>2 位</option>
-            <option value="3" ${ui.childDraftCount == 3 ? "selected" : ""}>3 位</option>
+          <label for="sel-f-ccnt">一次幾位</label>
+          <select id="sel-f-ccnt" class="select">
+            <option value="1" ${ui.childDraftCount == 1 ? "selected" : ""}>1 位寶寶</option>
+            <option value="2" ${ui.childDraftCount == 2 ? "selected" : ""}>雙胞胎（2 位）</option>
+            <option value="3" ${ui.childDraftCount == 3 ? "selected" : ""}>三胞胎（3 位）</option>
           </select>
         </div>
       </div>
-      <button type="button" class="btn btn-primary btn-block" id="btn-f-addc">新增生育紀錄</button>
+      <button type="button" class="btn btn-primary btn-block" id="btn-f-addc">＋ 加入這個新生命</button>
 
-      ${f.children.length === 0 ? `<div class="empty">目前不生小孩</div>` : `
+      ${f.children.length === 0 ? `<div class="empty">目前沒有小孩，自在享受生活</div>` : `
         <div class="record-list">
-          ${f.children.slice().sort((a, b) => a.year - b.year).map(c => `
+          ${f.children.slice().sort((a, b) => a.year - b.year).map(c => {
+            const cntLabel = c.count === 2 ? "雙胞胎（2 位）" : (c.count === 3 ? "三胞胎（3 位）" : "1 位寶寶");
+            const kidAge2027 = Math.max(0, 2027 - c.year);
+            return `
             <div class="record-row">
               <div class="record-left">
-                <div class="record-name">${c.age} 歲生 ${c.count} 位</div>
-                <div class="record-meta">${c.year} 年出生</div>
+                <div class="record-name">${c.age} 歲迎來 ${cntLabel}</div>
+                <div class="record-meta">${c.year} 年出生・2027 年 ${kidAge2027} 歲</div>
               </div>
               <div class="record-right">
-                <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;padding:4px 8px;" data-delc="${c.id}">撤回</button>
+                <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;padding:4px 10px;" data-delc="${c.id}">移除</button>
               </div>
-            </div>
-          `).join("")}
+            </div>`;
+          }).join("")}
         </div>
-        <button type="button" class="btn btn-sm btn-danger" id="btn-f-clearc">設為不生小孩</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-f-clearc" style="color:var(--red);border-color:rgba(176,73,66,0.28);">清空小孩計畫</button>
       `}
     </div>
   `;
@@ -6676,8 +6757,9 @@ function renderFamilyModal(containerEl = null) {
     const yr = clamp(state.player.birthYear + age, state.player.birthYear + 18, 2027);
     ui.childDraftAge = String(age);
     ui.childDraftCount = cnt;
+    const cntLabel = cnt === 2 ? "雙胞胎" : (cnt === 3 ? "三胞胎" : "1 位寶寶");
     f.children.push({ id: "ch_" + Date.now() + "_" + Math.floor(Math.random() * 999), age, year: yr, count: cnt });
-    syncFamilyCashFlow(true); Sound.confirm(); refreshAfterLifeEdit(); showToast(`已紀錄 ${age} 歲生 ${cnt} 位`); rerender();
+    syncFamilyCashFlow(true); Sound.confirm(); refreshAfterLifeEdit(); showToast(`已加入：${age} 歲迎來${cntLabel}`); rerender();
   });
   body.querySelectorAll("[data-delc]").forEach(btn => {
     btn.addEventListener("click", () => {
