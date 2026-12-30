@@ -4111,6 +4111,60 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
     ? `從${regDisplay}一路移動到${compCity}打拚`
     : `選擇留在熟悉的${regDisplay}生活圈紮根`;
 
+  // 出生地 × 買房地 地理人生弧線
+  const regionBucket = (txt) => {
+    const t = String(txt || "");
+    if (/大直|大安|信義|內湖|文山|中山|松山|士林|北投|萬華|中正|大同|台北|臺北/.test(t)) return "台北";
+    if (/板橋|新店|林口|三峽|中和|永和|新莊|三重|淡水|汐止|土城|新北/.test(t)) return "新北";
+    if (/青埔|藝文|桃園|中壢/.test(t)) return "桃園";
+    if (/竹北|新竹|東區.*竹|寶山/.test(t)) return "新竹";
+    if (/七期|西屯|南屯|北屯|台中|臺中/.test(t)) return "台中";
+    if (/安平|台南|臺南/.test(t)) return "台南";
+    if (/左營|鼓山|高雄/.test(t)) return "高雄";
+    if (/屏東/.test(t)) return "屏東";
+    if (/宜蘭|花蓮|台東|臺東/.test(t)) return "東部";
+    if (/澎湖|金門|連江|馬祖/.test(t)) return "離島";
+    if (/基隆|苗栗|彰化|南投|雲林|嘉義/.test(t)) return t.replace(/[縣市]/g, "");
+    return "外地";
+  };
+  const birthBucket = regionBucket(regDisplay);
+  const firstProp = state.properties.length > 0 ? state.properties.slice().sort((a, b) => a.buyYear - b.buyYear)[0] : null;
+  const lastProp = state.properties.length > 1 ? state.properties.slice().sort((a, b) => a.buyYear - b.buyYear)[state.properties.length - 1] : null;
+  const buyBucket = firstProp ? regionBucket(firstProp.district) : null;
+  const birthFlavor = ({
+    "台北": "從小在都會節奏與密集補習班之間長大",
+    "新北": "從生活機能成熟、與北市僅一橋之隔的新北出發",
+    "桃園": "從台灣國門旁的桃園出發，習慣南北來往的節奏",
+    "新竹": "從科技聚落與風城氛圍裡長大",
+    "台中": "在氣候舒爽、步調寬裕的中部城市度過童年",
+    "台南": "在巷弄小吃與老城時光裡慢慢長大",
+    "高雄": "在港都的陽光與開闊街廓中長大",
+    "屏東": "從國境之南、慢步調又溫暖的土地出發",
+    "東部": "在山海環繞、離都會較遠的節奏裡長大",
+    "離島": "從四面環海的離島出發，比同齡人更早體會「離開家鄉」的距離"
+  })[birthBucket] || `在「${regDisplay}」的日常風景裡長大`;
+
+  let placeArc = "";
+  if (firstProp) {
+    const sameHome = birthBucket === buyBucket || firstProp.district.includes(regDisplay.replace(/[縣市]/g, ""));
+    if (sameHome) {
+      placeArc = `出生於${regDisplay}，繞了一圈最後還是在「${firstProp.district}」買下屬於自己的家——離熟悉的家人與風景都很近，這份歸屬感對你來說格外重要。`;
+    } else if (birthBucket === "台北" && buyBucket === "新北") {
+      placeArc = `從${regDisplay}長大，最後選擇往外一圈在「${firstProp.district}」落腳成家，用通勤距離換回更寬敞的居住空間與生活餘裕。`;
+    } else if (buyBucket === "台北" && ["屏東", "台南", "高雄", "東部", "離島", "雲林", "嘉義", "彰化", "南投", "苗栗"].includes(birthBucket)) {
+      placeArc = `從${regDisplay}出發一路北漂，最終在台北「${firstProp.district}」買下自己的門牌；從離開家鄉到在天龍國真正站穩腳跟，這中間走了很長一段路。`;
+    } else if (buyBucket === "新竹" && birthBucket !== "新竹") {
+      placeArc = `從${regDisplay}一路移動到科技重鎮「${firstProp.district}」置產，你的生活軌跡幾乎跟著台灣半導體產業一起成長。`;
+    } else {
+      placeArc = `從${regDisplay}出發，後來把人生的新座標落在了「${firstProp.district}」，在另一座城市重新建立起自己的生活圈與節奏。`;
+    }
+    if (lastProp && lastProp.district !== firstProp.district) {
+      placeArc += ` 之後又進一步跨區布局到「${lastProp.district}」，從自住慢慢走向資產配置。`;
+    }
+  } else {
+    placeArc = `從${regDisplay}出發，這輪選擇不把人生綁死在單一門牌上，維持租屋彈性，把現金流與移動自由留給自己。`;
+  }
+
   // 投資分析：找出最賺、最虧與分散度
   const invDetails = state.investments.map(inv => {
     const v27 = getInvestmentValueAt(inv, 2027);
@@ -4296,7 +4350,7 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
   const uFlavor = (uMajor && clusterFlavorMap[uMajor.cluster]) ? clusterFlavorMap[uMajor.cluster] : "慢慢摸索自己的長處";
   const uniExtreme = uniTop.pct >= 50 ? "幾乎把一半以上的時間都砸在這一件事上。" : "在各種選擇之間找到自己的比例。";
 
-  const ch1 = `${birthYear} 年出生於${regDisplay}，${eraNote}。${birthYear + 18} 年你走進「${uName}」，${uFlavor}。大學四年最重視的是「${uniTop.label}」（${uniTop.pct}%），${uniPersonaMap[uniTop.label] || "一步步摸索自己的節奏"}，${uniExtreme}`;
+  const ch1 = `${birthYear} 年出生於${regDisplay}，${birthFlavor}，${eraNote}。${birthYear + 18} 年你走進「${uName}」，${uFlavor}。大學四年最重視的是「${uniTop.label}」（${uniTop.pct}%），${uniPersonaMap[uniTop.label] || "一步步摸索自己的節奏"}，${uniExtreme}`;
 
   let ch2 = "";
   if (hasPhd) {
@@ -4337,11 +4391,10 @@ function generateLifeStory(port, roleInfo, careerInfo, workYears) {
     ch4 = `這條時間線裡你沒有投入股市或加密貨幣，選擇單靠薪資與儲蓄穩穩累積，避開了大跌的焦慮，卻也錯過了時間複利。`;
   }
   if (state.properties.length > 0) {
-    const p0 = state.properties[0];
     const levText = highLeverage ? "，房貸槓桿偏高、現金流壓力不小" : "";
-    ch4 += ` 房產方面，你在 ${p0.buyYear} 年於「${p0.district}」入手${p0.typeName}，目前共持有 ${state.properties.length} 戶、房產總值 ${fmtMoney(port.houseVal)}（剩餘負債 ${fmtMoney(port.totalDebt)}${levText}）。`;
+    ch4 += ` ${placeArc}（共持有 ${state.properties.length} 戶、房產總值 ${fmtMoney(port.houseVal)}，剩餘負債 ${fmtMoney(port.totalDebt)}${levText}）`;
   } else {
-    ch4 += ` 房產方面，這輪選擇不背房貸、保持租屋與資金彈性。`;
+    ch4 += ` ${placeArc}`;
   }
 
   let mTiming = "";
