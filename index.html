@@ -4525,7 +4525,7 @@ function renderSummary(root) {
 
       <div class="chart-box">
         <div class="chart-label"><span>淨值成長曲線</span><span class="num">${fmtMoney(port.netWorth)}</span></div>
-        ${renderNetWorthLineSVG(state.netWorthHistory)}
+        ${renderNetWorthLineSVG(buildCleanNetWorthHistory())}
       </div>
 
       <div class="chart-box">
@@ -4674,26 +4674,71 @@ function renderSummary(root) {
 function openAssetsReportModal(port, invRows, propRows, totalFamCost) {
   Sound.click();
   const cashResidual = Math.round(port.netWorth - (port.invVal + port.houseVal - port.totalDebt));
+  const stuLoan = Math.round(state.studentLoan || 0);
+  const remMortgage = Math.round(port.remLoan || 0);
+  const totalInvCost = state.investments.reduce((s, x) => s + (x.amount || 0), 0);
+  const totalDownPay = state.properties.reduce((s, p) => s + (p.downPayment || 0), 0);
+  const cashLabel = cashResidual >= 0 ? "剩餘現金／存款" : "資金缺口（超額投入）";
+  const debtLabel = stuLoan > 0 ? "剩餘負債（房貸＋學貸）" : "剩餘房貸";
+  const cashOp = cashResidual >= 0 ? `＋ 存款 ${fmtMoney(cashResidual)}` : `－ 資金缺口 ${fmtMoney(Math.abs(cashResidual))}`;
+
   document.getElementById("detail-modal-title").textContent = "資產明細";
-  document.getElementById("detail-modal-sub").textContent = `總淨值估算：${fmtMoney(port.netWorth)}`;
+  document.getElementById("detail-modal-sub").textContent = `2027 總淨值估算：${fmtMoney(port.netWorth)}`;
   document.getElementById("detail-modal-body").innerHTML = `
     <div class="section-box">
       <div class="kv-2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
         <div class="kv-box"><div class="kv-label">投資市值</div><div class="kv-val text-green">${fmtMoney(port.invVal)}</div></div>
         <div class="kv-box"><div class="kv-label">房產市值</div><div class="kv-val">${fmtMoney(port.houseVal)}</div></div>
-        <div class="kv-box"><div class="kv-label">薪資結餘／存款</div><div class="kv-val ${cashResidual >= 0 ? "" : "text-red"}">${fmtMoney(cashResidual)}</div></div>
-        <div class="kv-box"><div class="kv-label">剩餘負債</div><div class="kv-val text-red">-${fmtMoney(port.totalDebt)}</div></div>
+        <div class="kv-box"><div class="kv-label">${cashLabel}</div><div class="kv-val ${cashResidual >= 0 ? "" : "text-red"}">${fmtMoney(cashResidual)}</div></div>
+        <div class="kv-box"><div class="kv-label">${debtLabel}</div><div class="kv-val ${port.totalDebt > 0 ? "text-red" : ""}">${port.totalDebt > 0 ? "-" : ""}${fmtMoney(port.totalDebt)}</div></div>
       </div>
-      ${totalFamCost > 0 ? `<div class="text-dim num" style="font-size:11px;">結婚與育兒支出 ${fmtMoney(totalFamCost)} 已由累積薪資中扣除。</div>` : ""}
+
+      <div class="text-dim num" style="font-size:11px;line-height:1.6;padding:8px 10px;border-radius:10px;background:rgba(68,56,44,0.045);">
+        算式：投資 ${fmtMoney(port.invVal)} ＋ 房產 ${fmtMoney(port.houseVal)} ${cashOp} － 負債 ${fmtMoney(port.totalDebt)} ＝ <strong style="color:#2B2520;">${fmtMoney(port.netWorth)}</strong>
+      </div>
+
+      ${cashResidual < 0 ? `<div style="font-size:11.5px;color:#B44D46;line-height:1.55;">為什麼是負數？因為你填寫的投資本金、買房頭期款或家庭支出超過了累積薪資，多出來的 <strong>${fmtMoney(Math.abs(cashResidual))}</strong> 記為資金缺口（需額外籌措／借貸）。</div>` : ""}
+
       <div class="chart-box" style="margin-top:4px;">
         <div class="chart-label"><span>資產與負債結構</span><span class="num">2027</span></div>
         ${renderAssetBarSVG(port.invVal, port.houseVal, port.totalDebt)}
       </div>
       <div class="chart-box">
-        <div class="chart-label"><span>淨值變化軌跡</span><span class="num">${state.netWorthHistory.length} 節點</span></div>
-        ${renderNetWorthLineSVG(state.netWorthHistory)}
+        <div class="chart-label"><span>淨值變化軌跡</span><span class="num">${buildCleanNetWorthHistory().length} 節點</span></div>
+        ${renderNetWorthLineSVG(buildCleanNetWorthHistory())}
       </div>
     </div>
+
+    <div class="section-box">
+      <div class="section-title">負債與資金支出拆解</div>
+      <div class="record-list">
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">剩餘房貸本金</div><div class="record-meta">${state.properties.length} 戶・30 年期本息攤還推算</div></div>
+          <div class="record-right num ${remMortgage > 0 ? "text-red" : ""}">${remMortgage > 0 ? "-" : ""}${fmtMoney(remMortgage)}</div>
+        </div>
+        ${stuLoan > 0 ? `
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">留學／學貸餘額</div><div class="record-meta">出國深造學費貸款</div></div>
+          <div class="record-right num text-red">-${fmtMoney(stuLoan)}</div>
+        </div>` : ""}
+        ${totalInvCost > 0 ? `
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">累計投資本金</div><div class="record-meta">${state.investments.length} 筆投入總額（已自現金扣除）</div></div>
+          <div class="record-right num">${fmtMoney(totalInvCost)}</div>
+        </div>` : ""}
+        ${totalDownPay > 0 ? `
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">累計買房頭期款</div><div class="record-meta">${state.properties.length} 戶・總價 2 成自備款（已自現金扣除）</div></div>
+          <div class="record-right num">${fmtMoney(totalDownPay)}</div>
+        </div>` : ""}
+        ${totalFamCost > 0 ? `
+        <div class="record-row">
+          <div class="record-left"><div class="record-name">結婚與育兒支出</div><div class="record-meta">累計至 2027 年（已自現金扣除）</div></div>
+          <div class="record-right num">${fmtMoney(totalFamCost)}</div>
+        </div>` : ""}
+      </div>
+    </div>
+
     <div class="section-box">
       <div class="section-title">投資與房產清單</div>
       ${(invRows || propRows) ? `<div class="record-list">${invRows}${propRows}</div>` : `<div class="empty">這輪沒有投資或買房紀錄。</div>`}
@@ -4895,6 +4940,58 @@ function renderAssetBarSVG(inv, house, debt) {
       }).join("")}
     </svg>
   `;
+}
+
+function buildCleanNetWorthHistory() {
+  const startY = clamp((state.player.birthYear || 1995) + 18, 2000, 2026);
+  const workY = state.choices.workStartYear || clamp(startY + 4, startY, 2027);
+  const finalNW = Math.round(computePortfolioAt(2027).netWorth);
+
+  // 收集真正有意義的里程碑年份（入學、入職、投資、買房、結婚、生子、2027）
+  const yrs = new Set([startY, workY, 2027]);
+  state.investments.forEach(i => { if (i.buyYear >= startY && i.buyYear <= 2027) yrs.add(i.buyYear); });
+  state.properties.forEach(p => { if (p.buyYear >= startY && p.buyYear <= 2027) yrs.add(p.buyYear); });
+  if (state.family.married && state.family.marriageYear >= startY && state.family.marriageYear <= 2027) yrs.add(state.family.marriageYear);
+  const sorted = [...yrs].sort((a, b) => a - b);
+
+  // 逐年合理估算現金累積 + 當時已持有的投資/房產淨值
+  const totalCashNow = state.cash;
+  const totalInvCost = state.investments.reduce((s, i) => s + (i.amount || 0), 0);
+  const totalDownPay = state.properties.reduce((s, p) => s + (p.downPayment || 0), 0);
+  const regDisplay = getDisplayRegion();
+  const famTotal = (state.family.married ? calcMarriageCost(state.family, regDisplay) : 0) + calcChildcareCostThrough(state.family, regDisplay, 2027);
+  const grossSavings = totalCashNow + totalInvCost + totalDownPay + famTotal;
+
+  const workSpan = Math.max(1, 2027 - workY);
+  const points = sorted.map(yr => {
+    if (yr === 2027) return { year: 2027, value: finalNW };
+    const frac = yr <= workY ? 0 : Math.pow(clamp((yr - workY) / workSpan, 0, 1), 1.15);
+    const estGross = grossSavings * frac;
+    let invCostSoFar = 0, invValSoFar = 0;
+    for (const inv of state.investments) {
+      if (inv.buyYear <= yr) {
+        invCostSoFar += inv.amount || 0;
+        invValSoFar += getInvestmentValueAt(inv, yr);
+      }
+    }
+    let downSoFar = 0, houseEqSoFar = 0;
+    for (const p of state.properties) {
+      if (p.buyYear <= yr) {
+        downSoFar += p.downPayment || 0;
+        const hVal = calcHousingValueAt(p, yr);
+        const rem = calcRemainingLoan(p.loanAmount, GAME_DATA.housing.mortgageRate, GAME_DATA.housing.mortgageYears, Math.max(0, yr - p.buyYear));
+        houseEqSoFar += hVal - rem;
+      }
+    }
+    const famSoFar = (state.family.married && state.family.marriageYear <= yr ? calcMarriageCost(state.family, regDisplay) : 0)
+      + calcChildcareCostThrough(state.family, regDisplay, yr);
+    const stuLoan = yr >= workY ? (state.studentLoan || 0) : 0;
+    return { year: yr, value: Math.round(estGross - invCostSoFar - downSoFar - famSoFar + invValSoFar + houseEqSoFar - stuLoan) };
+  });
+
+  // 確保至少 2 個節點
+  if (points.length < 2) return [{ year: startY, value: 0 }, { year: 2027, value: finalNW }];
+  return points;
 }
 
 function renderNetWorthLineSVG(history) {
