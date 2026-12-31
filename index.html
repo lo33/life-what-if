@@ -11809,15 +11809,11 @@ function renderModeResult(root, res) {
       </div>
 
       <div class="poster-actions-dock">
-        <div class="poster-action-row">
-          <button type="button" class="story-cta-btn" id="btn-gen-share-img" style="padding:10px 12px;border-radius:14px;">
-            <div>
-              <div class="story-cta-title" style="font-size:13.5px;">分享人生</div>
-              <div class="story-cta-sub" style="font-size:10px;">含浮水印 PNG 分享</div>
-            </div>
+        <div class="poster-action-row" style="grid-template-columns:1fr;">
+          <button type="button" class="story-cta-btn" id="btn-gen-share-img" style="padding:12px 16px;border-radius:14px;justify-content:center;gap:8px;">
+            <span class="story-cta-title" style="font-size:14.5px;letter-spacing:0.06em;">分享人生</span>
             <span class="story-cta-arrow" style="font-size:16px;">↗</span>
           </button>
-          <button type="button" class="btn btn-gold" id="btn-copy-share-txt" style="min-height:46px;font-size:13px;border-radius:14px;">複製文字</button>
         </div>
         <div class="poster-action-row even">
           <button type="button" class="btn btn-primary" id="btn-replay-mode" style="min-height:40px;font-size:12.5px;border-radius:12px;">再玩「${escapeHtml(MODE_META[res.mode].label)}」</button>
@@ -11845,20 +11841,6 @@ function renderModeResult(root, res) {
   document.getElementById("btn-open-mode-story").addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); });
   root.querySelectorAll("[data-open-detail]").forEach(el => el.addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); }));
   document.getElementById("btn-gen-share-img").addEventListener("click", () => openShareCardModal(res));
-  document.getElementById("btn-copy-share-txt").addEventListener("click", () => {
-    const txt = [
-      `《人生如果有如果｜${res.badge}》`,
-      `${ms.player.name}（2027 年 ${age} 歲・${regDisp}）`,
-      `${res.heroLabel}：${res.heroValue}（${res.heroSub}）`,
-      `「${res.headline}」`,
-      `👉 來玩你的如果：https://justplayone.io/life-what-if/ #人生如果有如果`
-    ].join("\n");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(() => { Sound.confirm(); showToast("已複製分享文字！"); }).catch(() => showToast("請手動截圖這張帶浮水印的卡片"));
-    } else {
-      showToast("請直接截圖保存這張卡片");
-    }
-  });
   document.getElementById("btn-replay-mode").addEventListener("click", () => {
     Sound.confirm();
     ms.screen = "play";
