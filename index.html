@@ -10343,6 +10343,7 @@ function renderModeResult(root, res) {
             `).join("")}
           </div>
 
+          ${res.mode !== "invest" ? `
           <button type="button" class="poster-regret-strip" id="btn-open-mode-regret">
             <div style="min-width:0;">
               <div style="font-size:10px;font-weight:700;color:#E2B86F;letter-spacing:0.08em;margin-bottom:2px;">另一個如果⋯</div>
@@ -10351,6 +10352,7 @@ function renderModeResult(root, res) {
             </div>
             <span style="color:#E2B86F;font-size:18px;flex-shrink:0;">›</span>
           </button>
+          ` : ""}
 
           <div class="poster-colophon">
             <span style="font-family:var(--font-display);font-size:12px;">人生如果有如果</span>
@@ -10396,18 +10398,21 @@ function renderModeResult(root, res) {
   document.getElementById("btn-open-mode-hero").addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); });
   document.getElementById("btn-open-mode-story").addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); });
   root.querySelectorAll("[data-open-detail]").forEach(el => el.addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); }));
-  document.getElementById("btn-open-mode-regret").addEventListener("click", () => openModeRegretModal(res));
+  const regretBtn = document.getElementById("btn-open-mode-regret");
+  if (regretBtn) regretBtn.addEventListener("click", () => openModeRegretModal(res));
   document.getElementById("btn-gen-share-img").addEventListener("click", () => openShareCardModal(res));
   document.getElementById("btn-copy-share-txt").addEventListener("click", () => {
-    const txt = [
+    const lines = [
       `《人生如果有如果｜${res.badge}》`,
       `${ms.player.name}（2027 年 ${age} 歲・${regDisp}）`,
       `${res.heroLabel}：${res.heroValue}（${res.heroSub}）`,
-      `「${res.headline}」`,
-      `${res.regret.title}`,
-      `${res.regret.diff}`,
-      `👉 來玩你的如果：https://justplayone.io/life-what-if/ #人生如果有如果`
-    ].join("\n");
+      `「${res.headline}」`
+    ];
+    if (res.mode !== "invest") {
+      lines.push(`${res.regret.title}`, `${res.regret.diff}`);
+    }
+    lines.push(`👉 來玩你的如果：https://justplayone.io/life-what-if/ #人生如果有如果`);
+    const txt = lines.join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(() => { Sound.confirm(); showToast("已複製分享文字！"); }).catch(() => showToast("請手動截圖這張帶浮水印的卡片"));
     } else {
@@ -10729,24 +10734,57 @@ function generateShareCanvasDataUrl(res) {
   ctx.font = "400 28px sans-serif";
   wrapCanvasText(ctx, res.summary, 96, 538 + usedH + 22, W - 192, 46, 4);
 
-  // Regret highlight card
-  ctx.fillStyle = T.regBg;
-  ctx.fillRect(96, 870, W - 192, 295);
-  ctx.strokeStyle = T.regBorder;
-  ctx.lineWidth = 2.5;
-  ctx.strokeRect(96, 870, W - 192, 295);
+  if (res.mode === "invest" && Array.isArray(res.kpis) && res.kpis.length >= 4) {
+    // Sleek 2x2 KPI summary grid for Invest PNG poster (no regret block)
+    const boxW = (W - 192 - 24) / 2;
+    const boxH = 136;
+    res.kpis.slice(0, 4).forEach((k, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const bx = 96 + col * (boxW + 24);
+      const by = 870 + row * (boxH + 22);
+      ctx.fillStyle = T.boxBg;
+      ctx.fillRect(bx, by, boxW, boxH);
+      ctx.strokeStyle = T.boxBorder;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, boxW, boxH);
 
-  ctx.fillStyle = "#E2B86F";
-  ctx.font = "700 26px sans-serif";
-  ctx.fillText("另一個如果⋯", 136, 926);
+      ctx.textAlign = "left";
+      ctx.fillStyle = T.muted;
+      ctx.font = "700 24px sans-serif";
+      ctx.fillText(k.label, bx + 28, by + 44);
 
-  ctx.fillStyle = "#FFF4DF";
-  ctx.font = "700 36px Georgia, serif";
-  const rh = wrapCanvasText(ctx, res.regret.title, 136, 974, W - 272, 50, 2);
+      const valColor = k.cls === "text-red"
+        ? (T.dark ? "#FF6B5E" : "#D93B30")
+        : (k.cls === "text-green" ? (T.dark ? "#5FD4A0" : "#2B785C") : T.ink);
+      ctx.fillStyle = valColor;
+      ctx.font = "800 38px Georgia, serif";
+      ctx.fillText(k.val, bx + 28, by + 92, boxW - 56);
 
-  ctx.fillStyle = "rgba(244, 233, 216, 0.88)";
-  ctx.font = "400 28px sans-serif";
-  wrapCanvasText(ctx, res.regret.diff, 136, 992 + rh + 24, W - 272, 44, 2);
+      ctx.fillStyle = T.muted;
+      ctx.font = "600 22px sans-serif";
+      ctx.fillText(k.sub, bx + 28, by + 122, boxW - 56);
+    });
+  } else {
+    // Regret highlight card
+    ctx.fillStyle = T.regBg;
+    ctx.fillRect(96, 870, W - 192, 295);
+    ctx.strokeStyle = T.regBorder;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(96, 870, W - 192, 295);
+
+    ctx.fillStyle = "#E2B86F";
+    ctx.font = "700 26px sans-serif";
+    ctx.fillText("另一個如果⋯", 136, 926);
+
+    ctx.fillStyle = "#FFF4DF";
+    ctx.font = "700 36px Georgia, serif";
+    const rh = wrapCanvasText(ctx, res.regret.title, 136, 974, W - 272, 50, 2);
+
+    ctx.fillStyle = "rgba(244, 233, 216, 0.88)";
+    ctx.font = "400 28px sans-serif";
+    wrapCanvasText(ctx, res.regret.diff, 136, 992 + rh + 24, W - 272, 44, 2);
+  }
 
   // Footer watermark brand
   ctx.fillStyle = T.ink;
