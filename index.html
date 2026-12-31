@@ -8248,13 +8248,154 @@ function setModeBottomBar(infoText, buttonLabel, onClick, disabled = false) {
   if (btn) btn.addEventListener("click", onClick);
 }
 
+/* ---------- 共用 2000–2027 世界大事件（四個篇章共通） ---------- */
+const MODE_WORLD_EVENTS = [
+  {
+    y: 2000, pill: "2000", title: "網路泡沫破裂", priority: 2,
+    invest: "科技股暴跌，全球見證第一輪網路神話破滅，敢留場的人少之又少。",
+    house: "景氣一度降溫，台北許多預售案還在等買氣慢慢回溫。",
+    major: "科技股暴跌，剛入行的工程師見證第一輪網路神話破滅。",
+    love: "撥接上網與即時通的年代，等一封訊息也要等很久。"
+  },
+  {
+    y: 2003, pill: "SARS", title: "2003 SARS 疫情", priority: 4,
+    invest: "恐慌賣壓一度重創台股與觀光股，事後卻成了超甜的黃金買點。",
+    house: "看屋量急凍、房市跌到谷底，當年敢進場的人後來都笑著買單。",
+    major: "全台戴上口罩量體溫，校園停課與就業市場一度急凍。",
+    love: "和平醫院封院的新聞讓人心慌，口罩下的約會變得格外珍惜。"
+  },
+  {
+    y: 2008, pill: "2008", title: "2008 金融海嘯", priority: 5,
+    invest: "雷曼兄弟倒閉、全球股市腰斬再腰斬，能熬過那年沒砍在阿呆谷的都是狠人。",
+    house: "銀行縮銀根、房價急殺盤整，咬牙守住繳款的屋主後來迎來十年長牛。",
+    major: "雷曼兄弟倒閉，無薪假與 22K 時代重創一整代台灣畢業生。",
+    love: "無薪假與裁員新聞滿天飛，一起撐過省吃儉用日子的人特別難忘。"
+  },
+  {
+    y: 2011, pill: "311", title: "2011 日本 311 強震", priority: 2,
+    invest: "供應鏈震盪讓股匯劇烈波動，但也悄悄把全球資金推向科技巨頭。",
+    house: "奢侈稅上路與強震交織，雙北豪宅稍微喘口氣，剛需客開始往外圈看屋。",
+    major: "全球半導體與汽車供應鏈一度斷鏈震盪，台灣工程師加班搶單。",
+    love: "地震新聞提醒每個人明天不一定會來，不少人突然鼓起勇氣打了那通電話。"
+  },
+  {
+    y: 2015, pill: "2015", title: "2015 股災與房市盤整", priority: 2,
+    invest: "中國股災連帶拖累台股與幣圈，市場氣氛一度悲觀到冰點。",
+    house: "房地合一稅上路前夕買氣急縮，全台房市陷入三年冷靜盤整期。",
+    major: "景氣忽冷忽熱、傳統產業縮編，新創與電商開始搶奪年輕人才。",
+    love: "LINE 已讀不回成為新的心碎標準，很多感情敗給了沒有勇氣的沉默。"
+  },
+  {
+    y: 2018, pill: "2018", title: "2018 美中貿易戰", priority: 3,
+    invest: "關稅戰與幣圈寒冬同時來襲，比特幣摔到三千美元、股市震盪整年。",
+    house: "台商回流潮悄悄啟動，廠辦與科學園區周邊土地開始升溫。",
+    major: "供應鏈大洗牌，台商回流與台灣科技業轉單潮正式點火。",
+    love: "社群時代大家都只發最好看的那一面，只有深夜的對話才知道誰真的快樂。"
+  },
+  {
+    y: 2020, pill: "COVID", title: "2019–2021 COVID-19 疫情", priority: 6,
+    invest: "2020 年美股四次熔斷後迎來史詩級大印鈔，股票與幣圈一夕暴衝、資產階層大洗牌。",
+    house: "全球大印鈔與超低利率點燃買盤，竹北、中南科與蛋白重劃區全面噴漲。",
+    major: "全球封城、三級警戒與遠距上班上課，戴口罩畢業成了這一代人的集體記憶。",
+    love: "三級警戒關住出門的腳步，視訊約會、口罩婚禮與遠距分離改寫了無數人的感情。"
+  },
+  {
+    y: 2022, pill: "升息", title: "2022 全球暴力升息", priority: 4,
+    invest: "聯準會激進升息引發股債幣三殺，無數人在幣圈暴雷與科技股腰斬中徹夜難眠。",
+    house: "房貸利率一路攀升、交易量急凍，但蛋黃與園區屋主大多仍咬牙死守價格。",
+    major: "科技業掀起裁員凍招潮，曾經搶著發 Offer 的公司突然關上大門。",
+    love: "物價通膨、房租大漲與裁員焦慮同時報到，吵架的理由從「愛不愛」變成「錢夠不夠」。"
+  },
+  {
+    y: 2023, pill: "AI元年", title: "2023 生成式 AI 元年", priority: 5,
+    invest: "ChatGPT 引爆人類史上最猛的 AI 狂潮，輝達、台積電與供應鏈市值衝破天際。",
+    house: "AI 工程師分紅與新青安方案雙重推波，許多區域的房價再度跳空改寫新高。",
+    major: "ChatGPT 橫空出世，人類史上最快的生產力革命與科系洗牌正式開戰。",
+    love: "有人開始跟 AI 傾訴失戀與孤單，也有人在演算法滑動裡意外遇見真正的靈魂伴侶。"
+  },
+  {
+    y: 2025, pill: "2025", title: "2025 關稅戰與 AI 代理時代", priority: 3,
+    invest: "全球貿易摩擦再起、資金在科技巨頭與避險資產間劇烈輪動，心臟不夠大真的抱不住。",
+    house: "限貸令與關稅戰讓房市進入高檔拉鋸，地段與持有成本決定了最後的輸贏。",
+    major: "AI Agent 大規模進入企業流程，會用 AI 的人跟被 AI 替代的人距離越拉越遠。",
+    love: "世界轉得比以前更快，到了 2027 年回頭看，能靜下來陪你吃一頓飯的人越顯珍貴。"
+  }
+];
+
+function getLivedWorldEvents(startYear, endYear = 2027) {
+  return MODE_WORLD_EVENTS.filter(ev => {
+    // 2019–2021 COVID-19 只要在 2021 年（含）前開始推演就算親歷
+    if (ev.y === 2020) return startYear <= 2021 && endYear >= 2020;
+    return ev.y >= startYear && ev.y <= endYear;
+  });
+}
+
+function pickWorldEventsForSpan(startYear, endYear = 2027, maxCount = 3) {
+  const all = getLivedWorldEvents(startYear, endYear);
+  if (all.length <= maxCount) return all;
+  // 依重要性挑選（確保 COVID-19、2008、2023 AI 等指標事件優先出現），再按年份排序
+  return all
+    .slice()
+    .sort((a, b) => (b.priority - a.priority) || (a.y - b.y))
+    .slice(0, maxCount)
+    .sort((a, b) => a.y - b.y);
+}
+
+function buildWorldMontagePhases(mode, startYear, endYear, firstPhase, lastPhase) {
+  const picked = pickWorldEventsForSpan(startYear, endYear, 3);
+  const span = Math.max(1, endYear - startYear);
+  const evPhases = [];
+  let minAt = 0.19;
+  picked.forEach((ev, idx) => {
+    const remaining = picked.length - 1 - idx;
+    const maxAt = 0.78 - remaining * 0.17;
+    const raw = (ev.y - startYear) / span;
+    const at = clamp(Math.max(raw, minAt), minAt, Math.max(minAt, maxAt));
+    minAt = at + 0.17;
+    evPhases.push({
+      at,
+      pill: ev.pill,
+      title: ev.title,
+      sub: (ev[mode] || ev.major).slice(0, 30)
+    });
+  });
+  return [firstPhase, ...evPhases, lastPhase];
+}
+
+function buildWorldEventsDetail(mode, startYear, endYear = 2027) {
+  const all = getLivedWorldEvents(startYear, endYear);
+  const picked = pickWorldEventsForSpan(startYear, endYear, 4);
+  if (!picked.length) {
+    return {
+      all: [],
+      picked: [],
+      namesText: "",
+      shortNote: "這段時間雖然短暫，你仍見證了 2025–2027 年關稅戰與 AI 代理時代的劇烈震盪。",
+      fullStory: "你切入的年份靠近 2027 年，雖然避開了早年的股災與疫情，卻正好站在 AI 代理全面改寫世界的前線。"
+    };
+  }
+  const hasCovid = all.some(e => e.y === 2020);
+  const has2008 = all.some(e => e.y === 2008);
+  const namesText = picked.map(e => `「${e.title}」`).join("、");
+  let shortNote = "";
+  if (hasCovid && has2008) {
+    shortNote = `這一路你歷經了 2008 金融海嘯、2019–2021 COVID-19 疫情與 AI 狂潮的洗禮。`;
+  } else if (hasCovid) {
+    shortNote = `這一路你經歷了 2019–2021 COVID-19 疫情、暴力升息與 AI 時代的劇烈洗牌。`;
+  } else {
+    shortNote = `這一路你親歷了 ${namesText} 等時代轉折。`;
+  }
+  const fullStory = picked.map(e => `• ${e.title}：${e[mode] || e.major}`).join(" ");
+  return { all, picked, namesText, shortNote, fullStory };
+}
+
 function runModeMontage(kicker, startYear, endYear, phases, mood, onDone) {
   runMontage({
     kicker,
     startYear: clamp(startYear, 1982, 2026),
     endYear: Math.max(clamp(startYear, 1982, 2026) + 1, endYear),
     birthYear: ms.player.birthYear || 1995,
-    durationMs: 7200,
+    durationMs: phases && phases.length >= 4 ? 8500 : 7200,
     mood: mood || "finale",
     phases,
     onDone
@@ -8560,11 +8701,10 @@ function renderModeInvest(root) {
       const res = buildInvestResult();
       const firstYr = Math.min(...ms.invest.items.map(x => x.buyYear));
       Sound.confirm();
-      runModeMontage("資產時間線", firstYr, 2027, [
+      runModeMontage("資產時間線", firstYr, 2027, buildWorldMontagePhases("invest", firstYr, 2027,
         { at: 0.00, pill: "買進", title: `按下買進的那一天`, sub: `${firstYr} 年，命運悄悄分岔` },
-        { at: 0.45, pill: "波動", title: "牛市與崩盤之間", sub: "有多少人撐得住沒有賣飛？" },
-        { at: 0.86, pill: "2027", title: "帳單揭曉的時刻", sub: "看看時間給了你多少倍" }
-      ], "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+        { at: 0.89, pill: "2027", title: "帳單揭曉的時刻", sub: "看看時間給了你多少倍" }
+      ), "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -8631,9 +8771,11 @@ function buildInvestResult() {
             ? `同時布局 ${items.length} 筆標的，讓你在 2022 崩盤夜與 2025 震盪中都還站得穩。2027 年的你，比起暴富更懂得怎麼留在場上。`
             : `${best.buyYear} 年隨手押下的「${best.name}」，在 2027 年變成了一段每次聚餐都能講五分鐘的傳奇——唯一可惜的是，當年怎麼只買了 ${fmtMoney(best.amount)}。`))));
 
+  const firstBuyYear = Math.min(...items.map(x => x.buyYear));
+  const worldEv = buildWorldEventsDetail("invest", firstBuyYear, 2027);
   const summary = items.length > 1
-    ? `你在 ${best.buyYear} 年起布局「${best.name}」等共 ${items.length} 筆（總本金 ${fmtMoney(totalCost)}），抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`
-    : `你在 ${best.buyYear} 年投入「${best.name}」${fmtMoney(totalCost)}，抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`;
+    ? `你在 ${best.buyYear} 年起布局「${best.name}」等共 ${items.length} 筆（總本金 ${fmtMoney(totalCost)}），抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。${worldEv.shortNote}`
+    : `你在 ${best.buyYear} 年投入「${best.name}」${fmtMoney(totalCost)}，抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。${worldEv.shortNote}`;
 
   let regretTitle = "最痛的從來不是沒賺到，而是你曾經離它那麼近。";
   let regretText = "";
@@ -8681,6 +8823,7 @@ function buildInvestResult() {
         rightSub: `${fmtSigned(it.pct, 0)}%`,
         cls: it.gain >= 0 ? "text-red" : "text-green"
       })),
+      { name: "時代記憶｜世界大事件", meta: worldEv.fullStory, rightTop: `${firstBuyYear}–27`, rightSub: "親歷時代", cls: "" },
       { name: "2027 生活切片", meta: sceneText, rightTop: `${age2027} 歲`, rightSub: "平行人生", cls: "" }
     ],
     regret: { title: regretTitle, text: regretText, diff: regretDiff },
@@ -8863,12 +9006,10 @@ function renderModeHouse(root) {
       const res = buildHouseResult();
       const firstYr = Math.min(...ms.house.items.map(x => x.buyYear));
       Sound.confirm();
-      runModeMontage("城市與家", firstYr, 2027, [
+      runModeMontage("城市與家", firstYr, 2027, buildWorldMontagePhases("house", firstYr, 2027,
         { at: 0.00, pill: "看屋", title: `拿到 ${ms.house.items[0].town || ms.house.items[0].district} 的鑰匙`, sub: `${firstYr} 年，咬牙簽下合約` },
-        { at: 0.36, pill: "建設", title: "捷運、園區與重劃區慢慢兌現", sub: "街廓從空地變成了燈火通明" },
-        { at: 0.68, pill: "噴漲", title: "鄰居群組開始傳實價登錄截圖", sub: "你慶幸當年沒有再多等一年" },
-        { at: 0.90, pill: "2027", title: "打開 2027 年房價報告", sub: "看看這間房子替你改寫了多少" }
-      ], "nostalgia", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+        { at: 0.89, pill: "2027", title: "打開 2027 年房價報告", sub: "看看這間房子替你改寫了多少" }
+      ), "nostalgia", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -8947,7 +9088,9 @@ function buildHouseResult() {
   else if (totalGain > 0) headline = best.profile === "east_resort" ? "賺的不只是房價差額，還有把風景住進日常的勇氣" : "漲幅也許不是最狂，但你至少擁有一盞等你的燈";
   else headline = "房價有高有低，只是進場的時機太靠近山頂";
 
-  const summary = `你在 ${best.buyYear} 年以 ${fmtMoney(best.totalPrice)}（約 ${best.unitPrice} 萬/坪）購入「${best.district} ${best.typeName}」${items.length > 1 ? `等共 ${items.length} 戶` : ""}，到了 2027 年預估總市值 ${fmtMoney(totalV27)}（單價約 ${best.unit27} 萬/坪），帳面 ${totalGain >= 0 ? "增值 +" : "差額 "}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%・年化 ${best.cagr.toFixed(1)}%）。`;
+  const firstHouseYear = Math.min(...items.map(x => x.buyYear));
+  const worldEv = buildWorldEventsDetail("house", firstHouseYear, 2027);
+  const summary = `你在 ${best.buyYear} 年以 ${fmtMoney(best.totalPrice)}（約 ${best.unitPrice} 萬/坪）購入「${best.district} ${best.typeName}」${items.length > 1 ? `等共 ${items.length} 戶` : ""}，到了 2027 年預估總市值 ${fmtMoney(totalV27)}（單價約 ${best.unit27} 萬/坪），帳面 ${totalGain >= 0 ? "增值 +" : "差額 "}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%・年化 ${best.cagr.toFixed(1)}%）。${worldEv.shortNote}`;
 
   let regretTitle = "";
   let regretText = "";
@@ -8993,6 +9136,7 @@ function buildHouseResult() {
         rightSub: `${fmtSigned(p.pct, 0)}%`,
         cls: p.gain >= 0 ? "text-green" : "text-red"
       })),
+      { name: "時代記憶｜世界大事件", meta: worldEv.fullStory, rightTop: `${firstHouseYear}–27`, rightSub: "親歷時代", cls: "" },
       { name: "2027 居住日常", meta: houseScene, rightTop: inHometown ? "返鄉" : `${items.length} 戶`, rightSub: "生活感", cls: "" }
     ],
     regret: { title: regretTitle, text: regretText, diff: regretDiff },
@@ -9140,11 +9284,10 @@ function renderModeMajor(root) {
     () => {
       const res = buildMajorResult();
       Sound.confirm();
-      runModeMontage("時代與職涯", ms.major.uniYear, 2027, [
+      runModeMontage("時代與職涯", ms.major.uniYear, 2027, buildWorldMontagePhases("major", ms.major.uniYear, 2027,
         { at: 0.00, pill: "入學", title: `走進 ${uObj.name.replace(/（\d+年）/, "")}`, sub: `${ms.major.uniYear} 年，寫下你的青春` },
-        { at: 0.45, pill: "浪潮", title: "真實世界正在劇烈洗牌", sub: "AI、半導體、少子化改寫了每一個系" },
-        { at: 0.86, pill: "2027", title: "打開 2027 年的名片", sub: "看看命運把你帶到哪間公司" }
-      ], "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+        { at: 0.89, pill: "2027", title: "打開 2027 年的名片", sub: "看看命運把你帶到哪間公司" }
+      ), "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -9952,12 +10095,10 @@ function renderModeLove(root) {
     () => {
       const res = buildLoveResult();
       Sound.confirm();
-      runModeMontage("心動與錯過", l.eventYear, 2027, [
+      runModeMontage("心動與錯過", l.eventYear, 2027, buildWorldMontagePhases("love", l.eventYear, 2027,
         { at: 0.00, pill: "轉折", title: activeScen.label, sub: `${l.eventYear} 年，命運突然轉彎` },
-        { at: 0.34, pill: "心動", title: "爭吵、和解、凌晨的長電話", sub: "那些差一點就分開的夜晚" },
-        { at: 0.68, pill: "選擇", title: l.marryIntent === "yes" ? `${l.marriageYear} 年，走進禮堂的那一刻` : "你們用自己的方式相愛或各自安好", sub: "每個決定都寫進了 2027 年" },
-        { at: 0.90, pill: "2027", title: "鏡頭拉回 2027 年的此刻", sub: "看看現在身邊是誰" }
-      ], "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+        { at: 0.89, pill: "2027", title: "鏡頭拉回 2027 年的此刻", sub: "看看現在身邊是誰" }
+      ), "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -10098,12 +10239,15 @@ function buildLoveResult() {
     meters = { free: 46, warm: 94, emo: 38, drama: 84 };
   }
 
+  const worldEv = buildWorldEventsDetail("love", l.eventYear, 2027);
+  const finalLoveSummary = `${summary}${worldEv.shortNote}`;
+
   return {
     mode: "love", theme: "love", posterTheme, posterRank, badge: "感情篇",
     heroLabel: "2027 感情現況",
     heroValue, heroSub,
     heroPositive: true,
-    headline, summary,
+    headline, summary: finalLoveSummary,
     meters,
     kpis: [
       { label: "感情路線", val: married ? `已婚 ${mYears} 年` : (maybeMarry ? "浪漫長跑" : "自由不婚"), sub: married ? `${mAge} 歲步入禮堂` : `${age2027} 歲` },
@@ -10112,7 +10256,10 @@ function buildLoveResult() {
       { label: "關鍵轉折", val: scen.short.slice(0, 6), sub: `${l.eventYear} 年` }
     ],
     listTitle: "2027 感情劇本（專屬故事）",
-    listRows: chapters.map(ch => ({ name: ch.title, meta: ch.text, rightTop: "", rightSub: "", cls: "" })),
+    listRows: [
+      ...chapters.map(ch => ({ name: ch.title, meta: ch.text, rightTop: "", rightSub: "", cls: "" })),
+      { name: "時代記憶｜世界大事件", meta: worldEv.fullStory, rightTop: `${l.eventYear}–27`, rightSub: "親歷時代", cls: "" }
+    ],
     regret: { title: regretTitle, text: regretText, diff: regretDiff },
     shareTag: `${heroValue}｜${scen.short}`
   };
