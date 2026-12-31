@@ -2591,6 +2591,10 @@ button, select, .dist-chip, .hub-card, .pill, .mode-top-link {
   max-width: 100%;
   box-sizing: border-box;
 }
+.kw-bold {
+  font-weight: 800;
+  color: inherit;
+}
 /* Full-screen unified 2027 editorial poster */
 .poster-full {
   position: relative;
@@ -3998,6 +4002,7 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 const escapeHtml = (s) => String(s ?? "")
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const formatKwBold = (s) => escapeHtml(s).replace(/「([^「」\n]{1,36})」/g, '<strong class="kw-bold">$1</strong>');
 
 function showToast(msg) {
   const el = document.getElementById("toast");
@@ -4813,8 +4818,8 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
 
       <div class="montage-chapter-num" id="mtg-ch-num">${phases.length > 7 ? "YEAR" : "CHAPTER"} 01 / ${String(phases.length).padStart(2, "0")}</div>
       <div class="montage-phase">
-        <div class="montage-phase-title" id="mtg-title">${escapeHtml(phases[0].title)}</div>
-        <div class="montage-phase-sub" id="mtg-sub">${escapeHtml(phases[0].sub || "")}</div>
+        <div class="montage-phase-title" id="mtg-title">${formatKwBold(phases[0].title)}</div>
+        <div class="montage-phase-sub" id="mtg-sub">${formatKwBold(phases[0].sub || "")}</div>
       </div>
       <div class="montage-progress-wrap">
         <div class="montage-progress-fill" id="mtg-fill"></div>
@@ -4919,13 +4924,13 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
       const ph = phases[phaseIdx];
       if (chNumEl) chNumEl.textContent = `${phases.length > 7 ? "YEAR" : "CHAPTER"} ${String(phaseIdx + 1).padStart(2, "0")} / ${String(phases.length).padStart(2, "0")}`;
       if (titleEl) {
-        titleEl.textContent = ph.title;
+        titleEl.innerHTML = formatKwBold(ph.title);
         titleEl.style.animation = "none";
         void titleEl.offsetWidth;
         titleEl.style.animation = "phaseFade 0.42s cubic-bezier(0.22, 1, 0.36, 1)";
       }
       if (subEl) {
-        subEl.textContent = ph.sub || "";
+        subEl.innerHTML = formatKwBold(ph.sub || "");
         subEl.style.animation = "none";
         void subEl.offsetWidth;
         subEl.style.animation = "phaseFade 0.52s cubic-bezier(0.22, 1, 0.36, 1)";
@@ -11581,8 +11586,8 @@ function openModeDetailsModal(res) {
             <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${bd};">
               <div class="num" style="font-size:12px;font-weight:800;color:${ev.tag === "milestone" ? "#8E5A1E" : "#5B5046"};flex-shrink:0;min-width:38px;padding-top:1px;">${ev.year}</div>
               <div style="min-width:0;flex:1;">
-                <div style="font-size:12.5px;font-weight:700;color:#27211C;line-height:1.35;">${escapeHtml(ev.title)}</div>
-                <div style="font-size:12px;color:#4E4339;line-height:1.58;margin-top:2px;">${escapeHtml(ev.sub || "")}</div>
+                <div style="font-size:12.5px;font-weight:700;color:#27211C;line-height:1.35;">${formatKwBold(ev.title)}</div>
+                <div style="font-size:12px;color:#4E4339;line-height:1.58;margin-top:2px;">${formatKwBold(ev.sub || "")}</div>
               </div>
             </div>
           `;
@@ -11595,8 +11600,8 @@ function openModeDetailsModal(res) {
   document.getElementById("detail-modal-sub").textContent = `${ms.player.name}・${res.badge} · 2027`;
   document.getElementById("detail-modal-body").innerHTML = `
     <div class="section-box" style="background:rgba(166,114,53,0.08);border:1px solid rgba(166,114,53,0.22);">
-      <div style="font-family:var(--font-display);font-size:16.5px;font-weight:800;color:#27211C;line-height:1.38;margin-bottom:6px;">${escapeHtml(res.headline)}</div>
-      <div style="font-size:13px;line-height:1.72;color:#463C33;">${escapeHtml(res.summary)}</div>
+      <div style="font-family:var(--font-display);font-size:16.5px;font-weight:800;color:#27211C;line-height:1.38;margin-bottom:6px;">${formatKwBold(res.headline)}</div>
+      <div style="font-size:13px;line-height:1.72;color:#463C33;">${formatKwBold(res.summary)}</div>
     </div>
     ${metersHtml}
     <div class="section-box">
@@ -11604,8 +11609,8 @@ function openModeDetailsModal(res) {
         ${res.listRows.map(r => `
           <div class="record-row" style="align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(68,56,44,0.035);border:1px solid rgba(68,56,44,0.07);">
             <div class="record-left">
-              <div class="record-name" style="margin-bottom:3px;">${escapeHtml(r.name)}</div>
-              <div class="record-meta" style="line-height:1.68;font-size:12.5px;color:#4A4037;">${escapeHtml(r.meta)}</div>
+              <div class="record-name" style="margin-bottom:3px;">${formatKwBold(r.name)}</div>
+              <div class="record-meta" style="line-height:1.68;font-size:12.5px;color:#4A4037;">${formatKwBold(r.meta)}</div>
             </div>
             ${r.rightTop ? `
               <div class="record-right num" style="text-align:right;flex-shrink:0;">
@@ -11776,10 +11781,10 @@ function renderModeResult(root, res) {
 
           <button type="button" class="poster-story-btn" id="btn-open-mode-story">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-              <div class="poster-story-title">${escapeHtml(res.headline)}</div>
+              <div class="poster-story-title">${formatKwBold(res.headline)}</div>
               <span style="font-size:11px;font-weight:700;opacity:0.76;white-space:nowrap;flex-shrink:0;margin-top:2px;">故事 ›</span>
             </div>
-            <div class="poster-story-teaser">${escapeHtml(res.summary)}</div>
+            <div class="poster-story-teaser">${formatKwBold(res.summary)}</div>
           </button>
 
           <div class="poster-kpi-grid">
