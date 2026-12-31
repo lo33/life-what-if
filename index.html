@@ -4778,7 +4778,7 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
         <div class="montage-age num" id="mtg-age">${Math.max(0, startYear - birthYear)} 歲</div>
       </div>
 
-      <div class="montage-chapter-num" id="mtg-ch-num">CHAPTER 01 / ${String(phases.length).padStart(2, "0")}</div>
+      <div class="montage-chapter-num" id="mtg-ch-num">${phases.length > 7 ? "YEAR" : "CHAPTER"} 01 / ${String(phases.length).padStart(2, "0")}</div>
       <div class="montage-phase">
         <div class="montage-phase-title" id="mtg-title">${escapeHtml(phases[0].title)}</div>
         <div class="montage-phase-sub" id="mtg-sub">${escapeHtml(phases[0].sub || "")}</div>
@@ -4786,14 +4786,29 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
       <div class="montage-progress-wrap">
         <div class="montage-progress-fill" id="mtg-fill"></div>
       </div>
-      <div class="montage-steps">
-        ${pillLabels.map((lbl, i) => `<span class="montage-pill ${i === 0 ? "active" : ""}" id="mtg-pill-${i}">${escapeHtml(lbl)}</span>`).join("")}
+      <div class="montage-steps" id="mtg-steps">
+        ${phases.length <= 7
+          ? pillLabels.map((lbl, i) => `<span class="montage-pill ${i === 0 ? "active" : ""}" id="mtg-pill-${i}">${escapeHtml(lbl)}</span>`).join("")
+          : ""}
       </div>
       <button type="button" class="montage-skip" id="mtg-skip">跳過 ›</button>
       <div class="montage-flash" id="mtg-flash"></div>
     </div>
   `;
   overlay.classList.remove("hidden");
+
+  const renderSlidingPills = (activeIdx) => {
+    const stepsEl = document.getElementById("mtg-steps");
+    if (!stepsEl || phases.length <= 7) return;
+    const winStart = clamp(activeIdx - 2, 0, Math.max(0, phases.length - 5));
+    const winEnd = Math.min(phases.length, winStart + 5);
+    stepsEl.innerHTML = Array.from({ length: winEnd - winStart }, (_, k) => {
+      const idx = winStart + k;
+      const cls = idx < activeIdx ? "passed" : (idx === activeIdx ? "active" : "");
+      return `<span class="montage-pill ${cls}">${escapeHtml(pillLabels[idx])}</span>`;
+    }).join("");
+  };
+  if (phases.length > 7) renderSlidingPills(0);
 
   const finish = (withFlash = false) => {
     if (finished) return;
@@ -4830,12 +4845,19 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
   const subEl = document.getElementById("mtg-sub");
 
   const scaleNotes = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99];
+  const hasExactYears = phases.every(ph => Number.isFinite(ph.year));
 
   const tick = (now) => {
     if (finished) return;
     const p = clamp((now - t0) / durationMs, 0, 1);
-    const eased = 0.5 - 0.5 * Math.cos(Math.PI * p);
-    const curY = Math.round(startYear + (endYear - startYear) * eased);
+    const eased = hasExactYears ? p : (0.5 - 0.5 * Math.cos(Math.PI * p));
+
+    let phaseIdx = 0;
+    for (let i = 0; i < phases.length; i++) {
+      if (p >= phases[i].at) phaseIdx = i;
+    }
+    const activePh = phases[phaseIdx];
+    const curY = hasExactYears ? activePh.year : Math.round(startYear + (endYear - startYear) * eased);
     const curAge = Math.max(0, curY - birthYear);
     const curDecade = Math.floor(curY / 10);
 
@@ -4859,14 +4881,10 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
       if (frameEl.dataset.era !== targetEra) frameEl.dataset.era = targetEra;
     }
 
-    let phaseIdx = 0;
-    for (let i = 0; i < phases.length; i++) {
-      if (p >= phases[i].at) phaseIdx = i;
-    }
     if (phaseIdx !== lastPhaseIdx) {
       lastPhaseIdx = phaseIdx;
       const ph = phases[phaseIdx];
-      if (chNumEl) chNumEl.textContent = `CHAPTER ${String(phaseIdx + 1).padStart(2, "0")} / ${String(phases.length).padStart(2, "0")}`;
+      if (chNumEl) chNumEl.textContent = `${phases.length > 7 ? "YEAR" : "CHAPTER"} ${String(phaseIdx + 1).padStart(2, "0")} / ${String(phases.length).padStart(2, "0")}`;
       if (titleEl) {
         titleEl.textContent = ph.title;
         titleEl.style.animation = "none";
@@ -4879,15 +4897,20 @@ function runMontage({ kicker, startYear, endYear, birthYear, phases, durationMs 
         void subEl.offsetWidth;
         subEl.style.animation = "phaseFade 0.52s cubic-bezier(0.22, 1, 0.36, 1)";
       }
-      phases.forEach((_, idx) => {
-        const pill = document.getElementById(`mtg-pill-${idx}`);
-        if (!pill) return;
-        pill.classList.remove("active", "passed");
-        if (idx < phaseIdx) pill.classList.add("passed");
-        else if (idx === phaseIdx) pill.classList.add("active");
-      });
+      if (phases.length <= 7) {
+        phases.forEach((_, idx) => {
+          const pill = document.getElementById(`mtg-pill-${idx}`);
+          if (!pill) return;
+          pill.classList.remove("active", "passed");
+          if (idx < phaseIdx) pill.classList.add("passed");
+          else if (idx === phaseIdx) pill.classList.add("active");
+        });
+      } else {
+        renderSlidingPills(phaseIdx);
+      }
       if (Sound.enabled && Sound.ctx) {
-        Sound.playPianoNote(scaleNotes[phaseIdx % scaleNotes.length], 1.6, 0.032, false);
+        const noteVol = phases.length > 10 ? 0.022 : 0.032;
+        Sound.playPianoNote(scaleNotes[phaseIdx % scaleNotes.length], 1.5, noteVol, false);
       }
     }
 
@@ -8421,9 +8444,311 @@ function buildWorldEventsDetail(mode, startYear, endYear = 2027) {
   return { all, picked, namesText, shortNote, fullStory };
 }
 
+/* ---------- 逐年故事引擎：每一年都有合理、隨機、貼近玩家設定的故事 ---------- */
+const YEARLY_WORLD_MAP = {
+  2000: {
+    pill: "2000", title: "千禧年與網路泡沫",
+    invest: "科技股從雲端跌落，老手開始提醒你分散風險。",
+    house: "房市剛走過低迷，雙北街頭到處是預售廣告。",
+    major: "千禧蟲危機解除，但網路股神話第一輪破滅。",
+    love: "跨年夜擠滿人潮，你還用簡訊傳了一句新年快樂。"
+  },
+  2003: {
+    pill: "SARS", title: "SARS 疫情來襲",
+    invest: "恐慌賣壓湧現，市場氣氛冷到冰點，卻是歷史買點。",
+    house: "看屋量急凍、房價探底，只有極少數人敢在此刻出手。",
+    major: "全台戴上口罩量體溫，校園停課與就業急凍。",
+    love: "封院新聞讓人心慌，口罩下的那句「要小心喔」格外溫柔。"
+  },
+  2008: {
+    pill: "2008", title: "金融海嘯衝擊全球",
+    invest: "雷曼倒閉、股市腰斬，能咬牙不砍在谷底的人後來都贏了。",
+    house: "銀行縮銀根、房價急殺盤整，守得住繳款的人迎來十年長牛。",
+    major: "無薪假與 22K 時代開跑，這一年找工作比想像中硬很多。",
+    love: "新聞天天播裁員，兩人約好省著點過，牽緊的手反而更暖。"
+  },
+  2011: {
+    pill: "311", title: "日本 311 強震震盪",
+    invest: "供應鏈一度斷鏈，股匯劇烈震盪，你學著不被短線新聞嚇到。",
+    house: "奢侈稅上路與強震交織，買方開始觀望、剛需客往外圈找屋。",
+    major: "全球科技與汽車供應鏈搶料，工程師與採購忙到半夜。",
+    love: "看著災情新聞突然明白明天不一定會來，你更珍惜身邊的人。"
+  },
+  2015: {
+    pill: "2015", title: "股災與房市盤整",
+    invest: "中國股災波及全球，帳戶一度綠油油，心臟練大了一圈。",
+    house: "房地合一稅前夕買氣急縮，整個社區的成交紀錄變得冷清。",
+    major: "景氣忽冷忽熱，新創與電商開始悄悄改變職場規則。",
+    love: "已讀不回讓人胡思亂想，學會把話講開才是長大的開始。"
+  },
+  2018: {
+    pill: "2018", title: "美中貿易戰開打",
+    invest: "關稅戰與幣圈寒冬同時報到，比特幣跌到三千美元讓人懷疑人生。",
+    house: "台商回流風聲四起，科學園區附近的空地開始有人搶。",
+    major: "供應鏈大洗牌，台灣科技業迎來轉單與擴廠潮。",
+    love: "大家都在社群發精修照片，只有凌晨的長電話藏著真實情緒。"
+  },
+  2019: {
+    pill: "2019", title: "風暴前最後一個平靜年",
+    invest: "市場在貿易戰餘波中震盪回溫，沒人料到年底遠方正醞釀巨變。",
+    house: "房市剛從盤整慢慢回神，看屋人潮悄悄回到接待中心。",
+    major: "這一年大家還在規劃明年出國員工旅遊，沒人知道口罩快不夠了。",
+    love: "你還不知道「2019 年底」會是好長一段自由旅行的最後一頁。"
+  },
+  2020: {
+    pill: "COVID", title: "COVID-19 全球封城年",
+    invest: "美股四次熔斷後迎來史詩級大印鈔，股票與幣圈一夕暴衝改寫人生。",
+    house: "超低利率點燃買盤，你親眼看著身邊的實價登錄一坪一坪跳上去。",
+    major: "口罩、消毒與遠距會議突然變日常，世界按下了一個巨大暫停鍵。",
+    love: "疫情封住了出國的門，戴口罩的約會與視訊晚餐成了今年最深的印記。"
+  },
+  2021: {
+    pill: "三級", title: "台灣三級警戒與疫苗搶預約",
+    invest: "航海王與幣圈狂歡不斷，連早餐店老闆都在聊今天漲停了沒。",
+    house: "疫情居家讓「空間感」突然變得很貴，換屋與重劃區買氣噴發。",
+    major: "第一次體會整個月在家遠距上班上課，每天準時等下午兩點記者會。",
+    love: "三級警戒逼得大家待在家裡，搶菜、煮飯與搶 Wi-Fi 考驗著每段關係。"
+  },
+  2022: {
+    pill: "升息", title: "全球暴力升息與通膨年",
+    invest: "股債幣三殺、幣圈接連暴雷，那年沒賣在阿呆谷的手真的會發抖。",
+    house: "房貸利率一路往上跳，每個月帳單多出來的數字讓人超有感。",
+    major: "科技業掀起裁員凍招潮，曾經搶人的公司突然踩下煞車。",
+    love: "便當、房租與育兒樣樣漲價，現實壓力讓兩個人吵得更兇也更懂包容。"
+  },
+  2023: {
+    pill: "AI元年", title: "生成式 AI 元年爆發",
+    invest: "ChatGPT 引爆 AI 狂潮，輝達、台積電與供應鏈一路衝破想像。",
+    house: "AI 分紅與新青安雙重推波，許多區域房價再度跳空寫下新高。",
+    major: "ChatGPT 橫空出世，一夕之間所有行業都開始重新定義什麼叫專業。",
+    love: "連寫情書和吵架復盤都有人偷偷問 AI，科技越來越聰明，真心越難得。"
+  },
+  2024: {
+    pill: "2024", title: "AI 狂奔與降息預期",
+    invest: "AI 伺服器與半導體續寫神話，資產數字開始讓人覺得像在做夢。",
+    house: "銀行限貸令與交屋潮交鋒，買房這件事變得更考驗現金流與眼光。",
+    major: "職場全面導入 AI 工具，效率翻倍的同時，工時卻好像沒有變少。",
+    love: "世界轉得飛快，今年最奢華的浪漫是兩個人都願意把手機放回口袋。"
+  },
+  2025: {
+    pill: "2025", title: "關稅戰與 AI 代理時代",
+    invest: "市場在關稅消息與 AI 財報間劇烈震盪，你早已練就鋼鐵心臟。",
+    house: "房市進入高檔拉鋸，不再盲目追高的人更懂得計算生活的品質。",
+    major: "AI Agent 開始替人跑流程，你學會把自己升級成指揮 AI 的人。",
+    love: "經歷過這幾年的起伏，你突然覺得只要回家有熱湯，什麼都值得。"
+  },
+  2026: {
+    pill: "2026", title: "站在 2027 門檻前",
+    invest: "打開帳戶靜靜看了一眼，原來時間複利真的比熬夜盯盤誠實。",
+    house: "站在窗邊看著社區十年來的變化，這間房子早就不只是數字。",
+    major: "回頭看這些年踏過的每一次轉折，每一步其實都算數。",
+    love: "把這幾年的合照滑了一遍，所有的哭笑都在這裡停格成你的樣子。"
+  }
+};
+
+const YEARLY_RANDOM_POOLS = {
+  invest: {
+    pre: [
+      "看著別人曬對帳單，你還在猶豫要不要先開戶。",
+      "把年終獎金存在定存，當時以為安全就是最好的答案。",
+      "和朋友吃熱炒聊到投資，大家喊著「等跌一點再買」。",
+      "每天滑過財經新聞，心裡想著總有一天會輪到我進場。"
+    ],
+    hold: [
+      "帳戶小賺又吐回，你差點手癢按賣出，最後還是關掉 App 去睡覺。",
+      "同事突然跑來問你買了哪檔，你微笑說「就隨便買一點放著」。",
+      "領到一點股息或利息，請自己吃了一頓平常捨不得點的燒肉。",
+      "跌了 15% 的那一週不敢打開券商畫面，乾脆去跑步轉移注意力。",
+      "看到新聞說「泡沫快破了」，你咬咬牙決定再抱一年看看。",
+      "半夜驚醒偷看美股盤後，看完發現還是早點睡比較健康。",
+      "朋友勸你「有賺先跑」，你卻突然很想知道時間會給多少倍。",
+      "這一年沒有什麼戲劇性操作，但什麼都不做反而是最難的紀律。"
+    ],
+    crypto: [
+      "幣圈半夜又插針震盪，群組裡哀嚎一片，你默默把冷錢包收進抽屜。",
+      "看著紅綠燈號上沖下洗，你已經練就睡醒再說的淡定體質。",
+      "有人說比特幣歸零、有人說上月球，你只記得當年那把私鑰。",
+      "朋友問你賣掉了沒，你喝了一口咖啡說：「還沒到我心裡的那個數字。」"
+    ]
+  },
+  house: {
+    pre: [
+      "每個月把房租轉給房東的那一天，都會默默想：什麼時候能換成繳自己的？",
+      "週末騎車繞去幾個重劃區看房，心裡盤算著頭期款還要存多久。",
+      "聽說朋友剛簽下預售屋，回家忍不住打開實價登錄滑了半小時。",
+      "租屋處冷氣有點吵，你開始把「陽台採光好」寫進未來清單。"
+    ],
+    own: [
+      "颱風夜聽著窗外風雨聲，慶幸這間房子終於是自己的。",
+      "社區管委會開會討論電梯保養和垃圾分類，第一次覺得自己好大人。",
+      "週末把客廳家具重新搬一次，換個光線就像換了新的人生。",
+      "鄰居群組又在截圖附近最新成交價，你默默算了一下自己的帳面增值。",
+      "年底對帳房貸本金少了一小截，成就感比買名牌包還實在。",
+      "巷口新開了一家不錯的早餐店，覺得這條街越來越有家的味道。",
+      "為了要不要裝洗碗機猶豫很久，裝下去之後只後悔沒有早三年裝。",
+      "站在陽台看著夕陽發呆，房貸雖然沉重，但心裡很踏實。"
+    ]
+  },
+  major: {
+    uni: [
+      "在圖書館和早餐店之間度過一年，期末週的咖啡喝得比水還多。",
+      "社團成發前連續熬夜一週，那種大家一起拼的感覺這輩子忘不了。",
+      "第一次對某堂必修課徹底絕望，考前狂抱學霸的大腿救命。",
+      "下課和室友去吃巷口滷肉飯，抱怨完學分又開始聊未來想去哪裡工作。",
+      "這一年迷上了某件事，翹了兩堂早八，但青春好像就該這樣留白。",
+      "打工存了點小錢，買了人生第一雙捨不得穿去淋雨的球鞋。"
+    ],
+    grad: [
+      "實驗室的燈常常亮到凌晨一點，指導教授一句「再跑一次」讓人瞬間醒腦。",
+      "在論文、文獻和咖啡因之間求生，開始真正摸索自己未來要站的位置。",
+      "和學長姐一起吐槽業界八卦，悄悄存下了第一批未來的人脈。",
+      "口試投影片改到第十七版，終於體會到把一個問題講透有多難。"
+    ],
+    work: [
+      "今年接了一個硬到不行的專案，加班到深夜回家的捷運車廂裡格外安靜。",
+      "年終入帳的那一秒有點感動，轉頭決定先帶家人去吃一頓好的。",
+      "開始學著帶新人，看著他們犯錯突然想起剛入行時手忙腳亂的自己。",
+      "同期的戰友有人離職創業、有人轉去外商，你也悄悄問自己下一步在哪。",
+      "這一年把專業磨得更銳利，主管開始把關鍵會議交給你去簡報。",
+      "忙到忘了上一次完整休假是什麼時候，年底終於訂了一張機票放空。",
+      "考績公布那天有驚喜也有無奈，學會在體制裡保護自己的熱情。",
+      "換了一間更舒服的椅子、多了一雙更穩的肩膀，這一年沒白走。"
+    ]
+  },
+  love: {
+    single: [
+      "一個人的週末越來越自在，想睡到幾點、想去哪家咖啡廳都自己說了算。",
+      "今年又包了兩包紅包給朋友，微笑祝福後轉頭幫自己訂了一張機票。",
+      "半夜追劇配鹹酥雞，偶爾滑過某個熟悉的名字，停了一秒又繼續往下滑。",
+      "把房間整理成自己喜歡的樣子，買了一盆不會養死的植物陪伴日常。",
+      "獨旅在陌生城市的巷口迷路，反而遇見這一年最喜歡的一碗拉麵。",
+      "學會好好跟自己吃一頓飯，不再把「有人陪」當成快樂的前提。"
+    ],
+    dating: [
+      "為了週末要去吃火鍋還是拉麵猜拳，輸的人要負責洗水果。",
+      "第一次一起規劃長途旅行，雖然中途迷路差點拌嘴，但合照笑得好甜。",
+      "週年紀念日沒去高級餐廳，就在巷口小店點滿一桌菜，聊到打烊。",
+      "發現彼此連睡前的奇怪習慣都能接受，原來喜歡就是慢慢變成習慣。",
+      "在彼此最累的那一週默默買好熱飲放在門口，勝過一百句漂亮情話。",
+      "為了某件小事冷戰了一下午，晚上還是忍不住問對方「晚餐要吃什麼」。"
+    ],
+    marriedNoKids: [
+      "結婚後的日子多了柴米油鹽，但也多了「不管多晚回家都有一盞燈」的安心。",
+      "週末睡到自然醒去吃早午餐，朋友都在搶親子飯店，你們在搶京都機票。",
+      "為了誰倒垃圾和摺衣服吵了五分鐘，結果最後兩個人一起笑場去買手搖飲。",
+      "年底翻開相簿才發現，這一年兩個人默默去了好多說走就走的小旅行。",
+      "在 IKEA 挑窗簾和沙發挑了一整個下午，把家一點一點拼成喜歡的樣子。",
+      "紀念日兩個人窩在沙發重看當年認識時最愛的那部電影，居然還是會心動。"
+    ],
+    withKids: [
+      "半夜三點被哭聲叫醒，兩人眼睛閉著輪流拍嗝，像一支默契極佳的夜戰小隊。",
+      "小孩第一次喊出爸爸／媽媽的那一秒，累了一整年的疲憊瞬間全部值得。",
+      "週末行程從咖啡廳變成了動物園和公園溜滑梯，雖然腰痠但笑聲好多。",
+      "為了小孩要不要早睡和誰負責收玩具爭論不休，但孩子跑來抱一下就全和好了。",
+      "第一次帶全家去海邊，看著小小背影追著浪花跑，突然覺得時間過得好快。",
+      "某天累到在客廳沙發上睡著，醒來發現小孩幫你蓋了小被子，差點哭出來。"
+    ]
+  }
+};
+
+function pickNonRepeat(pool, lastText) {
+  if (!pool || !pool.length) return "";
+  if (pool.length === 1) return pool[0];
+  let pick = pool[Math.floor(Math.random() * pool.length)];
+  let guard = 0;
+  while (pick === lastText && guard < 8) {
+    pick = pool[Math.floor(Math.random() * pool.length)];
+    guard++;
+  }
+  return pick;
+}
+
+function buildYearlyStoryTimeline(mode, startYear, endYear = 2027, ctx = {}) {
+  const sY = clamp(Math.round(startYear), 1982, 2026);
+  const eY = Math.max(sY + 1, Math.min(2027, Math.round(endYear)));
+  const totalYears = eY - sY + 1;
+  const milestonesByYear = ctx.milestonesByYear || {};
+  const list = [];
+  let lastSub = "";
+
+  for (let y = sY; y <= eY; y++) {
+    const at = (y - sY) / totalYears;
+    const msList = milestonesByYear[y] || [];
+    const world = YEARLY_WORLD_MAP[y];
+    let pill = String(y);
+    let title = `${y} 年`;
+    let sub = "";
+    let tag = "year";
+
+    if (y === eY) {
+      pill = "2027";
+      title = ctx.endTitle || "來到 2027 年的此刻";
+      sub = ctx.endSub || "平行宇宙的最終答案正在揭曉";
+      tag = "end";
+    } else if (msList.length > 0) {
+      const m0 = msList[0];
+      pill = m0.pill || String(y);
+      title = m0.title;
+      sub = m0.sub || (world ? world[mode] : "");
+      if (world && (y === 2019 || y === 2020 || y === 2021 || y === 2008 || y === 2003)) {
+        sub = `${sub}（同年：${world.title}）`;
+      }
+      if (msList.length > 1) {
+        sub = `${sub}・同時${msList[1].title}`;
+      }
+      tag = "milestone";
+    } else if (world) {
+      pill = world.pill || String(y);
+      title = world.title;
+      sub = world[mode] || world.major;
+      // 感情線在 2020/2021 COVID-19 依玩家當下狀態給專屬生活故事
+      if (mode === "love" && (y === 2020 || y === 2021)) {
+        const st = ctx.getStateAt ? ctx.getStateAt(y) : "dating";
+        if (st === "withKids") {
+          sub = y === 2020
+            ? "疫情爆發後天天消毒奶瓶與門把，兩人緊緊守住這個小家。"
+            : "三級警戒「遠距上班＋居家帶娃」，深夜孩子睡著在陽台吃鹹酥雞乾杯！";
+        } else if (st === "marriedNoKids") {
+          sub = y === 2020
+            ? "原本想出國度蜜月被迫取消，兩個人在家重看了好多部電影。"
+            : "三級警戒天天大眼瞪小眼，一起搶菜煮咖哩差點把廚房炸掉！";
+        } else if (st === "single") {
+          sub = y === 2020
+            ? "一個人在租屋處盯著每日確診數字，更懂得照顧自己。"
+            : "三級警戒天天自己煮泡麵，滑過某人的限動突然有一點想念。";
+        }
+      }
+      tag = "world";
+    } else {
+      const stateKey = ctx.getStateAt ? ctx.getStateAt(y) : (
+        mode === "invest" ? "hold" : (mode === "house" ? "own" : (mode === "major" ? "work" : "dating"))
+      );
+      const pool = (YEARLY_RANDOM_POOLS[mode] && YEARLY_RANDOM_POOLS[mode][stateKey]) || YEARLY_RANDOM_POOLS.major.work;
+      const picked = pickNonRepeat(pool, lastSub);
+      lastSub = picked;
+      const stateLabelMap = {
+        pre: "觀望", hold: "持有", crypto: "幣圈日常",
+        own: "家與日常",
+        uni: "大學歲月", grad: "研究所", work: "職場日常",
+        single: "單身日常", dating: "戀愛日常", marriedNoKids: "婚姻生活", withKids: "育兒日常"
+      };
+      title = `${y} 年・${stateLabelMap[stateKey] || "日常片段"}`;
+      sub = picked;
+      tag = "random";
+    }
+
+    list.push({ year: y, at, pill, title, sub, tag });
+  }
+  return list;
+}
+
 function runModeMontage(kicker, startYear, endYear, phases, mood, onDone) {
   const len = (phases && phases.length) || 3;
-  const dur = len >= 6 ? 11200 : (len >= 5 ? 9800 : (len >= 4 ? 8500 : 7200));
+  const hasExactYears = phases && phases.every(ph => Number.isFinite(ph.year));
+  const dur = hasExactYears
+    ? clamp(len * 1550, 10500, 44000)
+    : (len >= 6 ? 11200 : (len >= 5 ? 9800 : (len >= 4 ? 8500 : 7200)));
+  if (hasExactYears) ms.lastYearByYear = phases.slice();
   runMontage({
     kicker,
     startYear: clamp(startYear, 1982, 2026),
@@ -8735,18 +9060,23 @@ function renderModeInvest(root) {
       const res = buildInvestResult();
       const firstYr = Math.min(...ms.invest.items.map(x => x.buyYear));
       Sound.confirm();
-      const customInvEvents = ms.invest.items.slice(0, 3).map(it => ({
-        y: it.buyYear,
-        pill: `${it.buyYear}`,
-        title: `加碼「${it.name.replace(/ \(.*\)/, "")}」`,
-        sub: `投入 ${fmtMoney(it.amount)}，抱緊等待時間複利`,
-        skipIfSameAsStart: it.buyYear === firstYr
-      }));
-      runModeMontage("資產時間線", firstYr, 2027, buildWorldMontagePhases("invest", firstYr, 2027,
-        { at: 0.00, pill: "買進", title: `按下買進的那一天`, sub: `${firstYr} 年，命運悄悄分岔` },
-        { at: 0.89, pill: "2027", title: "帳單揭曉的時刻", sub: "看看時間給了你多少倍" },
-        customInvEvents
-      ), "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+      const invMilestones = {};
+      ms.invest.items.forEach(it => {
+        if (!invMilestones[it.buyYear]) invMilestones[it.buyYear] = [];
+        invMilestones[it.buyYear].push({
+          pill: `${it.buyYear}`,
+          title: `買進「${it.name.replace(/ \(.*\)/, "")}」`,
+          sub: `投入 ${fmtMoney(it.amount)}，把時間交給複利`
+        });
+      });
+      const hasCryptoAsset = ms.invest.items.some(it => ["btc", "eth", "doge", "sol"].includes(it.assetId));
+      const invTimeline = buildYearlyStoryTimeline("invest", firstYr, 2027, {
+        milestonesByYear: invMilestones,
+        getStateAt: (y) => y < firstYr ? "pre" : (hasCryptoAsset && y % 2 === 1 ? "crypto" : "hold"),
+        endTitle: "帳單揭曉的時刻",
+        endSub: "看看這幾年的耐心給了你多少倍"
+      });
+      runModeMontage("資產時間線", firstYr, 2027, invTimeline, "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -9057,18 +9387,22 @@ function renderModeHouse(root) {
       const res = buildHouseResult();
       const firstYr = Math.min(...ms.house.items.map(x => x.buyYear));
       Sound.confirm();
-      const customHouseEvents = ms.house.items.slice(0, 3).map(p => ({
-        y: p.buyYear,
-        pill: `${p.buyYear}`,
-        title: `簽下 ${p.town || p.district}`,
-        sub: `${fmtMoney(p.totalPrice)} ${p.typeName}，開始繳房貸`,
-        skipIfSameAsStart: p.buyYear === firstYr
-      }));
-      runModeMontage("城市與家", firstYr, 2027, buildWorldMontagePhases("house", firstYr, 2027,
-        { at: 0.00, pill: "看屋", title: `拿到 ${ms.house.items[0].town || ms.house.items[0].district} 的鑰匙`, sub: `${firstYr} 年，咬牙簽下合約` },
-        { at: 0.89, pill: "2027", title: "打開 2027 年房價報告", sub: "看看這間房子替你改寫了多少" },
-        customHouseEvents
-      ), "nostalgia", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+      const houseMilestones = {};
+      ms.house.items.forEach(p => {
+        if (!houseMilestones[p.buyYear]) houseMilestones[p.buyYear] = [];
+        houseMilestones[p.buyYear].push({
+          pill: `${p.buyYear}`,
+          title: `簽下「${p.town || p.district}」`,
+          sub: `${fmtMoney(p.totalPrice)} ${p.typeName}，拿到家的鑰匙`
+        });
+      });
+      const houseTimeline = buildYearlyStoryTimeline("house", firstYr, 2027, {
+        milestonesByYear: houseMilestones,
+        getStateAt: (y) => y < firstYr ? "pre" : "own",
+        endTitle: "打開 2027 年房價報告",
+        endSub: "看看這間房子替你改寫了多少"
+      });
+      runModeMontage("城市與家", firstYr, 2027, houseTimeline, "nostalgia", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -9352,32 +9686,41 @@ function renderModeMajor(root) {
     () => {
       const res = buildMajorResult();
       Sound.confirm();
-      const customMajorEvents = [];
       const uNameShort = uObj.name.replace(/（\d+年）/, "");
       const hasGradP = ms.major.gradPath !== "none";
       const gObj = hasGradP ? (allMajors.find(m => m.id === ms.major.gMajorId) || uObj) : null;
+      const enterWorkY = hasGradP ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (uObj.id === "med" ? 6 : 4));
+      const majorMilestones = {};
+      majorMilestones[ms.major.uniYear] = [{
+        pill: `${ms.major.uniYear}入學`,
+        title: `走進「${uNameShort}」`,
+        sub: "拿到學生證的那一天，青春正式開始"
+      }];
       if (hasGradP) {
-        customMajorEvents.push({
-          y: ms.major.gradYear,
-          pill: `${ms.major.gradYear}`,
+        if (!majorMilestones[ms.major.gradYear]) majorMilestones[ms.major.gradYear] = [];
+        majorMilestones[ms.major.gradYear].push({
+          pill: `${ms.major.gradYear}碩士`,
           title: ms.major.gradPath === "abroad" ? `出國攻讀「${gObj.name.replace(/（\d+年）/, "")}所」` : `升上「${gObj.name.replace(/（\d+年）/, "")}所」`,
-          sub: "在實驗室與報告之間熬出專業",
-          skipIfSameAsStart: true
+          sub: "在實驗室與報告之間熬出專業"
         });
       }
-      const enterWorkY = hasGradP ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (uObj.id === "med" ? 6 : 4));
-      customMajorEvents.push({
-        y: enterWorkY,
-        pill: `${enterWorkY}`,
+      if (!majorMilestones[enterWorkY]) majorMilestones[enterWorkY] = [];
+      majorMilestones[enterWorkY].push({
+        pill: `${enterWorkY}入職`,
         title: "畢業踏入職場",
-        sub: enterWorkY >= 2019 && enterWorkY <= 2021 ? "遇上 COVID-19 口罩畢業與遠距面試" : (enterWorkY === 2008 || enterWorkY === 2009 ? "迎面撞上金融海嘯無薪假時代" : "拿到人生第一張名片"),
-        skipIfSameAsStart: true
+        sub: "拿到人生第一張名片，正式成為大人"
       });
-      runModeMontage("時代與職涯", ms.major.uniYear, 2027, buildWorldMontagePhases("major", ms.major.uniYear, 2027,
-        { at: 0.00, pill: "入學", title: `走進 ${uNameShort}`, sub: `${ms.major.uniYear} 年，寫下你的青春` },
-        { at: 0.89, pill: "2027", title: "打開 2027 年的名片", sub: "看看命運把你帶到哪間公司" },
-        customMajorEvents
-      ), "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+      const majorTimeline = buildYearlyStoryTimeline("major", ms.major.uniYear, 2027, {
+        milestonesByYear: majorMilestones,
+        getStateAt: (y) => {
+          if (hasGradP && y >= ms.major.gradYear && y < enterWorkY) return "grad";
+          if (y < enterWorkY) return "uni";
+          return "work";
+        },
+        endTitle: "打開 2027 年的名片",
+        endSub: "看看命運把你帶到哪間公司與職位"
+      });
+      runModeMontage("時代與職涯", ms.major.uniYear, 2027, majorTimeline, "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -10185,32 +10528,45 @@ function renderModeLove(root) {
     () => {
       const res = buildLoveResult();
       Sound.confirm();
-      const customLoveEvents = [];
-      if (l.marryIntent === "yes" && l.marriageYear) {
+      const loveMilestones = {};
+      loveMilestones[l.eventYear] = [{
+        pill: `${l.eventYear}轉折`,
+        title: activeScen.label,
+        sub: "命運在這一刻悄悄轉彎"
+      }];
+      const marriedNow = l.marryIntent === "yes" && l.marriageYear;
+      const kidsNow = (l.plannedKids || 0) > 0;
+      const cYearNow = l.childStartYear || Math.min(2026, (marriedNow ? l.marriageYear : l.eventYear) + 1);
+      if (marriedNow) {
         const isCovidWed = l.marriageYear >= 2019 && l.marriageYear <= 2021;
-        customLoveEvents.push({
-          y: l.marriageYear,
+        if (!loveMilestones[l.marriageYear]) loveMilestones[l.marriageYear] = [];
+        loveMilestones[l.marriageYear].push({
           pill: `${l.marriageYear}婚禮`,
           title: isCovidWed ? `${l.marriageYear} 口罩下的「我願意」` : `${l.marriageYear} 年走進禮堂`,
-          sub: isCovidWed ? "宴客縮成家宴與視訊敬酒，但彼此更緊了" : "交換戒指的那一刻，全世界都安靜了",
-          skipIfSameAsStart: false
+          sub: isCovidWed ? "宴客縮成家宴與視訊敬酒，但彼此更緊了" : "交換戒指的那一刻，全世界都安靜了"
         });
       }
-      if ((l.plannedKids || 0) > 0 && l.childStartYear) {
-        const isCovidKid = l.childStartYear >= 2019 && l.childStartYear <= 2021;
-        customLoveEvents.push({
-          y: l.childStartYear,
-          pill: `${l.childStartYear}迎新`,
-          title: isCovidKid ? `${l.childStartYear} 疫情中迎接新生命` : `${l.childStartYear} 年家裡多了哭聲`,
-          sub: l.isTwins ? "居然還是雙胞胎！兩人直接升級史詩模式" : `迎接 ${l.plannedKids} 位寶貝，從此夜晚再也沒完整睡過`,
-          skipIfSameAsStart: false
+      if (kidsNow) {
+        const isCovidKid = cYearNow >= 2019 && cYearNow <= 2021;
+        if (!loveMilestones[cYearNow]) loveMilestones[cYearNow] = [];
+        loveMilestones[cYearNow].push({
+          pill: `${cYearNow}迎新`,
+          title: isCovidKid ? `${cYearNow} 疫情中迎接新生命` : `${cYearNow} 年家裡多了哭聲`,
+          sub: l.isTwins ? "居然還是雙胞胎！兩人直接升級史詩模式" : `迎接 ${l.plannedKids} 位寶貝，從此夜晚再也沒完整睡過`
         });
       }
-      runModeMontage("心動與錯過", l.eventYear, 2027, buildWorldMontagePhases("love", l.eventYear, 2027,
-        { at: 0.00, pill: "轉折", title: activeScen.label, sub: `${l.eventYear} 年，命運突然轉彎` },
-        { at: 0.89, pill: "2027", title: "鏡頭拉回 2027 年的此刻", sub: "看看現在身邊是誰" },
-        customLoveEvents
-      ), "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+      const loveTimeline = buildYearlyStoryTimeline("love", l.eventYear, 2027, {
+        milestonesByYear: loveMilestones,
+        getStateAt: (y) => {
+          if (kidsNow && y >= cYearNow) return "withKids";
+          if (marriedNow && y >= l.marriageYear) return "marriedNoKids";
+          if (!marriedNow && l.marryIntent !== "maybe" && !kidsNow) return "single";
+          return "dating";
+        },
+        endTitle: "鏡頭拉回 2027 年的此刻",
+        endSub: "看看現在身邊是誰"
+      });
+      runModeMontage("心動與錯過", l.eventYear, 2027, loveTimeline, "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -10461,6 +10817,34 @@ function openModeDetailsModal(res) {
     </div>
   ` : "";
 
+  const yearlyChronicleHtml = (Array.isArray(ms.lastYearByYear) && ms.lastYearByYear.length > 0) ? `
+    <div class="section-box" style="margin-top:4px;">
+      <div class="chart-label" style="margin-bottom:8px;">
+        <span>逐年歲月紀錄</span>
+        <span class="num">${ms.lastYearByYear[0].year}–${ms.lastYearByYear[ms.lastYearByYear.length - 1].year}（共 ${ms.lastYearByYear.length} 年）</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${ms.lastYearByYear.map(ev => {
+          const bg = ev.tag === "milestone"
+            ? "rgba(184,134,54,0.12)"
+            : (ev.tag === "world" ? "rgba(68,56,44,0.065)" : "rgba(68,56,44,0.025)");
+          const bd = ev.tag === "milestone"
+            ? "rgba(184,134,54,0.34)"
+            : (ev.tag === "world" ? "rgba(68,56,44,0.15)" : "rgba(68,56,44,0.06)");
+          return `
+            <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${bd};">
+              <div class="num" style="font-size:12px;font-weight:800;color:${ev.tag === "milestone" ? "#8E5A1E" : "#5B5046"};flex-shrink:0;min-width:38px;padding-top:1px;">${ev.year}</div>
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:12.5px;font-weight:700;color:#27211C;line-height:1.35;">${escapeHtml(ev.title)}</div>
+                <div style="font-size:12px;color:#4E4339;line-height:1.58;margin-top:2px;">${escapeHtml(ev.sub || "")}</div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  ` : "";
+
   document.getElementById("detail-modal-title").textContent = res.listTitle || "完整明細";
   document.getElementById("detail-modal-sub").textContent = `${ms.player.name}・${res.badge} · 2027`;
   document.getElementById("detail-modal-body").innerHTML = `
@@ -10487,6 +10871,7 @@ function openModeDetailsModal(res) {
         `).join("")}
       </div>
     </div>
+    ${yearlyChronicleHtml}
   `;
   openModal("modal-detail");
 }
