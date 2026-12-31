@@ -7384,7 +7384,7 @@ function renderModeSetup(root) {
         <div class="field">
           <label for="inp-region">出生地點</label>
           <select id="inp-region" class="select">
-            ${GAME_DATA.taiwanRegions.map(r => `<option value="${r.id}" ${ms.player.region === r.id ? "selected" : ""}>${r.label}</option>`).join("")}
+            ${GAME_DATA.taiwanRegions.map(r => `<option value="${r.id}" ${ms.player.region === r.id ? "selected" : ""}>${r.id === "其他" ? "其他（自行輸入）" : r.id}</option>`).join("")}
           </select>
         </div>
         <div class="field hidden" id="custom-region-wrap">
@@ -7711,10 +7711,10 @@ function renderModeHouse(root) {
 
       <div class="section-box" style="background:rgba(168,92,66,0.06);border-color:rgba(152,82,58,0.20);">
         <div class="kv-2" style="gap:8px;">
-          <div class="kv-box"><div class="kv-label">${buyYear} 預估總價</div><div class="kv-val">${fmtMoney(totalPrice)}</div></div>
-          <div class="kv-box"><div class="kv-label">2 成頭期款</div><div class="kv-val text-gold">${fmtMoney(downPay)}</div></div>
-          <div class="kv-box"><div class="kv-label">估算單價</div><div class="kv-val">${unitPrice} 萬/坪</div></div>
-          <div class="kv-box"><div class="kv-label">預估月繳房貸</div><div class="kv-val">${monthly.toFixed(1)} 萬</div></div>
+          <div class="kv-box"><div class="kv-label">${buyYear} 預估總價</div><div class="kv-val" id="mh-prev-total">${fmtMoney(totalPrice)}</div></div>
+          <div class="kv-box"><div class="kv-label">2 成頭期款</div><div class="kv-val text-gold" id="mh-prev-down">${fmtMoney(downPay)}</div></div>
+          <div class="kv-box"><div class="kv-label">估算單價</div><div class="kv-val" id="mh-prev-unit">${unitPrice} 萬/坪</div></div>
+          <div class="kv-box"><div class="kv-label">預估月繳房貸</div><div class="kv-val" id="mh-prev-mon">${monthly.toFixed(1)} 萬</div></div>
         </div>
       </div>
 
@@ -7738,7 +7738,24 @@ function renderModeHouse(root) {
 
   document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
   document.getElementById("mh-year").addEventListener("change", (e) => { Sound.click(); ms.house.buyYear = Number(e.target.value); renderModeHouse(root); });
-  document.getElementById("mh-dist").addEventListener("input", (e) => { ms.house.district = e.target.value; });
+  document.getElementById("mh-dist").addEventListener("input", (e) => {
+    ms.house.district = e.target.value;
+    const r = resolveDistrictRate(ms.house.district);
+    const u = Math.round(r.rate2024 * hIdxNow * hType.unitFactor * 10) / 10;
+    const tot = Math.round(u * hType.ping);
+    const dp = Math.round(tot * 0.2);
+    const mon = calcMortgagePaymentMonthly(tot - dp, GAME_DATA.housing.mortgageRate, GAME_DATA.housing.mortgageYears);
+    const elTot = document.getElementById("mh-prev-total");
+    const elDp = document.getElementById("mh-prev-down");
+    const elU = document.getElementById("mh-prev-unit");
+    const elMon = document.getElementById("mh-prev-mon");
+    const elAdd = document.getElementById("btn-mh-add");
+    if (elTot) elTot.textContent = fmtMoney(tot);
+    if (elDp) elDp.textContent = fmtMoney(dp);
+    if (elU) elU.textContent = `${u} 萬/坪`;
+    if (elMon) elMon.textContent = `${mon.toFixed(1)} 萬`;
+    if (elAdd) elAdd.textContent = `＋ 加入這間房（${r.label}）`;
+  });
   document.getElementById("mh-type").addEventListener("change", (e) => { Sound.click(); ms.house.typeId = e.target.value; renderModeHouse(root); });
   root.querySelectorAll("[data-mh-grp]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.house.group = b.dataset.mhGrp; renderModeHouse(root); }));
   root.querySelectorAll("[data-mh-dist]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.house.district = b.dataset.mhDist; renderModeHouse(root); }));
@@ -8065,7 +8082,9 @@ function buildMajorResult() {
     regret: {
       title: "如果當年志願卡重填一次⋯",
       text: regretAlt,
-      diff: `對比：同期電資海歸 ${workYears} 年資約 ${fmtMoney([280, 420, 620, 920, 1400, 2200][levelIdx])}`
+      diff: (isAbroad && ["cs", "ee", "el"].includes(finalMajor.id))
+        ? `對比：同期一般科系 ${workYears} 年資約 ${fmtMoney([52, 70, 96, 132, 185, 270][levelIdx])}`
+        : `對比：同期電資海歸 ${workYears} 年資約 ${fmtMoney([280, 420, 620, 920, 1400, 2200][levelIdx])}`
     },
     shareTag: `${eduStr} → ${company.split(" / ")[0]} ${fmtMoney(annualSalary)}`
   };
@@ -8543,7 +8562,8 @@ function generateShareCanvasDataUrl(res) {
   ctx.fillText(res.heroLabel, 138, 272);
 
   ctx.fillStyle = accent;
-  ctx.font = "800 84px Georgia, serif";
+  const hvLen = Array.from(String(res.heroValue || "")).length;
+  ctx.font = `800 ${hvLen > 10 ? 58 : (hvLen > 7 ? 68 : 84)}px Georgia, serif`;
   ctx.fillText(res.heroValue, 138, 368);
 
   ctx.fillStyle = res.heroPositive ? "#2B785C" : "#B04942";
