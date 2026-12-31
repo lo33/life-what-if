@@ -49,10 +49,15 @@
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
     line-height: 1.5;
+    width: 100%;
+    max-width: 100%;
     min-height: 100svh;
     min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
+    touch-action: manipulation;
   }
 
   /* Soft Milanese warm ambient backdrop (desktop outer frame) */
@@ -2498,21 +2503,34 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .campus-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
   font-size: 12px;
   font-weight: 700;
   color: var(--ink-soft, #5A4B3E);
 }
+.campus-head > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .campus-row {
   display: grid;
-  grid-template-columns: 74px 1fr;
+  grid-template-columns: 58px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
 }
 .campus-label {
   font-size: 12.5px;
@@ -2522,11 +2540,15 @@
 }
 .rate-pills {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 5px;
+  width: 100%;
+  min-width: 0;
 }
 .rate-pill {
-  height: 30px;
+  height: 32px;
+  min-width: 0;
+  padding: 0;
   border-radius: 8px;
   border: 1px solid rgba(68, 54, 42, 0.16);
   background: rgba(255, 253, 249, 0.9);
@@ -2534,6 +2556,8 @@
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .rate-pill:active { transform: scale(0.94); }
@@ -2557,6 +2581,15 @@
   background: #2B785C;
   border-color: #2B785C;
   box-shadow: 0 2px 6px rgba(43, 120, 92, 0.24);
+}
+/* Global iOS Safari anti-zoom & anti-overflow safeguard */
+button, select, .dist-chip, .hub-card, .pill, .mode-top-link {
+  touch-action: manipulation;
+}
+.kv-2 > *, .section-box, .field, .select, .input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 /* Full-screen unified 2027 editorial poster */
 .poster-full {
@@ -10001,7 +10034,7 @@ function renderModeMajor(root) {
     <div class="campus-box">
       <div class="campus-head">
         <span>${titleText}（1–5 分投入度）</span>
-        <span class="tag">${getLifeBadge(obj)}</span>
+        <span class="tag" data-life-badge="${scope}">${getLifeBadge(obj)}</span>
       </div>
       ${lifeDims.map(d => `
         <div class="campus-row">
@@ -10078,11 +10111,18 @@ function renderModeMajor(root) {
     Sound.click(); renderModeMajor(root);
   }));
   root.querySelectorAll("[data-life-scope]").forEach(b => b.addEventListener("click", () => {
-    const target = b.dataset.lifeScope === "grad" ? ms.major.gradLife : ms.major.uniLife;
-    target[b.dataset.lifeKey] = Number(b.dataset.lifeVal);
+    const scope = b.dataset.lifeScope;
+    const key = b.dataset.lifeKey;
+    const val = Number(b.dataset.lifeVal);
+    const target = scope === "grad" ? ms.major.gradLife : ms.major.uniLife;
+    target[key] = val;
+    root.querySelectorAll(`[data-life-scope="${scope}"][data-life-key="${key}"]`).forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.lifeVal) === val);
+    });
+    const badgeEl = root.querySelector(`[data-life-badge="${scope}"]`);
+    if (badgeEl) badgeEl.textContent = getLifeBadge(target);
     Sound.click();
     saveModeState();
-    renderModeMajor(root);
   }));
   const gyrEl = document.getElementById("mm-gyr");
   if (gyrEl) gyrEl.addEventListener("change", (e) => { ms.major.gradYear = Number(e.target.value); Sound.click(); });
