@@ -7398,28 +7398,28 @@ const MODE_META = {
   invest: {
     id: "invest", label: "投資", badge: "投資篇", icon: "◈",
     shortDesc: "選年份與標的\n看 2027 財富差距",
-    setupLead: "先寫下你的名字與出生，\n回到當年按下「買進」的那一秒。",
+    setupLead: "先選下你的出生與地點，\n回到當年按下「買進」的那一秒。",
     montageKicker: "資產時間線",
     mood: "journey"
   },
   house: {
     id: "house", label: "買房", badge: "買房篇", icon: "⌂",
     shortDesc: "挑地點與房型\n看 2027 房價市值",
-    setupLead: "先寫下你的名字與出生，\n回到當年猶豫要不要簽約的那天。",
+    setupLead: "先選下你的出生與地點，\n回到當年猶豫要不要簽約的那天。",
     montageKicker: "城市與家",
     mood: "nostalgia"
   },
   major: {
     id: "major", label: "科系", badge: "科系篇", icon: "✎",
     shortDesc: "大學與研究所\n看 2027 職涯年薪",
-    setupLead: "先寫下你的名字與出生，\n重新填一次決定未來二十年的志願卡。",
+    setupLead: "先選下你的出生與地點，\n重新填一次決定未來二十年的志願卡。",
     montageKicker: "時代與職涯",
     mood: "youth"
   },
   love: {
     id: "love", label: "感情", badge: "感情篇", icon: "♡",
     shortDesc: "結婚生子或單身\n看 2027 戲劇結局",
-    setupLead: "先寫下你的名字與出生，\n走進另一種愛與遺憾交織的時間線。",
+    setupLead: "先選下你的出生與地點，\n走進另一種愛與遺憾交織的時間線。",
     montageKicker: "心動與錯過",
     mood: "finale"
   }
@@ -9425,7 +9425,7 @@ function buildLoveResult() {
     chapters = [
       { title: "轉折名場面", text: `${scen.hook} 只是故事最後沒有走進禮堂，你們各自成為更好的大人，偶爾在社群按讚，卻再也沒有私訊過。` },
       { title: "2027 高光日常", text: `家裡兩隻貓把你當奴才，存款和週末行程全部自己說了算。距離那年已經過了 ${yearsSinceEvent} 年，今年朋友婚禮你又包了紅包，轉頭就訂了一張飛東京的機票。` },
-      { title: "平行線餘溫", text: `${scenTwist} 通訊錄裡 ${partnerName} 的名字一直沒改，你不後悔自由，只是偶爾提著宵夜開門那一秒，會希望屋子裡有另一盞燈為你亮著。` }
+      { title: "平行線餘溫", text: `「${scen.short}」曾經是你們最接近永遠的一刻，只是最後各自拐進了不同的人生路口。通訊錄裡${partnerName}的名字一直沒改，你不後悔自由，只是偶爾提著宵夜開門那一秒，會希望屋子裡有另一盞燈為你亮著。` }
     ];
     regretTitle = "如果當年再勇敢一點，沒有停在「不婚」這一步⋯";
     regretText = "單身給了你無可取代的自由，代價是所有崩潰、搬家與生病的深夜，都得自己一個人扛。";
