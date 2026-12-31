@@ -8675,6 +8675,9 @@ function buildYearlyStoryTimeline(mode, startYear, endYear = 2027, ctx = {}) {
     const at = (y - sY) / totalYears;
     const msList = milestonesByYear[y] || [];
     const world = YEARLY_WORLD_MAP[y];
+    const stateKey = ctx.getStateAt ? ctx.getStateAt(y) : (
+      mode === "invest" ? "hold" : (mode === "house" ? "own" : (mode === "major" ? "work" : "dating"))
+    );
     let pill = String(y);
     let title = `${y} 年`;
     let sub = "";
@@ -8690,8 +8693,8 @@ function buildYearlyStoryTimeline(mode, startYear, endYear = 2027, ctx = {}) {
       pill = m0.pill || String(y);
       title = m0.title;
       sub = m0.sub || (world ? world[mode] : "");
-      if (world && (y === 2019 || y === 2020 || y === 2021 || y === 2008 || y === 2003)) {
-        sub = `${sub}（同年：${world.title}）`;
+      if (world && (y === 2019 || y === 2020 || y === 2021 || y === 2008 || y === 2003 || y === 2022 || y === 2023)) {
+        sub = `${sub} 同年遇上「${world.title}」。`;
       }
       if (msList.length > 1) {
         sub = `${sub}・同時${msList[1].title}`;
@@ -8701,39 +8704,31 @@ function buildYearlyStoryTimeline(mode, startYear, endYear = 2027, ctx = {}) {
       pill = world.pill || String(y);
       title = world.title;
       sub = world[mode] || world.major;
-      // 感情線在 2020/2021 COVID-19 依玩家當下狀態給專屬生活故事
-      if (mode === "love" && (y === 2020 || y === 2021)) {
-        const st = ctx.getStateAt ? ctx.getStateAt(y) : "dating";
-        if (st === "withKids") {
-          sub = y === 2020
-            ? "疫情爆發後天天消毒奶瓶與門把，兩人緊緊守住這個小家。"
-            : "三級警戒「遠距上班＋居家帶娃」，深夜孩子睡著在陽台吃鹹酥雞乾杯！";
-        } else if (st === "marriedNoKids") {
-          sub = y === 2020
-            ? "原本想出國度蜜月被迫取消，兩個人在家重看了好多部電影。"
-            : "三級警戒天天大眼瞪小眼，一起搶菜煮咖哩差點把廚房炸掉！";
-        } else if (st === "single") {
-          sub = y === 2020
-            ? "一個人在租屋處盯著每日確診數字，更懂得照顧自己。"
-            : "三級警戒天天自己煮泡麵，滑過某人的限動突然有一點想念。";
-        }
+      // 若該篇章提供專屬 contextual 描述，直接融入玩家選擇的標的/地點/科系/伴侶/孩子年齡
+      const customWorld = ctx.describeYear ? ctx.describeYear(y, world, stateKey) : null;
+      if (customWorld) {
+        if (customWorld.title) title = customWorld.title;
+        if (customWorld.sub) sub = customWorld.sub;
       }
       tag = "world";
     } else {
-      const stateKey = ctx.getStateAt ? ctx.getStateAt(y) : (
-        mode === "invest" ? "hold" : (mode === "house" ? "own" : (mode === "major" ? "work" : "dating"))
-      );
-      const pool = (YEARLY_RANDOM_POOLS[mode] && YEARLY_RANDOM_POOLS[mode][stateKey]) || YEARLY_RANDOM_POOLS.major.work;
-      const picked = pickNonRepeat(pool, lastSub);
-      lastSub = picked;
-      const stateLabelMap = {
-        pre: "觀望", hold: "持有", crypto: "幣圈日常",
-        own: "家與日常",
-        uni: "大學歲月", grad: "研究所", work: "職場日常",
-        single: "單身日常", dating: "戀愛日常", marriedNoKids: "婚姻生活", withKids: "育兒日常"
-      };
-      title = `${y} 年・${stateLabelMap[stateKey] || "日常片段"}`;
-      sub = picked;
+      const customStory = ctx.describeYear ? ctx.describeYear(y, null, stateKey) : null;
+      if (customStory && customStory.sub) {
+        title = customStory.title || `${y} 年`;
+        sub = customStory.sub;
+      } else {
+        const pool = (YEARLY_RANDOM_POOLS[mode] && YEARLY_RANDOM_POOLS[mode][stateKey]) || YEARLY_RANDOM_POOLS.major.work;
+        const picked = pickNonRepeat(pool, lastSub);
+        lastSub = picked;
+        const stateLabelMap = {
+          pre: "觀望", hold: "持有", crypto: "幣圈日常",
+          own: "家與日常",
+          uni: "大學歲月", grad: "研究所", work: "職場日常",
+          single: "單身日常", dating: "戀愛日常", marriedNoKids: "婚姻生活", withKids: "育兒日常"
+        };
+        title = `${y} 年・${stateLabelMap[stateKey] || "日常片段"}`;
+        sub = picked;
+      }
       tag = "random";
     }
 
@@ -8746,8 +8741,8 @@ function runModeMontage(kicker, startYear, endYear, phases, mood, onDone) {
   const len = (phases && phases.length) || 3;
   const hasExactYears = phases && phases.every(ph => Number.isFinite(ph.year));
   const dur = hasExactYears
-    ? clamp(len * 1550, 10500, 44000)
-    : (len >= 6 ? 11200 : (len >= 5 ? 9800 : (len >= 4 ? 8500 : 7200)));
+    ? len * 2500
+    : (len >= 6 ? 15000 : (len >= 5 ? 12500 : (len >= 4 ? 10000 : 7500)));
   if (hasExactYears) ms.lastYearByYear = phases.slice();
   runMontage({
     kicker,
@@ -9069,10 +9064,44 @@ function renderModeInvest(root) {
           sub: `投入 ${fmtMoney(it.amount)}，把時間交給複利`
         });
       });
+      const primaryInv = ms.invest.items[0];
+      const primaryAssetName = primaryInv.name.replace(/ \(.*\)/, "");
       const hasCryptoAsset = ms.invest.items.some(it => ["btc", "eth", "doge", "sol"].includes(it.assetId));
       const invTimeline = buildYearlyStoryTimeline("invest", firstYr, 2027, {
         milestonesByYear: invMilestones,
         getStateAt: (y) => y < firstYr ? "pre" : (hasCryptoAsset && y % 2 === 1 ? "crypto" : "hold"),
+        describeYear: (y, world, st) => {
+          const holdN = Math.max(1, y - firstYr + 1);
+          if (world) {
+            if (y === 2020) return { sub: `疫情熔斷嚇跑一堆人，你咬牙抱緊「${primaryAssetName}」挺過恐慌，迎來史詩級大印鈔反彈。` };
+            if (y === 2021) return { sub: `三級警戒在家天天盯盤，連早餐店都在聊股票，你手上的「${primaryAssetName}」越抱越有感。` };
+            if (y === 2022) return { sub: `暴力升息讓股債幣齊殺，這是你持有「${primaryAssetName}」第 ${holdN} 年，沒砍在谷底真的不容易。` };
+            if (y === 2023) return { sub: `生成式 AI 點燃全球資金浪潮，抱了「${primaryAssetName}」${holdN} 年的你，開始感受到時間複利的威力。` };
+            if (y === 2024) return { sub: `市場天天創新高，朋友後悔沒上車，你在螢幕前看著「${primaryAssetName}」靜靜微笑。` };
+            if (y === 2008) return { sub: `金融海嘯席捲全球，你手上的「${primaryAssetName}」一度腰斬，忍住不賣成了最大的豪賭。` };
+            return null;
+          }
+          const lines = hasCryptoAsset ? [
+            `持有「${primaryAssetName}」第 ${holdN} 年，半夜又插針震盪，你默默把冷錢包鎖進抽屜繼續睡。`,
+            `「${primaryAssetName}」上沖下洗了一整年，群組天天在猜頂猜底，你只記得當年按下去的勇氣。`,
+            `第 ${holdN} 年的某個週末，朋友笑問你還沒賣嗎？你看著長期曲線笑而不語。`,
+            `市場新聞一下說要歸零、一下說要起飛，抱著「${primaryAssetName}」第 ${holdN} 年你早就練成鋼鐵心臟。`
+          ] : (holdN <= 2 ? [
+            `買進「${primaryAssetName}」第 ${holdN} 年，帳面小漲小跌都讓你心跳加速，差點手癢先跑。`,
+            `剛進場第 ${holdN} 年還在適應波動，同事都在猜明牌，你選擇先穩穩抱著看看。`
+          ] : (holdN <= 5 ? [
+            `抱住「${primaryAssetName}」第 ${holdN} 年，跌了 15% 的那一週不敢開券商 App，乾脆去跑步放空。`,
+            `第 ${holdN} 年領到一筆配息或看著帳面浮盈，請自己吃了一頓平常捨不得點的燒肉。`,
+            `朋友勸你「有賺先落袋」，抱著「${primaryAssetName}」第 ${holdN} 年的你卻想看看時間能帶你走多遠。`
+          ] : [
+            `「${primaryAssetName}」已經陪你走過第 ${holdN} 個年頭，這筆錢悄悄從數字變成了生活的底氣。`,
+            `持有第 ${holdN} 年早已不天天盯盤，原來投資最難的從來不是買對，而是耐得住寂寞。`
+          ]));
+          return {
+            title: `${y} 年・持有第 ${holdN} 年`,
+            sub: lines[(y + holdN) % lines.length]
+          };
+        },
         endTitle: "帳單揭曉的時刻",
         endSub: "看看這幾年的耐心給了你多少倍"
       });
@@ -9396,9 +9425,39 @@ function renderModeHouse(root) {
           sub: `${fmtMoney(p.totalPrice)} ${p.typeName}，拿到家的鑰匙`
         });
       });
+      const primaryHome = ms.house.items[0];
+      const homePlace = primaryHome.town || primaryHome.district;
+      const homeType = primaryHome.typeName || "房子";
       const houseTimeline = buildYearlyStoryTimeline("house", firstYr, 2027, {
         milestonesByYear: houseMilestones,
         getStateAt: (y) => y < firstYr ? "pre" : "own",
+        describeYear: (y, world) => {
+          const livedN = Math.max(1, y - firstYr + 1);
+          if (world) {
+            if (y === 2020) return { sub: `疫情讓超低利率點燃買盤，你慶幸早在「${homePlace}」先卡好自己的家，實價登錄開始往上跳。` };
+            if (y === 2021) return { sub: `三級警戒整天待在「${homePlace}」這間${homeType}裡，第一次覺得有陽台與自己的客廳有多珍貴。` };
+            if (y === 2022) return { sub: `升息讓房貸多了一點壓力，但在「${homePlace}」住到第 ${livedN} 年，鄰居早已把你當自己人。` };
+            if (y === 2023) return { sub: `新青安與 AI 分紅推高區域行情，「${homePlace}」周邊的成交截圖天天在社區群組洗版。` };
+            if (y === 2008) return { sub: `金融海嘯讓「${homePlace}」看屋量驟降，你咬牙守住繳款，後來迎來了十年長牛。` };
+            return null;
+          }
+          const lines = livedN <= 2 ? [
+            `入住「${homePlace}」第 ${livedN} 年，週末跑 IKEA 與五金行成了最大娛樂，一點一滴把空屋變成家。`,
+            `剛搬進這間${homeType}第 ${livedN} 年，還在熟悉附近哪家早餐店好吃、垃圾車幾點來。`
+          ] : (livedN <= 5 ? [
+            `住在「${homePlace}」第 ${livedN} 年，巷口開了連鎖超市與咖啡廳，生活機能一年比一年完整。`,
+            `第 ${livedN} 年第一次參加管委會會議討論電梯保養，突然發現自己真的長成了會照顧家的樣子。`,
+            `鄰居群組又在貼「${homePlace}」最新實價登錄，你算完帳面增值，決定晚上買鹽酥雞慶祝。`
+          ] : [
+            `這間「${homePlace}」的${homeType}陪你走過第 ${livedN} 年，年底對帳房貸本金少了一大截，超踏實。`,
+            `入住第 ${livedN} 年，早餐店阿姨早記得你愛喝微糖，這裡早就不只是資產，而是你人生的座標。`,
+            `颱風夜在「${homePlace}」聽著窗外風雨，慶幸當初咬牙買下這裡，給自己留了一盞不會熄的燈。`
+          ]);
+          return {
+            title: `${y} 年・${homePlace}第 ${livedN} 年`,
+            sub: lines[(y + livedN) % lines.length]
+          };
+        },
         endTitle: "打開 2027 年房價報告",
         endSub: "看看這間房子替你改寫了多少"
       });
@@ -9710,12 +9769,66 @@ function renderModeMajor(root) {
         title: "畢業踏入職場",
         sub: "拿到人生第一張名片，正式成為大人"
       });
+      const gNameShort = gObj ? gObj.name.replace(/（\d+年）/, "") : "";
       const majorTimeline = buildYearlyStoryTimeline("major", ms.major.uniYear, 2027, {
         milestonesByYear: majorMilestones,
         getStateAt: (y) => {
           if (hasGradP && y >= ms.major.gradYear && y < enterWorkY) return "grad";
           if (y < enterWorkY) return "uni";
           return "work";
+        },
+        describeYear: (y, world, st) => {
+          const uniGrade = y - ms.major.uniYear + 1;
+          const workN = Math.max(1, y - enterWorkY + 1);
+          if (world) {
+            if (y === 2020) {
+              return st === "work"
+                ? { sub: `疫情按下暫停鍵，你在職場第 ${workN} 年首度整月遠距開會，深刻體會到「${gNameShort || uNameShort}」的抗震力。` }
+                : { sub: `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，你盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
+            }
+            if (y === 2021) {
+              return st === "work"
+                ? { sub: `三級警戒在家邊等兩點記者會邊回 Slack，工作第 ${workN} 年的你默默練成了超強自律。` }
+                : { sub: `在「${st === "grad" ? gNameShort + "所" : uNameShort}」經歷線上期末與視訊實驗討論，同學好幾個月只能隔著螢幕見面。` };
+            }
+            if (y === 2023) {
+              return st === "work"
+                ? { sub: `ChatGPT 橫空出世，職場第 ${workN} 年的你第一時間把 AI 裝進工作流，看著整個產業開始洗牌。` }
+                : { sub: `還在念「${st === "grad" ? gNameShort + "所" : uNameShort}」就遇上 AI 元年，同學們寫報告與程式的規則一夕被改寫。` };
+            }
+            if (y === 2022 && st === "work") {
+              return { sub: `科技業掀起裁員與凍招潮，你在職場第 ${workN} 年第一次體會景氣說翻就翻的速度。` };
+            }
+            return null;
+          }
+          if (st === "uni") {
+            const gLabel = ["", "大一", "大二", "大三", "大四", "延畢", "實習"][Math.min(6, Math.max(1, uniGrade))];
+            const lines = [
+              `「${uNameShort}」${gLabel}這一年，必修課和社團把行事曆塞滿，期末週的咖啡喝得比水還多。`,
+              `${gLabel}在系館熬夜趕報告，下課跟室友去吃巷口滷肉飯，聊著以後畢業想去哪間公司。`,
+              `${uNameShort}${gLabel}的日子裡，你開始摸索自己真正擅長什麼，也交到一輩子的好朋友。`
+            ];
+            return { title: `${y} 年・${uNameShort}${gLabel}`, sub: lines[y % lines.length] };
+          }
+          if (st === "grad") {
+            const gLbl = (y - ms.major.gradYear + 1) <= 1 ? "碩一" : "碩二";
+            const lines = [
+              `「${gNameShort}所」${gLbl}這一年，實驗室的燈常亮到凌晨一點，指導教授一句「再跑一次」讓人瞬間醒腦。`,
+              `${gLbl}在文獻、口試和咖啡因之間求生，也悄悄認識了一批未來業界的戰友。`
+            ];
+            return { title: `${y} 年・${gNameShort}所${gLbl}`, sub: lines[y % lines.length] };
+          }
+          const lines = workN <= 2 ? [
+            `踏入職場第 ${workN} 年，還在把「${gNameShort || uNameShort}」學到的知識轉成實戰，每天都在被打磨與升級。`,
+            `工作第 ${workN} 年收到第一筆年終有點感動，轉頭決定帶家人去吃一頓平常捨不得的餐廳。`
+          ] : (workN <= 5 ? [
+            `職場第 ${workN} 年終於能獨當一面，主管開始把關鍵專案交給你，但也悄悄思考下一站在哪。`,
+            `第 ${workN} 年看著同期有人跳槽外商、有人創業，你把「${gNameShort || uNameShort}」的底子磨得越來越銳利。`
+          ] : [
+            `入行第 ${workN} 年，當年還是菜鳥的你已經開始帶新人，開會時也能一語點出關鍵問題。`,
+            `職涯第 ${workN} 年，你更懂得在薪水、健康與成就感之間抓平衡，這條路沒白走。`
+          ]);
+          return { title: `${y} 年・職場第 ${workN} 年`, sub: lines[(y + workN) % lines.length] };
         },
         endTitle: "打開 2027 年的名片",
         endSub: "看看命運把你帶到哪間公司與職位"
@@ -10555,6 +10668,7 @@ function renderModeLove(root) {
           sub: l.isTwins ? "居然還是雙胞胎！兩人直接升級史詩模式" : `迎接 ${l.plannedKids} 位寶貝，從此夜晚再也沒完整睡過`
         });
       }
+      const partnerDisp = l.partnerNote ? `「${l.partnerNote}」` : "另一半";
       const loveTimeline = buildYearlyStoryTimeline("love", l.eventYear, 2027, {
         milestonesByYear: loveMilestones,
         getStateAt: (y) => {
@@ -10562,6 +10676,71 @@ function renderModeLove(root) {
           if (marriedNow && y >= l.marriageYear) return "marriedNoKids";
           if (!marriedNow && l.marryIntent !== "maybe" && !kidsNow) return "single";
           return "dating";
+        },
+        describeYear: (y, world, st) => {
+          const togetherN = Math.max(1, y - l.eventYear + 1);
+          const mN = marriedNow ? Math.max(1, y - l.marriageYear + 1) : 0;
+          const kidAge = kidsNow ? Math.max(0, y - cYearNow) : -1;
+          if (world) {
+            if (y === 2020) {
+              if (st === "withKids") return { sub: `COVID-19 爆發那年孩子才 ${kidAge} 歲，兩人每天狂噴酒精消毒奶瓶與門把，緊緊守住這個小家。` };
+              if (st === "marriedNoKids") return { sub: `結婚第 ${mN} 年遇上全球封城，蜜月與旅行被迫取消，但兩個人在家重看了好多部電影。` };
+              if (st === "single") return { sub: `一個人在租屋處盯著每日確診數字，更懂得照顧自己，也偶爾想起${partnerDisp}。` };
+              return { sub: `戴口罩約會與視訊晚餐成了今年日常，但這場停頓讓你確認${partnerDisp}就是想陪下去的人。` };
+            }
+            if (y === 2021) {
+              if (st === "withKids") return { sub: `三級警戒直接體驗「遠距上班＋帶 ${kidAge} 歲小孩」地獄模式，深夜等孩子睡著兩人在陽台吃鹹酥雞乾杯！` };
+              if (st === "marriedNoKids") return { sub: `三級警戒天天跟${partnerDisp}大眼瞪小眼，搶菜煮咖哩差點把廚房炸掉，但也笑到不行。` };
+              if (st === "single") return { sub: `三級警戒天天自己煮泡麵追劇，滑過${partnerDisp}的限動，突然有一點好奇對方過得好不好。` };
+              return { sub: `三級警戒讓見面變得很珍貴，你們約好「等解封就一起飛日本」，把思念存進明年的行事曆。` };
+            }
+            if (y === 2022 && (st === "withKids" || st === "marriedNoKids")) {
+              return { sub: st === "withKids"
+                ? `暴力升息與通膨年，奶粉尿布樣樣漲，兩人邊比價搶特價邊拉拔 ${kidAge} 歲的孩子長大。`
+                : `物價與房租很有感，結婚第 ${mN} 年的你們學會互相分擔帳單，日子雖累但心裡很暖。` };
+            }
+            return null;
+          }
+          if (st === "withKids") {
+            const kStage = kidAge <= 0 ? "剛出生" : (kidAge <= 2 ? "學步期" : (kidAge <= 5 ? "幼稚園" : (kidAge <= 11 ? "國小" : "青春期")));
+            const kLines = kidAge <= 1 ? [
+              `半夜三點被哭聲叫醒，跟${partnerDisp}閉著眼輪流拍嗝，像一支默契滿分的夜戰小隊。`,
+              `孩子剛學會搖搖晃晃走路跟叫爸媽，一整年的黑眼圈在這一秒全部值得。`
+            ] : (kidAge <= 5 ? [
+              `${kidAge} 歲正是電力滿格的年紀，週末行程從咖啡廳全面變成公園溜滑梯與動物園。`,
+              `看著 ${kidAge} 歲的背影在海邊追浪花，你跟${partnerDisp}悄悄感嘆時間怎麼過這麼快。`
+            ] : (kidAge <= 11 ? [
+              `${kidAge} 歲的功課與才藝班把晚上塞滿，雖然偶爾盯作業盯到想翻白眼，但一家人笑聲好多。`,
+              `孩子開始有自己的小秘密，週末全家窩在客廳打電動吃炸雞，這就是最平凡的幸福。`
+            ] : [
+              `孩子已經 ${kidAge} 歲進入${kStage}，偶爾跟你頂嘴，但你還是會在餐桌上偷偷把最好吃的菜夾給他。`,
+              `家裡從哭聲變成青春期的音樂聲，你跟${partnerDisp}並肩看著孩子慢慢長成大人。`
+            ]));
+            return { title: `${y} 年・孩子 ${kidAge} 歲（${kStage}）`, sub: kLines[(y + kidAge) % kLines.length] };
+          }
+          if (st === "marriedNoKids") {
+            const mLines = [
+              `結婚第 ${mN} 年，紀念日沒去高級餐廳，就在巷口熱炒店點四道菜乾杯，還是聊到打烊。`,
+              `第 ${mN} 年的兩個人把 IKEA 當約會聖地，一點一滴把家拼成最適合彼此的形狀。`,
+              `朋友都在搶親子飯店，結婚第 ${mN} 年的你們還在討論跨年要去京都還是札幌。`,
+              `偶爾為誰洗碗倒垃圾拌嘴五分鐘，最後還是跟${partnerDisp}一起笑場去買手搖飲。`
+            ];
+            return { title: `${y} 年・結婚第 ${mN} 年`, sub: mLines[(y + mN) % mLines.length] };
+          }
+          if (st === "single") {
+            const sLines = [
+              `一個人的週末越來越自在，想睡到幾點、去哪家咖啡廳放空都自己說了算。`,
+              `今年又包了兩包紅包給朋友，微笑祝福後轉頭幫自己訂了一張獨旅機票。`,
+              `把房間整理成自己喜歡的樣子，偶爾想起${partnerDisp}，但也不再急著要一個答案。`
+            ];
+            return { title: `${y} 年・自在獨行`, sub: sLines[y % sLines.length] };
+          }
+          const dLines = [
+            `在一起第 ${togetherN} 年，第一次跟${partnerDisp}規劃長途旅行，迷路拌嘴但合照笑得好甜。`,
+            `第 ${togetherN} 年的某個週五夜，兩個人為了吃火鍋還是拉麵猜拳，輸的人負責洗水果。`,
+            `在彼此最累的那一週默默把熱飲放在門口，原來喜歡就是慢慢變成習慣。`
+          ];
+          return { title: `${y} 年・相伴第 ${togetherN} 年`, sub: dLines[(y + togetherN) % dLines.length] };
         },
         endTitle: "鏡頭拉回 2027 年的此刻",
         endSub: "看看現在身邊是誰"
