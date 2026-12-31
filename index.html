@@ -7685,7 +7685,7 @@ function updateModeTopbar() {
   const sbName = document.getElementById("sb-name");
   const sbYear = document.getElementById("sb-year");
   const sbAge = document.getElementById("sb-age");
-  if (sbName) sbName.textContent = `${ms.player.name || "旅人"}・${meta.badge}`;
+  if (sbName) sbName.textContent = `${meta.badge}・平行人生`;
   if (sbYear) sbYear.textContent = ms.screen === "result" ? "2027" : String(getModeMinYear());
   if (sbAge) sbAge.textContent = String(ms.screen === "result" ? getModeAge2027() : Math.max(18, getModeMinYear() - ms.player.birthYear));
   const ab = document.getElementById("btn-audio-toggle");
@@ -7821,10 +7821,6 @@ function renderModeSetup(root) {
       </div>
       <form id="form-mode-start" class="card form-stack">
         <div class="field">
-          <label for="inp-name">姓名</label>
-          <input id="inp-name" type="text" class="input" maxlength="20" placeholder="例如：小安" value="${escapeHtml(ms.player.name)}" required />
-        </div>
-        <div class="field">
           <label>出生日期</label>
           <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;width:100%;">
             <select id="inp-birth-y" class="select num" aria-label="出生年份">${yearOpts}</select>
@@ -7878,7 +7874,7 @@ function renderModeSetup(root) {
 
   document.getElementById("form-mode-start").addEventListener("submit", (e) => {
     e.preventDefault();
-    const name = document.getElementById("inp-name").value.trim() || "旅人";
+    const name = "平行世界的你";
     const by = clamp(Number(selY.value) || 1995, 1975, 2008);
     const bm = selM.value || "05";
     const bd = selD.value || "15";
@@ -9076,23 +9072,108 @@ function buildMajorResult() {
     dailyScene += ` 當初跨出本科轉念「${gMajor.name.replace(/（\d+年）/, "")}所」的那個大膽轉彎，成了你 2027 年履歷上最關鍵的轉折點。`;
   }
 
+  // AI 到 2027 年對不同產業的真實衝擊／紅利
+  let aiBadge = "實體護城河";
+  let aiStory = "";
+  let aiSalaryFactor = 1.0;
+  if (["cs", "ee", "el"].includes(fid)) {
+    aiBadge = "AI 飛黃騰達";
+    aiSalaryFactor = 1.12;
+    aiStory = "2023–2027 生成式 AI 爆發，晶片、算力與系統架構人才成了全球最稀缺的戰略資源。別人擔心被 AI 取代，你卻靠著駕馭 AI 把薪資與選擇權拉到了最高檔。";
+  } else if (["im", "me", "che", "mse"].includes(fid)) {
+    aiBadge = "AI 順風受惠";
+    aiSalaryFactor = fid === "im" ? 1.08 : 1.05;
+    aiStory = fid === "im"
+      ? "企業瘋狂導入 AI 與自動化流程，資管恰好站在技術與商業的交界——只要跟上工具進化，2027 年身價明顯優於傳統行政職。"
+      : "AI 伺服器、先進封裝與散熱供應鏈爆發，讓硬體與製程工程師跟著吃到了這波基礎建設紅利，只是工時依然很硬。";
+  } else if (["fin", "acc", "ba", "eco", "law", "des", "mm", "arch"].includes(fid)) {
+    aiBadge = "AI 兩極洗牌";
+    aiStory = fid === "law"
+      ? "基礎合約審閱與法條檢索已大半交給 AI，菜鳥律師的傳統紅利縮水；但懂 AI 智財、隱私法規與跨國交易的高手反而更搶手。"
+      : (["fin", "acc", "ba", "eco"].includes(fid)
+        ? "對帳、報表與初階分析正在迅速被 AI 代理取代，金融與財會圈呈現兩極化：只會執行的被壓縮，懂資產配置與商業決策的人依然穩站高薪。"
+        : "生成式 AI 讓生圖、排版與初稿效率暴增十倍，純執行設計師與繪圖員被嚴重壓縮，真正懂品味、品牌策略與 UX 的人才成為唯一存活解。");
+  } else if (["comm", "fl", "cl", "hist", "edu"].includes(fid)) {
+    aiBadge = "受 AI 衝擊";
+    aiSalaryFactor = fid === "edu" ? 0.95 : 0.90;
+    aiStory = fid === "edu"
+      ? "AI 家教與個人化學習平台改寫了補教與教學市場，疊加台灣少子化，傳統教職與行政壓力倍增——但能真正陪伴孩子成長的老師依然無法被機器取代。"
+      : (fid === "comm"
+        ? "新聞稿、文案、翻譯與社群貼文幾乎都能在三秒內由 AI 生成。2027 年的傳播與媒體業大洗牌，只剩懂深度採訪、策展與商業敘事的人守住了飯碗。"
+        : "翻譯、基礎文字編輯與資料整理受到 AI 強烈衝擊，外語與文史哲畢業生必須結合跨領域專業或人際溝通，才能避開「被自動化取代」的浪潮。");
+  } else {
+    aiBadge = "實體難取代";
+    aiStory = ["med", "dent", "nurs", "pharm"].includes(fid)
+      ? "AI 已經能輔助判讀影像與整理病歷，但開刀、針灸、安撫焦慮的家屬與法律責任，2027 年依然離不開現場的醫護與藥師。"
+      : (fid === "bio"
+        ? "AI 加速了蛋白質預測與藥物篩選，但進實驗室養細胞、做動物實驗與品管驗證，2027 年還是得靠雙手親自完成——沒被 AI 取代，但也沒因此突然暴富。"
+        : "需要親臨工地、工廠現場、或面對真實人心的專業（土木、農食、心理、公職社福），在 AI 橫掃辦公室的 2027 年反而保住了實體價值。");
+  }
+
+  // 2000–2027 真實世界大事件（依玩家念書與職涯年份動態挑出親歷事件）
+  const WORLD_EVENTS = [
+    { y: 2000, title: "網路泡沫破裂", desc: "科技股暴跌，全球見證第一輪網路神話破滅。" },
+    { y: 2003, title: "SARS 疫情", desc: "全台戴上口罩量體溫，校園停課與就業急凍。" },
+    { y: 2008, title: "金融海嘯", desc: "雷曼兄弟倒閉，無薪假與 22K 時代重創台灣職場。" },
+    { y: 2011, title: "日本 311 強震", desc: "全球半導體與汽車供應鏈一度斷鏈震盪。" },
+    { y: 2015, title: "房市盤整股災", desc: "房地合一稅前夕與中國股災，市場氣氛一度悲觀。" },
+    { y: 2018, title: "美中貿易戰", desc: "供應鏈大洗牌，台商回流與台灣科技業轉單啟動。" },
+    { y: 2020, title: "COVID-19 疫情", desc: "全球封城、遠距上課與戴口罩畢業，改變了一代人的青春。" },
+    { y: 2022, title: "暴力升息年", desc: "聯準會激進升息，股債幣三殺、科技業掀起裁員凍招。" },
+    { y: 2023, title: "生成式 AI 元年", desc: "ChatGPT 引爆人類史上最快的生產力革命與科系洗牌。" },
+    { y: 2025, title: "關稅與 AI 代理戰", desc: "全球貿易摩擦再起，AI Agent 開始大規模進入企業流程。" }
+  ];
+  const livedEvents = WORLD_EVENTS.filter(ev => ev.y >= ms.major.uniYear && ev.y <= 2027);
+  const pickEvents = livedEvents.length > 4
+    ? [livedEvents[0], livedEvents[Math.floor(livedEvents.length / 2)], livedEvents[livedEvents.length - 1]]
+    : livedEvents;
+
+  let gradMacroNote = "";
+  if (gradEndYear === 2008 || gradEndYear === 2009) {
+    gradMacroNote = "你畢業那年剛好撞上 2008 金融海嘯與無薪假浪潮，找第一份工作比別人艱難兩倍。";
+  } else if (gradEndYear === 2003) {
+    gradMacroNote = "你畢業那年剛好撞上 SARS 疫情，面試戴著口罩、職場一度急凍。";
+  } else if (gradEndYear === 2020 || gradEndYear === 2021) {
+    gradMacroNote = "你踏入社會那年剛好遇上 2019–2021 COVID-19 疫情，遠距面試與口罩畢業典禮成了你的時代印記。";
+  } else if (gradEndYear === 2022) {
+    gradMacroNote = "你畢業時正好撞上全球暴力升息與科技業凍招，深刻體會了景氣說翻就翻的速度。";
+  } else if (gradEndYear >= 2023) {
+    gradMacroNote = "你入職那年正好搭上生成式 AI 元年，還沒適應職場規則，規則就先被 AI 重寫了。";
+  } else {
+    gradMacroNote = `從 ${ms.major.uniYear} 年念書到 2027 年，你一路親歷了時代的起落與洗牌。`;
+  }
+  const eventTimelineText = `${gradMacroNote} 親歷大事件：${pickEvents.map(ev => `${ev.y}「${ev.title}」`).join("、")}。`;
+
+  // 套用微幅 AI 紅利／衝擊（保持整體薪資仍合理貼近現實）
+  if (aiSalaryFactor !== 1.0 && !["med", "dent"].includes(fid)) {
+    annualSalary = Math.round(annualSalary * aiSalaryFactor);
+  }
+  // 2008–2009 海嘯畢業起薪記憶微幅反映
+  if ((gradEndYear === 2008 || gradEndYear === 2009) && workYears <= 18) {
+    annualSalary = Math.round(annualSalary * 0.96);
+  }
+
+  const finalSummary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。結合你的校園投入度與機運（一線大廠機率約 ${Math.round(topChance * 100)}%），2027 年的你在【${tierLabel}】「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。${gradMacroNote}`;
+
   return {
     mode: "major", theme: "major", posterTheme, posterRank, badge: "科系篇",
     heroLabel: "2027 預估年薪",
     heroValue: fmtMoney(annualSalary),
     heroSub: `${company}・${roleBase[levelIdx]}`,
     heroPositive: true,
-    headline, summary,
+    headline, summary: finalSummary,
     kpis: [
       { label: "2027 公司", val: company.split(" / ")[0], sub: `${tierLabel}・${sector}` },
       { label: "2027 職位", val: roleBase[levelIdx].split(" / ")[0], sub: `年資 ${workYears} 年` },
       { label: "學歷路徑", val: hasGrad ? (isAbroad ? "海歸碩士" : "國內碩士") : "學士直入", sub: switched ? "跨領域轉彎" : "本科深耕" },
-      { label: "產業溫度", val: sectorTemp, sub: `${gradEndYear} 年入職` }
+      { label: "AI 影響", val: aiBadge, sub: `${gradEndYear} 年入職` }
     ],
-    listTitle: "真實時代浪潮與 2027 命運",
+    listTitle: "AI 浪潮、世界大事件與 2027 命運",
     listRows: [
       { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
       { name: `校園命運｜${fateEv.tag}`, meta: `${fateEv.text}（本次大廠錄取率約 ${Math.round(topChance * 100)}%，擲中「${tierLabel}」）`, rightTop: tierLabel, rightSub: "隨機機運", cls: "" },
+      { name: `AI 浪潮｜${aiBadge}`, meta: aiStory, rightTop: "2027", rightSub: aiBadge, cls: aiBadge === "AI 飛黃騰達" ? "text-green" : (aiBadge === "受 AI 衝擊" ? "text-red" : "") },
+      { name: "時代記憶｜世界大事件", meta: eventTimelineText, rightTop: `${ms.major.uniYear}–27`, rightSub: "親歷時代", cls: "" },
       { name: "產業變遷", meta: waveNote, rightTop: "2027", rightSub: "現況", cls: "" },
       { name: "2027 一天日常", meta: dailyScene, rightTop: `${age2027} 歲`, rightSub: switched ? "跨界" : "本科", cls: "" }
     ],
