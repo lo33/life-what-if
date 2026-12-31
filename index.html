@@ -8657,6 +8657,374 @@ function pickNonRepeat(pool, lastText) {
   return pick;
 }
 
+/* ---------- 大規模真實台灣情境庫（四篇章 5× 以上深度擴充） ---------- */
+const GRADE_SYSTEM_BY_SECTOR = {
+  "半導體與科技": ["工程師 E6", "資深工程師 E7", "主任工程師 E8", "技術經理 M1", "部門處長 M2", "副總裁 VP"],
+  "軟體與網路":   ["軟體工程師 L3", "資深工程師 L4", "Tech Lead L5", "工程經理 EM", "技術總監 Dir", "副總裁 VP"],
+  "金融與保險":   ["辦事員 / 專員", "資深專員 / 襄理", "副理", "經理", "協理", "資深副總"],
+  "醫療與照護":   ["PGY / R1", "住院醫師 R3", "總醫師 CR", "主治醫師", "科主任", "副院長"],
+  "生技與農食":   ["助理研究員 / 品保", "研究員 / 專員", "資深研究員 / 組長", "研發經理", "部門處長", "副總經理"],
+  "法律與公共":   ["法務助理 / 實習", "律師 / 專員", "資深律師 / 組長", "合夥律師 / 科長", "資深合夥人", "所長 / 司長"],
+  "設計與媒體":   ["助理設計師 / 編輯", "設計師 / 資深編輯", "資深設計師 / 組長", "設計總監 / 主編", "創意副總", "品牌合夥人"],
+  "教育與文教":   ["代理教師 / 助教", "正式教師", "導師 / 行政組長", "主任 / 教務主管", "副校長 / 協理", "校長 / 執行長"],
+  "人文與社會":   ["行政專員 / 助理", "資深專員", "專案組長", "部門經理", "營運協理", "執行長"]
+};
+
+const FIRST_COMPANY_POOLS = {
+  "半導體與科技": {
+    top: ["台積電", "聯發科", "聯詠", "瑞昱", "台達電", "鴻海", "廣達", "ASML 台灣", "應材台灣"],
+    mid: ["日月光", "矽品", "緯創", "仁寶", "英業達", "和碩", "欣興電子", "群聯電子", "致茂電子", "聯電"],
+    startup: ["新創 IC 設計公司", "AI 邊緣運算新創", "車用感測新創", "工業物聯網新創"],
+    small: ["中小型封測代工廠", "區域電子零組件廠", "傳統自動化設備廠", "小型系統整合商"]
+  },
+  "軟體與網路": {
+    top: ["Google Taiwan", "NVIDIA Taiwan", "Microsoft 台灣", "LINE 台灣", "趨勢科技", "Amazon AWS 台灣"],
+    mid: ["蝦皮購物", "PChome", "91APP", "Appier", "Gogoro", "華碩雲端", "緯穎", "KKCompany"],
+    startup: ["SaaS 新創團隊", "區塊鏈新創", "生成式 AI 新創", "電商科技新創"],
+    small: ["中小軟體接案公司", "地方網站設計公司", "傳統企業 IT 資訊部", "微型 ERP 維護商"]
+  },
+  "金融與保險": {
+    top: ["國泰金控", "富邦金控", "中信金控", "玉山金控", "元大金控", "勤業眾信 Deloitte", "資誠 PwC"],
+    mid: ["永豐金控", "台新金控", "兆豐金控", "凱基金控", "安侯建業 KPMG", "安永 EY", "第一銀行"],
+    startup: ["FinTech 數位金融新創", "加密資產平台", "保險科技新創"],
+    small: ["區域信用合作社", "小型會計師事務所", "保險經紀人公司", "民間融資租賃公司"]
+  },
+  "醫療與照護": {
+    top: ["台大醫院", "台北榮總", "林口長庚", "中國附醫", "成大醫院", "馬偕醫院"],
+    mid: ["國泰醫院", "新光醫院", "亞東醫院", "奇美醫院", "慈濟醫院", "大樹藥局連鎖"],
+    startup: ["數位醫療新創", "精準檢測生技團隊", "醫美診所連鎖"],
+    small: ["地區聯合診所", "社區藥局", "小型復健診所", "居家長照機構"]
+  },
+  "生技與農食": {
+    top: ["統一企業", "保瑞藥業", "藥華藥", "中研院", "國家衛生研究院", "義美食品"],
+    mid: ["南六企業", "大成集團", "卜蜂", "佳格食品", "生展生技", "葡萄王"],
+    startup: ["新藥研發新創", "保健品品牌新創", "智慧農業新創"],
+    small: ["小型食品檢驗實驗室", "傳統食品加工廠", "地區生技代工廠", "原料貿易商"]
+  },
+  "法律與公共": {
+    top: ["理律法律事務所", "萬國法律事務所", "常在國際法律事務所", "國際通商", "中央部會單位"],
+    mid: ["中型商務法律事務所", "金控法遵部門", "科技廠法務部", "地方政府局處"],
+    startup: ["法律科技新創", "ESG 永續顧問團隊", "智財專利事務所"],
+    small: ["小型個人法律事務所", "地政代書事務所", "財團法人基金會", "協會行政單位"]
+  },
+  "設計與媒體": {
+    top: ["奧美集團", "電通集團", "LINE 品牌設計", "華碩設計中心", "BenQ 設計團隊", "天下雜誌"],
+    mid: ["商周集團", "鏡週刊", "遠見雜誌", "中型數位行銷代理商", "知名建築事務所", "大型建設公司"],
+    startup: ["獨立設計工作室", "自媒體內容團隊", "創意影音製作公司"],
+    small: ["小型印刷與平面公司", "地方廣告企劃社", "接案剪輯工作室", "微型網路媒體"]
+  },
+  "教育與文教": {
+    top: ["明星高中", "國立大學研究助理", "大型出版集團", "康軒文教", "南一書局"],
+    mid: ["公立國中小", "私立雙語學校", "大型連鎖補習班", "均一教育平台"],
+    startup: ["線上教育科技新創", "兒童素養實驗學校", "外語教學品牌"],
+    small: ["社區安親班", "小型補習班", "地方文教機構", "代理代課教師"]
+  },
+  "人文與社會": {
+    top: ["外商消費品公司", "知名集團 HRBP", "誠品生活", "大型出版集團", "跨國顧問公司"],
+    mid: ["國內百貨零售總部", "企業品牌行銷部", "人力資源顧問公司", "旅遊集團營運部"],
+    startup: ["文創品牌新創", "心理健康平台", "策展與活動公司"],
+    small: ["小型貿易公司", "地方文教基金會", "中小企業人資行政", "社區諮商工作室"]
+  }
+};
+
+const RICH_MODE_STORIES = {
+  invest: {
+    pre: [
+      "看著 PTT 股版天天曬出百萬對帳單，你還在猶豫要不要先開戶。",
+      "把年終獎金鎖進銀行定存，當時覺得「不虧就是賺」最安全。",
+      "跟朋友吃熱炒聊到股票，大家很有默契喊著「等跌回一萬點再買」。",
+      "滑到投資部落客的複利試算表，截圖存進相簿卻遲遲沒下單。",
+      "聽營業員說最近波動大，你決定先觀望半年看看風向。",
+      "把省下來的零用錢放進高利活存，還不知道真正的浪潮正要開始。"
+    ],
+    early: [
+      "剛進場「{asset}」第 {n} 年，每天早上開盤都要偷看十次報價，漲兩趴開心一整天。",
+      "買進「{asset}」第 {n} 年第一次遇上急跌 10%，心跳漏了一拍，還好忍住沒按賣出。",
+      "朋友問你「{asset}」會不會買貴了？你嘴上說沒差，回家卻又盯了半小時 K 線。",
+      "第 {n} 年領到第一筆微薄股息或帳面紅字，突然覺得自己真的跨進大人的財經世界。",
+      "在咖啡廳聽見隔壁桌也在聊投資，你默默覺得「我好像也搭上這班車了」。",
+      "剛抱住「{asset}」第 {n} 年，學會把手機通知關掉，不讓紅綠數字綁架晚餐心情。",
+      "這一年看財經新聞看得特別認真，第一次懂什麼叫「新聞出利多反而不一定漲」。",
+      "第 {n} 年你偷偷加碼了一小筆零股，心裡想著：「就算跌了就當存錢吧。」"
+    ],
+    mid: [
+      "抱住「{asset}」第 {n} 年，帳面曾經回吐一大截，那一週你乾脆刪掉券商 App 去跑步。",
+      "朋友勸你「有賺 30% 就先跑啦」，第 {n} 年的你卻想賭一把：真正的複利是不是才剛開始？",
+      "第 {n} 年的聚餐上，有人後悔去年賣飛了，你慶幸自己手上的「{asset}」一張都沒動。",
+      "看著媒體標題天天喊「泡沫快破」，持有第 {n} 年的你反而淡定地泡了一杯手沖。",
+      "這一年你拒絕了朋友推的明牌飆股，安靜守住自己的「{asset}」，晚上睡得特別香。",
+      "帳面浮盈剛好夠付一趟歐洲旅行的旅費，第 {n} 年的你忍住沒提領，繼續讓雪球滾。",
+      "第 {n} 年第一次體會到：投資最難的不是選對標的，而是什麼都不做的那個下午。",
+      "半夜驚醒偷看美股盤後，看完發現「{asset}」穩穩站在上面，安心翻身睡回去。",
+      "同事開始請教你怎麼配置資產，你苦笑說：「我其實只有做一件事——沒亂賣。」",
+      "持有第 {n} 年，你算了一下總報酬，第一次隱約覺得「好像真的有機會提早退休」。"
+    ],
+    long: [
+      "「{asset}」已經陪你走過第 {n} 年，這筆錢悄悄從帳戶數字變成了人生的底氣。",
+      "抱了 {n} 年之後，調薪三千元已經不太影響你的心情，你開始更在意時間跟健康。",
+      "第 {n} 年某天打開銀行總覽，發現這筆投資早已超過你當初工作好幾年的存款。",
+      "當年在低點嘲笑你「怎麼敢買這個」的朋友，第 {n} 年默默來問你現在還能進場嗎。",
+      "持有第 {n} 年早就戒掉天天盯盤的習慣，原來真正的長期主義就是把生活過好。",
+      "週末在陽台喝咖啡看著風吹過，第 {n} 年的你終於明白「睡得著的報酬」有多奢侈。",
+      "回頭翻當年買進「{asset}」的交易截圖，覺得那一天像平行宇宙開了一扇門。",
+      "第 {n} 年的資產規模讓你面對老闆無理要求時，心底多了一句隨時能說出的「不」。"
+    ],
+    crypto: [
+      "「{asset}」半夜突然插針下跌 18%，群組裡哀嚎一片，你默默把冷錢包鎖回抽屜睡覺。",
+      "幣圈第 {n} 年，連平常不看盤的親戚都來問你怎麼開交易所，你心裡悄悄警鈴大響。",
+      "看著網路上天天喊「歸零」又喊「上月球」，抱住「{asset}」第 {n} 年你早就波瀾不驚。",
+      "第 {n} 年整理抽屜時重新確認了一遍助記詞紙條，這張小紙片現在值一台車甚至一間房。",
+      "朋友問你賺這麼多幹嘛不趕快套現？你喝了一口美式笑說：「還沒到我心裡那個數字。」",
+      "幣圈牛熊輪迴的聲音吵成一片，第 {n} 年的你已經練就睡醒再說的鋼鐵心臟。",
+      "某次閃崩讓你一早少了一台國產車，你深呼吸完去吃蛋餅，晚上竟然又全漲回來了。",
+      "持有「{asset}」第 {n} 年，你終於懂什麼叫「拿得住的人，才配擁有這個倍數」。"
+    ],
+    drawdown: [
+      "這一年市場情緒悲觀到冰點，帳戶綠油油一片，你連打開 App 的勇氣都快沒了。",
+      "身邊不少人受不了恐慌砍在谷底，你咬著牙關掉手機去運動，賭黎明終究會來。",
+      "新聞天天播報資金撤離與崩盤警訊，你翻出當初買進的筆記，提醒自己別被恐懼牽著走。"
+    ]
+  },
+  house: {
+    pre: [
+      "每個月轉房租給房東那一天，都忍不住默默想：這筆錢什麼時候能變成自己的？",
+      "週末騎車繞去「{place}」幾個建案看屋，接待中心的模型燈光亮到像夢一樣。",
+      "聽說高中同學剛簽下預售屋，回家忍不住打開實價登錄滑了一整個晚上。",
+      "仲介打電話說「這間很多人在搶，明天可能就沒了」，你心跳加速卻又怕追高。",
+      "租屋處冷氣有點吵、房東不給報稅，你默默把「總有一天買自己的房」寫進清單。",
+      "把頭期款目標寫在備忘錄上，每天喝超商咖啡時都認真算還差幾萬。"
+    ],
+    early: [
+      "入住「{place}」第 {n} 年，週末跑 IKEA、特力屋與五金行成了最療癒的行程。",
+      "剛搬進這間{type}第 {n} 年，還在摸索哪家早餐店好吃、倒垃圾幾點衝下樓。",
+      "驗屋抓漏跟水電師傅來來回回折騰了一個月，累到爆但第一次開門聞到新漆味超感動。",
+      "裝潢預算不小心爆了二十萬，決定今年少出國一次，先把客廳沙發弄到最舒服。",
+      "入住「{place}」第 {n} 年第一次收到房屋稅與管理費帳單，正式晉升有殼一族。",
+      "樓上鄰居偶爾半夜拖椅子，你上群組客氣提醒一次，沒想到對方還送了一盒蛋捲道歉。",
+      "第 {n} 年終於把所有紙箱拆完，躺在客廳地板上看天花板發呆，覺得這輩子值得了。"
+    ],
+    mid: [
+      "住在「{place}」第 {n} 年，巷口開了連鎖超市與手搖飲店，空地慢慢亮起了燈火。",
+      "第 {n} 年第一次參加社區管委會，為了電梯保養與充電樁議題投票，超有大人感。",
+      "鄰居群組又在瘋傳「{place}」最新實價登錄截圖，你算完帳面增值偷偷笑了一整晚。",
+      "猶豫了兩年終於裝了洗碗機跟烘衣機，入住第 {n} 年只後悔當初沒早點裝。",
+      "第 {n} 年寬限期結束開始攤還本金，每個月扣款簡訊響起時，心情又踏實又刺激。",
+      "下班開車回「{place}」發現以前荒涼的路口蓋好了公園與雙語幼兒園，時間跑好快。",
+      "這一年颱風夜風雨超大，你拿著手電筒巡了一遍窗框跟陽台排水，慶幸屋況守得穩穩的。",
+      "第 {n} 年開始有朋友來家裡吃火鍋聚餐，看著客廳熱鬧的笑聲，覺得當初買對了。"
+    ],
+    long: [
+      "「{place}」這間{type}陪你走過第 {n} 年，早餐店阿姨早就記得你蛋餅要加辣。",
+      "年底打開銀行 App 看房貸餘額，發現本金少了一大截，成就感比買名牌包還實在。",
+      "入住第 {n} 年，曾經被嫌「太遠」的重劃區已經變成大家搶破頭的成熟商圈。",
+      "偶爾朋友問你要不要趁高點賣掉換現金？你看看窗外熟悉的街景笑說：「這裡是家。」",
+      "第 {n} 年重新刷了一面牆的油漆、換了一組新窗簾，老家瞬間又有剛交屋的新鮮感。",
+      "颱風夜聽著外面的風雨聲，在「{place}」的客廳泡一壺熱茶，覺得有盞燈等自己真好。",
+      "回頭看當年簽約時顫抖的手，第 {n} 年的你真想擁抱一下當時勇敢出手的自己。"
+    ]
+  },
+  major: {
+    uni: {
+      study: [
+        "「{uMajor}」{grade}拚命拚書卷，期末考前搶到圖書館角落固定位，咖啡喝得比水還多。",
+        "{grade}這一年把必修跟選修都修到爆滿，連暑假都去實驗室／補習班提前刷題累積實力。",
+        "{grade}為了把一個專題做到最好熬了整整兩週夜，看到成績單那一秒覺得一切都值得。",
+        "同學約夜唱你婉拒了三次，在系館把講義翻到爛，默默替未來大廠履歷加分。",
+        "{grade}主動找教授做專題研究，雖然常被電到飛起，但也早早拿到一封有力推薦信。",
+        "考前替全宿舍整理重點筆記，結果自己考了第一名，大家都笑說以後畢業記得罩我。"
+      ],
+      love: [
+        "「{uMajor}」{grade}心思大半都在談戀愛，早八翹了三堂去陪對方吃早餐，學分低空飛過。",
+        "{grade}這一年騎車載著另一半夜衝看夜景，課本幾乎全新，但青春回憶滿到溢出來。",
+        "期末週跟另一半約好一起去圖書館「讀書」，結果兩小時有一半都在桌底下牽手聊天。",
+        "{grade}經歷了一場轟轟烈烈的分手，整個學期有點恍神，連期中考差點忘記交白卷。",
+        "為了陪對方過紀念日錯過一次關鍵分組報告，被組員唸到臭頭，但當時覺得愛情最大。"
+      ],
+      club: [
+        "「{uMajor}」{grade}把整個青春砸進社團成發，場佈彩排到凌晨三點，累到笑出眼淚。",
+        "{grade}接下社團幹部／系學會長，每天都在拉贊助跟協調吵架，溝通力直接點滿。",
+        "迎新宿營籌備了三個月，站在舞台上看到學弟妹歡呼那一刻，全身雞皮疙瘩都起來。",
+        "{grade}因為社團活動認識了一大票不同科系的朋友，畢業後反而成了最意外的人脈網。",
+        "成績單不算最亮眼，但{grade}的你已經能鎮定主持兩百人的活動，台風穩得不像學生。"
+      ],
+      work: [
+        "「{uMajor}」{grade}下課就衝去打工排班，提早嚐到賺錢的辛苦，也學會看懂社會臉色。",
+        "{grade}靠家教與實習存下比同屆多一點的存款，還第一次自己買了一台筆電。",
+        "半工半讀把行程塞到爆，{grade}的你沒時間抱怨，只知道每一塊錢都是自己扛出來的。",
+        "大三／{grade}就提早搶進業界實習，提早看懂履歷該寫什麼，不像身邊同學還一頭霧水。"
+      ],
+      balanced: [
+        "「{uMajor}」{grade}在必修課、社團與宵夜之間抓平衡，期末週跟室友在滷肉飯攤抱怨人生。",
+        "{grade}這一年開始真正喜歡上某些專業課程，偶爾也會在夜深時想：畢業後我會在哪？",
+        "跟室友租了離學校五分鐘的套房，{grade}的日常是早餐店阿姨的早安與永遠寫不完的報告。",
+        "這一年試著去修了跨領域的選修課，意外打開了對未來完全不同的想像。"
+      ]
+    },
+    grad: {
+      study: [
+        "「{gMajor}所」{gLbl}實驗室的燈常常亮到凌晨兩點，教授一句「Data 再跑一次」瞬間醒腦。",
+        "{gLbl}熬夜啃了上百篇英文 Paper，口試投影片改到第二十版，專業底子越磨越硬。",
+        "把研究題目做到極致，{gLbl}的你成功投出國際研討會／期刊，履歷瞬間亮了一個檔次。",
+        "這一年幾乎沒放過完整寒暑假，但看著模型跑通／數據漂亮收斂，成就感爆棚。"
+      ],
+      love: [
+        "「{gMajor}所」{gLbl}在論文進度與戀愛之間走鋼索，還好沒延畢，但也少了一些刷履歷籌碼。",
+        "{gLbl}有一半週末都花在高鐵通勤約會上，指導教授忍不住嘆氣問你「最近進度呢？」。",
+        "戀愛給了你熬過研究所孤單的溫暖，只是畢業前看著別人的實習經歷心裡稍微緊張。"
+      ],
+      work: [
+        "「{gMajor}所」{gLbl}一邊趕研究一邊接產學合作案，提早把業界規則與薪資行情摸透。",
+        "{gLbl}暑假直接進指標公司當實習生，轉正機率瞬間拉高，身邊同學羨慕不已。"
+      ],
+      balanced: [
+        "「{gMajor}所」{gLbl}在文獻、口試與咖啡因之間求生，也悄悄認識了一群未來業界戰友。",
+        "這一年開始頻繁刷求職網站、修改履歷跟準備英文面試，倒數迎接踏入社會的那一天。"
+      ]
+    },
+    jobHunt: {
+      strong: [
+        "畢業前就拿到預聘／研發替代役 Offer，直接加入「{comp}」，起薪 {monthly} 萬（年薪約 {annual} 萬），職等 {grade}！",
+        "在學努力徹底兌現！面試官一看你的經歷眼睛都亮了，順利進入「{comp}」（{grade}），月薪 {monthly} 萬、預估年薪 {annual} 萬！"
+      ],
+      hustle: [
+        "成績不算最頂尖，但靠社團與打工練出的臨場應變成功打動主管，搶進「{comp}」（{grade}），月薪 {monthly} 萬、年薪約 {annual} 萬！",
+        "白板題雖然卡了一下，但你的專案表達太加分，順利拿到「{comp}」入場券（{grade}），起薪月領 {monthly} 萬（年薪約 {annual} 萬）！"
+      ],
+      weak: [
+        "求職季投了 48 封履歷幾乎石沉大海，收滿無聲卡與感謝信⋯⋯最後咬牙先進入「{comp}」（{grade}），起薪只有 {monthly} 萬（年薪約 {annual} 萬），決定從底層爬起！",
+        "大學太混的帳單現在來了！連續面試碰壁十幾場，焦慮到半夜睡不著，最後先進「{comp}」當 {grade}（月薪 {monthly} 萬／年薪 {annual} 萬）苦蹲練功。",
+        "看著同屆進大廠曬薪資單，你心裡五味雜陳，先在「{comp}」（{grade}，月薪 {monthly} 萬、年薪約 {annual} 萬）默默接下第一份工作，發誓三年內一定要翻身！"
+      ],
+      mid: [
+        "經歷幾輪面試與 HR 談薪拉鋸，順利拿到「{comp}」Offer，職等 {grade}，起薪月領 {monthly} 萬（預估年薪約 {annual} 萬）！",
+        "沒進到最夢幻的一線，但「{comp}」給的 {grade} 與制度還不錯，月薪 {monthly} 萬、年薪約 {annual} 萬，正式開啟職場旅程。"
+      ]
+    },
+    work: {
+      earlyWeak: [
+        "在「{comp}」苦蹲第 {n} 年（{grade}），薪水 {monthly} 萬不算高，天天幫主管打雜被唸，深夜邊改表邊補課自學。",
+        "大學沒拚的債通通用加班還！第 {n} 年在「{comp}」默默扛下沒人想做的案子，偷偷替履歷存籌碼。",
+        "第 {n} 年看到同期同學領高額分紅有點心酸，但沒有退路反而逼出你超強的執行力。"
+      ],
+      earlyStrong: [
+        "在「{comp}」第 {n} 年（{grade}），制度完整、Mentor 很給力，但週會檢討壓力超大，每天都在高速進化。",
+        "剛站穩「{comp}」第 {n} 年就碰到核心大專案，熬夜趕完上線後拿到不錯考績，終於帶家人去吃了大餐。",
+        "大廠步調飛快，第 {n} 年在「{comp}」深刻體會到身邊每個同事都是怪物，逼得你一刻不敢鬆懈。"
+      ],
+      promo: [
+        "表現亮眼被主管點名提前升等！在「{comp}」晉升為「{grade}」，月薪跳到 {monthly} 萬（年薪衝上 {annual} 萬，{delta}）！",
+        "連續兩年扛下最硬專案，今年終於等到升遷公文——職等升上「{grade}」，月薪 {monthly} 萬、預估年薪 {annual} 萬（{delta}）！"
+      ],
+      raise: [
+        "年度調薪與分紅開獎超乎預期！職等維持「{grade}」，月薪上調至 {monthly} 萬（年薪約 {annual} 萬，{delta}），終於能好好犒賞自己。",
+        "主管肯定你今年的關鍵貢獻，核發加碼績效獎金並調薪 {delta}，今年年薪穩穩來到 {annual} 萬（月薪 {monthly} 萬）！"
+      ],
+      layoff: [
+        "「{comp}」遇上業務逆風啟動部門縮編裁員，名單揭曉前你失眠一整週，最後被迫收起紙箱離開（拿到資遣費喘口氣）。",
+        "組織整併直接砍掉整個專案線，在「{comp}」打拼多年的你突然收到資遣通知，人生被迫按下重來鍵。"
+      ],
+      afterLayoff: [
+        "拿著資遣費喘口氣後重新投遞履歷，面試十幾場後順利轉戰「{comp}」（{grade}），月薪 {monthly} 萬（年薪約 {annual} 萬），重新站起來！",
+        "去年被裁員反而是塞翁失馬！整理好作品集成功入職「{comp}」擔任「{grade}」，年薪來到 {annual} 萬，心情踏實多了。"
+      ],
+      hopStrong: [
+        "收到獵頭主動私訊，兩輪面試後成功跳槽至「{comp}」擔任「{grade}」，月薪跳升至 {monthly} 萬（年薪約 {annual} 萬，{delta}）！",
+        "舊公司慰留也留不住！你帶著亮眼戰績轉戰「{comp}」（{grade}），直接談到 {delta} 漲幅、年薪衝上 {annual} 萬！"
+      ],
+      hopWeak: [
+        "在底層咬牙熬了幾年終於迎來大逆襲！成功跳槽到「{comp}」擔任「{grade}」，年薪躍升到 {annual} 萬（{delta}），證明過去的努力沒白費！",
+        "這次面試官不再盯著當年成績單，而是搶著買單你的實戰經驗！順利轉職「{comp}」（{grade}），月薪 {monthly} 萬、年薪 {annual} 萬！"
+      ],
+      stuck: [
+        "今年考績不差卻因部門配額被卡升遷，調薪幅度不如預期（月薪 {monthly} 萬／年薪約 {annual} 萬）。那晚關掉電腦，你默默打開了求職網。",
+        "遇到喜歡搶功勞的主管，一整年心累又內耗。雖然領著 {annual} 萬年薪（{grade}），你已開始醞釀下一步的離開。"
+      ],
+      daily: [
+        "在「{comp}」擔任「{grade}」（月薪 {monthly} 萬／年薪 {annual} 萬），這一年碰上跨部門甩鍋大戰，學會把數據跟紀錄攤在桌上講話。",
+        "第 {n} 年開始在「{comp}」帶新人，看著對方加班趕報告差點哭出來，忍不住順手買了兩杯飲料放他桌上。",
+        "今年專案緊急上線，跟「{comp}」戰友吃著超商宵夜守到凌晨兩點，隔天看到客戶稱讚時超有成就感。",
+        "經歷一次小幅組織改組與換主管，雖然一度想提離職，最後撐過去穩穩保住「{grade}」（年薪 {annual} 萬）。",
+        "這一年被派去跟國外客戶／總部密集開會，英文跟臨場反應被迫暴衝，職場戰鬥力再升一階。",
+        "忙到忘了上一次完整休假是什麼時候，拿到年終（年薪約 {annual} 萬）後火速訂了一張機票放空五天。"
+      ]
+    }
+  },
+  love: {
+    single: [
+      "一個人的週末越來越自在，想睡到幾點、去哪家咖啡廳發呆完全自己說了算。",
+      "買了張獨旅機票飛京都，在鴨川邊吹風、鑽進巷弄吃到一碗超讚的拉麵，覺得自由好奢侈。",
+      "連假一個人搭火車去花蓮看太平洋日出，在青年旅舍認識了幾個可愛的旅人，聊到半夜。",
+      "一個人飛去北海道看雪，走在小樽運河旁把手插進口袋，覺得安靜得剛剛好。",
+      "週末衝去台南逛老宅喝牛肉湯，走累了就回飯店泡澡，原來最舒服的旅伴就是自己。",
+      "飛了一趟韓國首爾弘大逛街吃炸雞，沒有遷就誰的行程，把每一天都過成喜歡的形狀。",
+      "存了一筆錢完成一個人的歐洲小旅行，站在美術館畫作前發呆半小時，突然覺得人生好寬廣。",
+      "夏天一個人搭船去蘭嶼放空四天，什麼行程都沒排，每天就是看海、發呆與等夕陽。",
+      "今年又包了兩包紅包給朋友，微笑祝福後轉頭幫自己訂了一張東京機票犒賞自己。",
+      "把房間重新整理成喜歡的樣子，買了一盆綠植與好聞的香氛，偶爾想起{partner}，但不再急著找答案。"
+    ],
+    dating: [
+      "跟{partner}第一次飛東京自由行，在地鐵迷了路，兩個人撐著同一把傘笑得像傻瓜。",
+      "週末衝去台南美食小旅行，從早吃到晚把肚子塞爆，回程高鐵一路靠著彼此肩膀睡到終點。",
+      "租車環半島去墾丁看夕陽，在車上放著彼此最愛的歌單，海風吹進來時時間好像停住了。",
+      "飛了一趟沖繩自駕五天，在藍到不像話的海邊吃冰淇淋，約好以後要再一起來。",
+      "秋天去日月潭騎單車環湖，騎到一半下起小雨，兩個人躲在涼亭分吃一顆茶葉蛋超甜。",
+      "跟{partner}去台東鹿野看熱氣球，凌晨四點起來眼袋超深，但升空那一秒還是忍不住抱在一起。",
+      "為了週五晚餐要吃火鍋還是拉麵猜拳，輸的人負責洗水果，平凡小事也能笑一整晚。",
+      "去淡水老街散步看夕陽，聊著五年後想要住什麼樣的房子，覺得未來突然變得好具體。",
+      "冷戰了一整個下午誰都不先開口，結果晚上十點還是同時傳訊息問：「要不要買宵夜？」",
+      "在對方加班崩潰的那一週，默默把熱飲與便當放在門口，勝過一百句漂亮的情話。"
+    ],
+    marriedNoKids: [
+      "今年跟{partner}飛去京都追楓葉，牽著手走過哲學之道，行李箱塞滿伴手禮回家。",
+      "結婚第 {mN} 年，兩人飛到冰島追極光，在零下十度的夜晚緊緊抱在一起看著滿天綠光。",
+      "連假說走就走去台東泡溫泉看海，不用趕景點、下午就窩在民宿陽台喝咖啡發呆。",
+      "趁著週年慶飛去瑞士看少女峰，火車窗外像明信片一樣，你跟{partner}說這輩子要一起看好多風景。",
+      "訂了一趟峇里島放空之旅，整整五天只有泳池、按摩跟發呆，徹底充飽一整年的電。",
+      "飛北海道大吃帝王蟹與哈密瓜，兩個人笑說「還好沒急著生小孩，機票刷下去都不手軟」。",
+      "結婚第 {mN} 年紀念日沒訂高級餐廳，就在巷口熱炒店點四道菜乾杯，聊到老闆都要打烊。",
+      "把 IKEA 當成每月約會聖地，挑完窗簾再買一支冰淇淋，一點一滴把家拼成最舒服的樣子。",
+      "偶爾為了誰倒垃圾和摺衣服拌嘴五分鐘，最後還是跟{partner}一起笑場去買手搖飲。",
+      "朋友群組都在搶親子飯店與安親班，你們兩個還在研究下個月要去九州還是福岡。"
+    ],
+    withKids_baby: [
+      "半夜三點被哭聲叫醒，跟{partner}閉著眼輪流拍嗝，像一支默契滿分的夜戰小隊。",
+      "第一次推著嬰兒車帶寶寶去海邊過夜旅行，行李塞爆後車廂，但海風裡的全家福超甜。",
+      "孩子剛學會搖搖晃晃走路與含糊叫爸媽，一整年的黑眼圈在這一秒全部值得。",
+      "週末帶寶寶去附近公園曬太陽，光是看著他抓落葉笑，兩個人就能幸福一整下午。",
+      "第一次帶小寶貝回外婆家過夜，親戚搶著抱，你跟{partner}終於趁機偷喝一杯熱咖啡。"
+    ],
+    withKids_prek: [
+      "{kidAge} 歲正是電力滿格的年紀，週末行程從咖啡廳全面變成公園溜滑梯、夜市與動物園。",
+      "帶著 {kidAge} 歲的孩子第一次飛日本樂園，推車、零食跟水壺塞滿背包，大人小孩都笑瘋。",
+      "暑假跟{partner}開車帶孩子衝墾丁看海玩沙，車上循環播放兒歌，累爆卻是最閃亮的記憶。",
+      "周末帶孩子去宜蘭農場餵梅花鹿，他嚇到緊緊抱住你的腿，那一刻突然覺得被深深需要。",
+      "看著 {kidAge} 歲的背影在海邊追著浪花跑，你跟{partner}悄悄感嘆時間怎麼過這麼快。"
+    ],
+    withKids_school: [
+      "暑假全家飛沖繩自駕五天，在海邊吃刨冰、逛水族館，孩子問：「明年還要不要再來？」",
+      "趁著連假帶全家去花蓮太魯閣與海邊散步，雖然小孩走一半喊腳痠，但合照笑得好燦爛。",
+      "{kidAge} 歲的功課與才藝班把晚上塞滿，盯作業盯到想翻白眼，但晚飯桌上笑聲總是滿滿。",
+      "孩子開始有自己的小秘密，週末全家窩在客廳打電動吃炸雞，這就是最平凡卻紮實的幸福。",
+      "校慶運動會那天，你在操場邊比誰都大聲地替孩子加油，轉頭看見{partner}也喊到燒聲。"
+    ],
+    withKids_teen: [
+      "趁寒假全家飛北海道看雪，雖然 {kidAge} 歲的孩子一路戴耳機，但打雪仗時還是笑回當年。",
+      "暑假一起去日本九州鐵道旅行，孩子居然開始會幫忙查路線跟翻譯，突然有種「長大了」的酸甜。",
+      "孩子已經 {kidAge} 歲進入青春期，偶爾跟你頂嘴，但你還是會在餐桌上默默把最好吃的菜夾給他。",
+      "家裡從奶瓶與哭聲變成耳機與音樂聲，你跟{partner}並肩看著孩子一步步長成自己的樣子。"
+    ]
+  }
+};
+
+function pickRichStory(pool, vars = {}, usedSet = null) {
+  if (!pool || !pool.length) return "";
+  let candidates = usedSet ? pool.filter(s => !usedSet.has(s)) : pool;
+  if (!candidates.length) candidates = pool;
+  const raw = candidates[Math.floor(Math.random() * candidates.length)];
+  if (usedSet) usedSet.add(raw);
+  return raw.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
+}
+
 function buildYearlyStoryTimeline(mode, startYear, endYear = 2027, ctx = {}) {
   const sY = clamp(Math.round(startYear), 1982, 2026);
   const eY = Math.max(sY + 1, Math.min(2027, Math.round(endYear)));
@@ -9061,11 +9429,13 @@ function renderModeInvest(root) {
       const primaryInv = ms.invest.items[0];
       const primaryAssetName = primaryInv.name.replace(/ \(.*\)/, "");
       const hasCryptoAsset = ms.invest.items.some(it => ["btc", "eth", "doge", "sol"].includes(it.assetId));
+      const invUsed = new Set();
       const invTimeline = buildYearlyStoryTimeline("invest", firstYr, 2027, {
         milestonesByYear: invMilestones,
         getStateAt: (y) => y < firstYr ? "pre" : (hasCryptoAsset && y % 2 === 1 ? "crypto" : "hold"),
         describeYear: (y, world, st) => {
           const holdN = Math.max(1, y - firstYr + 1);
+          const vars = { asset: primaryAssetName, n: holdN };
           if (world) {
             if (y === 2020) return { sub: `疫情熔斷嚇跑一堆人，你咬牙抱緊「${primaryAssetName}」挺過恐慌，迎來史詩級大印鈔反彈。` };
             if (y === 2021) return { sub: `三級警戒在家天天盯盤，連早餐店都在聊股票，你手上的「${primaryAssetName}」越抱越有感。` };
@@ -9073,27 +9443,18 @@ function renderModeInvest(root) {
             if (y === 2023) return { sub: `生成式 AI 點燃全球資金浪潮，抱了「${primaryAssetName}」${holdN} 年的你，開始感受到時間複利的威力。` };
             if (y === 2024) return { sub: `市場天天創新高，朋友後悔沒上車，你在螢幕前看著「${primaryAssetName}」靜靜微笑。` };
             if (y === 2008) return { sub: `金融海嘯席捲全球，你手上的「${primaryAssetName}」一度腰斬，忍住不賣成了最大的豪賭。` };
+            if (y === 2015) return { sub: pickRichStory(RICH_MODE_STORIES.invest.drawdown, vars, invUsed) };
             return null;
           }
-          const lines = hasCryptoAsset ? [
-            `持有「${primaryAssetName}」第 ${holdN} 年，半夜又插針震盪，你默默把冷錢包鎖進抽屜繼續睡。`,
-            `「${primaryAssetName}」上沖下洗了一整年，群組天天在猜頂猜底，你只記得當年按下去的勇氣。`,
-            `第 ${holdN} 年的某個週末，朋友笑問你還沒賣嗎？你看著長期曲線笑而不語。`,
-            `市場新聞一下說要歸零、一下說要起飛，抱著「${primaryAssetName}」第 ${holdN} 年你早就練成鋼鐵心臟。`
-          ] : (holdN <= 2 ? [
-            `買進「${primaryAssetName}」第 ${holdN} 年，帳面小漲小跌都讓你心跳加速，差點手癢先跑。`,
-            `剛進場第 ${holdN} 年還在適應波動，同事都在猜明牌，你選擇先穩穩抱著看看。`
-          ] : (holdN <= 5 ? [
-            `抱住「${primaryAssetName}」第 ${holdN} 年，跌了 15% 的那一週不敢開券商 App，乾脆去跑步放空。`,
-            `第 ${holdN} 年領到一筆配息或看著帳面浮盈，請自己吃了一頓平常捨不得點的燒肉。`,
-            `朋友勸你「有賺先落袋」，抱著「${primaryAssetName}」第 ${holdN} 年的你卻想看看時間能帶你走多遠。`
-          ] : [
-            `「${primaryAssetName}」已經陪你走過第 ${holdN} 個年頭，這筆錢悄悄從數字變成了生活的底氣。`,
-            `持有第 ${holdN} 年早已不天天盯盤，原來投資最難的從來不是買對，而是耐得住寂寞。`
-          ]));
+          if (st === "pre") {
+            return { title: `${y} 年・場外觀望`, sub: pickRichStory(RICH_MODE_STORIES.invest.pre, vars, invUsed) };
+          }
+          const pool = hasCryptoAsset && Math.random() < 0.65
+            ? RICH_MODE_STORIES.invest.crypto
+            : (holdN <= 2 ? RICH_MODE_STORIES.invest.early : (holdN <= 5 ? RICH_MODE_STORIES.invest.mid : RICH_MODE_STORIES.invest.long));
           return {
             title: `${y} 年・持有第 ${holdN} 年`,
-            sub: lines[(y + holdN) % lines.length]
+            sub: pickRichStory(pool, vars, invUsed)
           };
         },
         endTitle: "帳單揭曉的時刻",
@@ -9422,11 +9783,13 @@ function renderModeHouse(root) {
       const primaryHome = ms.house.items[0];
       const homePlace = primaryHome.town || primaryHome.district;
       const homeType = primaryHome.typeName || "房子";
+      const houseUsed = new Set();
       const houseTimeline = buildYearlyStoryTimeline("house", firstYr, 2027, {
         milestonesByYear: houseMilestones,
         getStateAt: (y) => y < firstYr ? "pre" : "own",
-        describeYear: (y, world) => {
+        describeYear: (y, world, st) => {
           const livedN = Math.max(1, y - firstYr + 1);
+          const vars = { place: homePlace, type: homeType, n: livedN };
           if (world) {
             if (y === 2020) return { sub: `疫情讓超低利率點燃買盤，你慶幸早在「${homePlace}」先卡好自己的家，實價登錄開始往上跳。` };
             if (y === 2021) return { sub: `三級警戒整天待在「${homePlace}」這間${homeType}裡，第一次覺得有陽台與自己的客廳有多珍貴。` };
@@ -9437,21 +9800,13 @@ function renderModeHouse(root) {
             if (y === 2008) return { sub: `金融海嘯讓「${homePlace}」看屋量驟降，你咬牙守住繳款，後來迎來了十年長牛。` };
             return null;
           }
-          const lines = livedN <= 2 ? [
-            `入住「${homePlace}」第 ${livedN} 年，週末跑 IKEA 與五金行成了最大娛樂，一點一滴把空屋變成家。`,
-            `剛搬進這間${homeType}第 ${livedN} 年，還在熟悉附近哪家早餐店好吃、垃圾車幾點來。`
-          ] : (livedN <= 5 ? [
-            `住在「${homePlace}」第 ${livedN} 年，巷口開了連鎖超市與咖啡廳，生活機能一年比一年完整。`,
-            `第 ${livedN} 年第一次參加管委會會議討論電梯保養，突然發現自己真的長成了會照顧家的樣子。`,
-            `鄰居群組又在貼「${homePlace}」最新實價登錄，你算完帳面增值，決定晚上買鹽酥雞慶祝。`
-          ] : [
-            `這間「${homePlace}」的${homeType}陪你走過第 ${livedN} 年，年底對帳房貸本金少了一大截，超踏實。`,
-            `入住第 ${livedN} 年，早餐店阿姨早記得你愛喝微糖，這裡早就不只是資產，而是你人生的座標。`,
-            `颱風夜在「${homePlace}」聽著窗外風雨，慶幸當初咬牙買下這裡，給自己留了一盞不會熄的燈。`
-          ]);
+          if (st === "pre") {
+            return { title: `${y} 年・存頭期看屋期`, sub: pickRichStory(RICH_MODE_STORIES.house.pre, vars, houseUsed) };
+          }
+          const pool = livedN <= 2 ? RICH_MODE_STORIES.house.early : (livedN <= 5 ? RICH_MODE_STORIES.house.mid : RICH_MODE_STORIES.house.long);
           return {
             title: `${y} 年・${homePlace}第 ${livedN} 年`,
-            sub: lines[(y + livedN) % lines.length]
+            sub: pickRichStory(pool, vars, houseUsed)
           };
         },
         endTitle: "打開 2027 年房價報告",
@@ -9745,12 +10100,14 @@ function renderModeMajor(root) {
       const hasGradP = ms.major.gradPath !== "none";
       const gObj = hasGradP ? (allMajors.find(m => m.id === ms.major.gMajorId) || uObj) : null;
       const enterWorkY = hasGradP ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (uObj.id === "med" ? 6 : 4));
-      const cm = res.careerMeta || { companyTier: "mid", tierLabel: "中堅企業", company: "", role: "", studyS: 3, clubS: 3, loveS: 3, workS: 2 };
+      const cm = res.careerMeta || { companyTier: "mid", tierLabel: "中堅企業", company: "", role: "", studyS: 3, clubS: 3, loveS: 3, workS: 2, careerYearMap: {} };
       const uL = ms.major.uniLife || { study: 3, club: 3, love: 3, work: 2 };
       const gL = ms.major.gradLife || { study: 3, club: 2, love: 2, work: 2 };
-      const isWeakStart = cm.companyTier === "small" || (cm.studyS <= 2.4 && cm.workS <= 2.6) || (cm.loveS >= 4.1 && cm.studyS <= 2.8);
-      const isStrongStart = !isWeakStart && (cm.companyTier === "top" || cm.studyS >= 3.9);
-      const isHustleStart = !isWeakStart && !isStrongStart && (cm.companyTier === "startup" || cm.clubS >= 4 || cm.workS >= 4);
+      const isWeakStart = cm.isWeakOpen !== undefined ? cm.isWeakOpen : (cm.companyTier === "small" || (cm.studyS <= 2.4 && cm.workS <= 2.6) || (cm.loveS >= 4.1 && cm.studyS <= 2.8));
+      const isStrongStart = cm.isStrongOpen !== undefined ? cm.isStrongOpen : (!isWeakStart && (cm.companyTier === "top" || cm.studyS >= 3.9));
+      const isHustleStart = cm.isHustleOpen !== undefined ? cm.isHustleOpen : (!isWeakStart && !isStrongStart && (cm.companyTier === "startup" || cm.clubS >= 4 || cm.workS >= 4));
+      const cyMap = cm.careerYearMap || {};
+      const majorUsed = new Set();
 
       const majorMilestones = {};
       majorMilestones[ms.major.uniYear] = [{
@@ -9771,28 +10128,20 @@ function renderModeMajor(root) {
         });
       }
       if (!majorMilestones[enterWorkY]) majorMilestones[enterWorkY] = [];
+      const firstRec = cyMap[enterWorkY] || {
+        comp: cm.firstCompany || cm.company,
+        grade: cm.startGrade || "專員",
+        monthly: cm.startMonthly || 4.0,
+        annual: cm.startAnnual || 54
+      };
+      const huntPoolKey = isWeakStart ? "weak" : (isStrongStart ? "strong" : (isHustleStart ? "hustle" : "mid"));
       majorMilestones[enterWorkY].push({
         pill: `${enterWorkY}入職`,
-        title: isWeakStart
-          ? "求職碰壁・從底層開局"
-          : (isStrongStart
-            ? "畢業即獲大廠青睞"
-            : (isHustleStart ? "靠實戰闖進職場" : "畢業踏入職場")),
-        sub: isWeakStart
-          ? "履歷投了四十幾封石沉大海，收了一堆無聲卡與感謝信，只好先去小公司咬牙爬起"
-          : (isStrongStart
-            ? "在校努力終於兌現，還沒畢業就拿到預聘與一線門票，起跑點贏在前面"
-            : (isHustleStart
-              ? "成績不算頂尖，但靠社團與打工的臨場應對，面試談笑風生搶到挑戰舞台"
-              : "經歷幾輪面試與談薪，拿到中堅企業的入場券，正式成為大人"))
+        title: `入職「${firstRec.comp}」・${firstRec.grade}`,
+        sub: pickRichStory(RICH_MODE_STORIES.major.jobHunt[huntPoolKey], firstRec, majorUsed)
       });
 
       const gNameShort = gObj ? gObj.name.replace(/（\d+年）/, "") : "";
-      // 隨機排入真實職場大事件：升等加薪、裁員／縮編、跳槽逆襲、卡升遷（避免重複）
-      let usedLayoff = false;
-      let usedPromo = false;
-      let usedHop = false;
-      let layoffYear = -1;
       const majorTimeline = buildYearlyStoryTimeline("major", ms.major.uniYear, 2027, {
         milestonesByYear: majorMilestones,
         getStateAt: (y) => {
@@ -9802,126 +10151,78 @@ function renderModeMajor(root) {
         },
         describeYear: (y, world, st) => {
           const uniGrade = y - ms.major.uniYear + 1;
-          const workN = Math.max(1, y - enterWorkY + 1);
-          if (world) {
-            if (y === 2020) {
-              return st === "work"
-                ? { sub: `疫情按下暫停鍵，職場第 ${workN} 年首度整月遠距開會，公司有人放無薪假、也有人趁機扛下關鍵任務。` }
-                : { sub: `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，你盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
-            }
-            if (y === 2021) {
-              return st === "work"
-                ? { sub: `三級警戒在家邊等兩點記者會邊回訊息，工作第 ${workN} 年的你一邊擔心獎金縮水一邊咬牙把進度扛住。` }
-                : { sub: `在「${st === "grad" ? gNameShort + "所" : uNameShort}」經歷線上期末與視訊實驗討論，同學好幾個月只能隔著螢幕見面。` };
-            }
-            if (y === 2022 && st === "work") {
-              usedLayoff = true;
-              layoffYear = y;
-              return { title: `${y} 年・裁員與凍招寒冬`, sub: `全球升息引爆科技業與新創裁員凍招潮，你身邊有戰友突然收到資遣通知，職場第 ${workN} 年第一次體會景氣說翻就翻。` };
-            }
-            if (y === 2023) {
-              return st === "work"
-                ? { sub: `生成式 AI 橫空出世，職場第 ${workN} 年的你趕緊把新工具裝進工作流，生怕一不小心就被時代洗掉。` }
-                : { sub: `還在念「${st === "grad" ? gNameShort + "所" : uNameShort}」就遇上 AI 元年，同學們寫報告與程式的規則一夕被改寫。` };
-            }
+          const rec = cyMap[y];
+          const workN = rec ? rec.wn : Math.max(1, y - enterWorkY + 1);
+          const vars = rec
+            ? { comp: rec.comp, grade: rec.grade, monthly: rec.monthly, annual: rec.annual, delta: rec.deltaText, n: workN }
+            : { comp: cm.company, grade: cm.role, monthly: "-", annual: cm.annualSalary, delta: "", n: workN };
+
+          if (world && st !== "work") {
+            if (y === 2020) return { sub: `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
+            if (y === 2021) return { sub: `在「${st === "grad" ? gNameShort + "所" : uNameShort}」經歷線上期末與視訊討論，同學好幾個月只能隔著螢幕見面。` };
+            if (y === 2023) return { sub: `還在念「${st === "grad" ? gNameShort + "所" : uNameShort}」就遇上 AI 元年，同學們寫報告與程式的規則一夕被改寫。` };
             return null;
           }
           if (st === "uni") {
             const gLabel = ["", "大一", "大二", "大三", "大四", "延畢", "實習"][Math.min(6, Math.max(1, uniGrade))];
-            const campusLines = [];
-            if (uL.study >= 4) campusLines.push(`「${uNameShort}」${gLabel}拚命讀書刷題，期末考前睡不到四小時，成績單漂亮得讓同學羨慕。`);
-            if (uL.love >= 4) campusLines.push(`${gLabel}的心思大半都在戀愛上，翹了幾堂早八去陪對方，學分低空飛過但回憶很滿。`);
-            if (uL.club >= 4) campusLines.push(`${gLabel}把時間全砸在社團成發與營隊，雖然成績普普，但練出了一身超強溝通力。`);
-            if (uL.work >= 4) campusLines.push(`${gLabel}下課就衝去打工排班，提早嚐到賺錢的辛苦，也存下比同屆多一點的底氣。`);
-            if (!campusLines.length) {
-              campusLines.push(`「${uNameShort}」${gLabel}這一年，必修課和社團把行事曆塞滿，期末週的咖啡喝得比水還多。`);
-              campusLines.push(`${gLabel}在系館熬夜趕報告，下課跟室友去吃巷口滷肉飯，聊著以後畢業想去哪間公司。`);
-            }
-            return { title: `${y} 年・${uNameShort}${gLabel}`, sub: campusLines[y % campusLines.length] };
+            const focus = uL.study >= 4 ? "study" : (uL.love >= 4 ? "love" : (uL.club >= 4 ? "club" : (uL.work >= 4 ? "work" : "balanced")));
+            return {
+              title: `${y} 年・${uNameShort}${gLabel}`,
+              sub: pickRichStory(RICH_MODE_STORIES.major.uni[focus], { uMajor: uNameShort, grade: gLabel }, majorUsed)
+            };
           }
           if (st === "grad") {
             const gLbl = (y - ms.major.gradYear + 1) <= 1 ? "碩一" : "碩二";
-            const gradLines = [];
-            if (gL.study >= 4) gradLines.push(`「${gNameShort}所」${gLbl}瘋狂做實驗寫論文，指導教授一句「再跑一次」讓人瞬間醒腦，底子越磨越硬。`);
-            if (gL.love >= 4) gradLines.push(`${gLbl}在論文進度與戀愛之間走鋼索，還好最後沒延畢，但也少了一些刷履歷的籌碼。`);
-            if (gL.work >= 4) gradLines.push(`${gLbl}一邊趕研究一邊接產學／實習案，提早把業界規則摸得一清二楚。`);
-            if (!gradLines.length) gradLines.push(`「${gNameShort}所」${gLbl}在文獻、口試和咖啡因之間求生，悄悄認識了一批未來業界的戰友。`);
-            return { title: `${y} 年・${gNameShort}所${gLbl}`, sub: gradLines[y % gradLines.length] };
-          }
-
-          // 若去年剛遇上裁員／縮編，今年接一個合理的「重新出發」轉折
-          if (layoffYear === y - 1) {
+            const gFocus = gL.study >= 4 ? "study" : (gL.love >= 4 ? "love" : (gL.work >= 4 ? "work" : "balanced"));
             return {
-              title: `${y} 年・裁員後重新出發`,
-              sub: `拿著去年的資遣費喘了口氣，你把履歷重寫了五版、咬牙去面試十幾場，終於抓住了下一份更穩的機會。`
+              title: `${y} 年・${gNameShort}所${gLbl}`,
+              sub: pickRichStory(RICH_MODE_STORIES.major.grad[gFocus], { gMajor: gNameShort, gLbl }, majorUsed)
             };
           }
 
-          // 職場第 1–2 年：延續開局強弱
-          if (workN <= 2) {
-            if (isWeakStart) {
-              return workN === 1
-                ? { title: `${y} 年・底層磨練開局`, sub: `求職季吃盡苦頭才擠進小公司，天天打雜被唸到懷疑人生，深夜邊改表邊發誓一定要翻身。` }
-                : { title: `${y} 年・苦蹲練功第 2 年`, sub: `大學沒拚的債現在通通用加班還！薪水不算高，但你開始偷偷自學技能，把履歷一點一點補回來。` };
+          // 職場年份：優先顯示真實公司、職等、月薪/年薪與升遷/加薪/裁員/跳槽事件
+          if (rec) {
+            if (rec.evType === "promo") {
+              return { title: `${y} 年・升等 ${rec.grade}（${rec.deltaText}）`, sub: pickRichStory(RICH_MODE_STORIES.major.work.promo, vars, majorUsed) };
             }
-            if (isStrongStart) {
-              return workN === 1
-                ? { title: `${y} 年・大廠高壓開局`, sub: `靠著在學時的硬實力直進大廠，底薪與制度都讓人羨慕，但週會簡報被電得飛起，每天都在高速升級。` }
-                : { title: `${y} 年・快速站穩腳步`, sub: `表現優於同梯新人，第 ${workN} 年就拿到不錯的考績與第一波調薪，終於帶家人去吃了頓大餐。` };
+            if (rec.evType === "raise") {
+              return { title: `${y} 年・調薪 ${rec.deltaText}・${rec.comp}`, sub: pickRichStory(RICH_MODE_STORIES.major.work.raise, vars, majorUsed) };
             }
-            return {
-              title: `${y} 年・職場第 ${workN} 年`,
-              sub: workN === 1
-                ? `第一份工作簡報被退了七次，凌晨改完最後一頁時差點落淚，但也終於摸懂什麼叫職場標準。`
-                : `遇上專案緊急上線，跟團隊吃超商宵夜守到半夜，領到第一筆完整年終時覺得撐過去了。`
-            };
+            if (rec.evType === "layoff") {
+              return { title: `${y} 年・${rec.comp} 裁員風波`, sub: pickRichStory(RICH_MODE_STORIES.major.work.layoff, vars, majorUsed) };
+            }
+            if (rec.evType === "afterLayoff") {
+              return { title: `${y} 年・轉戰 ${rec.comp}`, sub: pickRichStory(RICH_MODE_STORIES.major.work.afterLayoff, vars, majorUsed) };
+            }
+            if (rec.evType === "hopWeak") {
+              return { title: `${y} 年・逆襲跳槽 ${rec.comp}`, sub: pickRichStory(RICH_MODE_STORIES.major.work.hopWeak, vars, majorUsed) };
+            }
+            if (rec.evType === "hopStrong") {
+              return { title: `${y} 年・挖角跳槽 ${rec.comp}`, sub: pickRichStory(RICH_MODE_STORIES.major.work.hopStrong, vars, majorUsed) };
+            }
+            if (rec.evType === "stuck") {
+              return { title: `${y} 年・升遷卡關（${rec.comp}）`, sub: pickRichStory(RICH_MODE_STORIES.major.work.stuck, vars, majorUsed) };
+            }
+            if (rec.evType === "earlyWeak") {
+              return { title: `${y} 年・${rec.comp}（${rec.grade}）`, sub: pickRichStory(RICH_MODE_STORIES.major.work.earlyWeak, vars, majorUsed) };
+            }
+            if (rec.evType === "earlyStrong") {
+              return { title: `${y} 年・${rec.comp}（${rec.grade}）`, sub: pickRichStory(RICH_MODE_STORIES.major.work.earlyStrong, vars, majorUsed) };
+            }
           }
-
-          // 職場第 3 年以後：多元隨機事件（升等加薪／裁員縮編／跳槽逆襲／卡升遷／帶新人）
-          const r = Math.random();
-          if (!usedPromo && workN >= 3 && r < 0.28) {
-            usedPromo = true;
-            return {
-              title: `${y} 年・升等加薪！`,
-              sub: `連續兩年扛下硬仗，主管今年終於點名替你提前升等！看著薪資單上調漲的數字與加碼分紅，這幾年的熬夜全部值得。`
-            };
+          if (world) {
+            if (y === 2020) return { sub: `疫情按下暫停鍵，在「${vars.comp}」（${vars.grade}）首度整月遠距開會，公司有人放無薪假，年薪守在 ${vars.annual} 萬。` };
+            if (y === 2021) return { sub: `三級警戒在家工作，「${vars.comp}」第 ${workN} 年（月薪 ${vars.monthly} 萬），邊等兩點記者會邊扛下專案進度。` };
+            if (y === 2023) return { sub: `AI 元年衝擊產業，在「${vars.comp}」擔任 ${vars.grade}（年薪 ${vars.annual} 萬）的你趕緊把新工具裝進工作流。` };
+            return null;
           }
-          if (!usedLayoff && workN >= 4 && r >= 0.28 && r < 0.44) {
-            usedLayoff = true;
-            layoffYear = y;
-            return {
-              title: `${y} 年・公司縮編與裁員風波`,
-              sub: `公司遇上業務逆風啟動部門裁撤，你在名單揭曉前失眠了一整週——最後被迫收起紙箱離開，人生突然按下重來鍵。`
-            };
-          }
-          if (!usedHop && workN >= 3 && r >= 0.44 && r < 0.66) {
-            usedHop = true;
-            return isWeakStart
-              ? {
-                title: `${y} 年・跳槽大逆襲！`,
-                sub: `在底層咬牙熬了幾年終於迎來翻身！這次面試官不再盯著當年成績單，而是搶著替你的實戰能力開出 +35% 調薪 Offer。`
-              }
-              : {
-                title: `${y} 年・獵頭挖角與跳槽`,
-                sub: `收到同行獵頭的私訊才驚覺自己已經這麼搶手，談完兩輪面試成功跳槽加薪，連主管慰留都留不住。`
-              };
-          }
-          if (r >= 0.66 && r < 0.78) {
-            return {
-              title: `${y} 年・升遷卡關與內耗`,
-              sub: `明明今年專案做到最好，卻因部門配額被卡了一年升遷、調薪只給 3%。那晚你關掉電腦，默默更新了自己的履歷。`
-            };
-          }
-          const genericWork = [
-            `職涯第 ${workN} 年碰上超雷跨部門甩鍋，你學會把數據跟紀錄攤在桌上講話，從菜鳥進化成沒人敢小看的戰力。`,
-            `入行第 ${workN} 年開始帶新人，看到對方加班趕簡報差點哭出來，忍不住順手多買了一杯飲料放在他桌上。`,
-            `第 ${workN} 年歷經一次組織改組與換主管，雖然一度很想提離職，但撐過去後拿下了更核心的舞台。`,
-            `職場第 ${workN} 年迎來一波不錯的年終與調薪，雖然離財富自由還遠，但終於能在薪水與生活間找到節奏。`
-          ];
-          return { title: `${y} 年・職場第 ${workN} 年`, sub: genericWork[(y + workN) % genericWork.length] };
+          return {
+            title: `${y} 年・${vars.comp}（${vars.grade}）`,
+            sub: pickRichStory(RICH_MODE_STORIES.major.work.daily, vars, majorUsed)
+          };
         },
-        endTitle: "打開 2027 年的名片",
-        endSub: "看看命運把你帶到哪間公司與職位"
+        endTitle: `2027｜${cm.company.split(" / ")[0]}・${cm.role}`,
+        endSub: `預估年薪 ${fmtMoney(cm.annualSalary)}，點開看完整起薪與升遷軌跡`
       });
       runModeMontage("時代與職涯", ms.major.uniYear, 2027, majorTimeline, "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
@@ -10515,7 +10816,117 @@ function buildMajorResult() {
     annualSalary = Math.round(annualSalary * 0.96);
   }
 
-  const finalSummary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。結合你的校園投入度與機運（一線大廠機率約 ${Math.round(topChance * 100)}%），2027 年的你在【${tierLabel}】「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。${gradMacroNote}`;
+  // 計算畢業後第一間真實公司、起薪（月薪／年薪）、職等與逐年升遷／調薪／跳槽／裁員軌跡
+  const gradeLadder = GRADE_SYSTEM_BY_SECTOR[sector] || GRADE_SYSTEM_BY_SECTOR["人文與社會"];
+  const compPoolBySector = FIRST_COMPANY_POOLS[sector] || FIRST_COMPANY_POOLS["人文與社會"];
+  const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const isWeakOpen = companyTier === "small" || (studyS <= 2.4 && workS <= 2.6) || (loveS >= 4.1 && studyS <= 2.8);
+  const isStrongOpen = !isWeakOpen && (companyTier === "top" || studyS >= 3.9);
+  const isHustleOpen = !isWeakOpen && !isStrongOpen && (companyTier === "startup" || clubS >= 4 || workS >= 4);
+  const openTierKey = isStrongOpen ? "top" : (isWeakOpen ? "small" : (companyTier === "startup" ? "startup" : "mid"));
+  const firstCompany = pickFrom(compPoolBySector[openTierKey] || compPoolBySector.mid);
+  const startFactor = openTierKey === "top" ? 1.0 : (openTierKey === "mid" ? 0.86 : (openTierKey === "startup" ? 0.82 : 0.72));
+  const monthsPay = openTierKey === "top" ? 14 : (openTierKey === "small" ? 12.5 : 13.5);
+  const startAnnual = Math.max(36, Math.round(salTable[0] * startFactor));
+  const startMonthly = Math.round((startAnnual / monthsPay) * 10) / 10;
+  const startGrade = gradeLadder[0];
+
+  const careerYearMap = {};
+  let curComp = firstCompany;
+  let curGradeIdx = 0;
+  let curAnnual = startAnnual;
+  let didLayoff = false;
+  let didPromo = false;
+  let didHop = false;
+  let lastLayoffY = -1;
+  const totalWorkSpan = Math.max(1, 2027 - gradEndYear);
+  const targetFinalComp = (company.split(" / ")[0] || firstCompany).trim();
+
+  for (let y = gradEndYear; y <= 2027; y++) {
+    const wn = y - gradEndYear + 1;
+    let evType = "daily";
+    let deltaPct = 0;
+    if (y === gradEndYear) {
+      evType = "start";
+    } else if (y === 2027) {
+      deltaPct = curAnnual > 0 ? Math.round(((annualSalary - curAnnual) / curAnnual) * 100) : 0;
+      curAnnual = annualSalary;
+      curGradeIdx = Math.max(curGradeIdx, Math.min(gradeLadder.length - 1, levelIdx));
+      curComp = targetFinalComp;
+      evType = "final";
+    } else if (lastLayoffY === y - 1) {
+      const nextTierKey = isStrongOpen ? "top" : "mid";
+      curComp = pickFrom(compPoolBySector[nextTierKey] || compPoolBySector.mid);
+      const nextA = Math.round(curAnnual * (1.06 + Math.random() * 0.14));
+      deltaPct = Math.round(((nextA - curAnnual) / curAnnual) * 100);
+      curAnnual = nextA;
+      evType = "afterLayoff";
+    } else if (wn <= 2) {
+      const pct = isStrongOpen ? (0.06 + Math.random() * 0.08) : (0.03 + Math.random() * 0.05);
+      deltaPct = Math.round(pct * 100);
+      curAnnual = Math.round(curAnnual * (1 + pct));
+      evType = isWeakOpen ? "earlyWeak" : (isStrongOpen ? "earlyStrong" : "daily");
+    } else if (y === 2022 && !didLayoff && Math.random() < 0.55) {
+      didLayoff = true;
+      lastLayoffY = y;
+      evType = "layoff";
+      deltaPct = 0;
+    } else {
+      const r = Math.random();
+      const progress = (y - gradEndYear) / totalWorkSpan;
+      const desiredAnnual = Math.round(startAnnual + (annualSalary - startAnnual) * progress);
+      if (!didPromo && wn >= 3 && r < 0.28) {
+        didPromo = true;
+        curGradeIdx = Math.min(gradeLadder.length - 1, curGradeIdx + 1);
+        const target = Math.max(Math.round(curAnnual * 1.16), desiredAnnual);
+        deltaPct = Math.round(((target - curAnnual) / curAnnual) * 100);
+        curAnnual = target;
+        evType = "promo";
+      } else if (!didLayoff && wn >= 4 && r >= 0.28 && r < 0.42) {
+        didLayoff = true;
+        lastLayoffY = y;
+        evType = "layoff";
+      } else if (!didHop && wn >= 3 && r >= 0.42 && r < 0.65) {
+        didHop = true;
+        const hopTierKey = (companyTier === "top" || isStrongOpen || (!isWeakOpen && Math.random() < 0.5)) ? "top" : "mid";
+        curComp = pickFrom(compPoolBySector[hopTierKey] || compPoolBySector.mid);
+        curGradeIdx = Math.min(gradeLadder.length - 1, Math.max(curGradeIdx, Math.round(levelIdx * progress)));
+        const target = Math.max(Math.round(curAnnual * (isWeakOpen ? 1.28 : 1.18)), desiredAnnual);
+        deltaPct = Math.round(((target - curAnnual) / curAnnual) * 100);
+        curAnnual = target;
+        evType = isWeakOpen ? "hopWeak" : "hopStrong";
+      } else if (r >= 0.65 && r < 0.78) {
+        const target = Math.round(curAnnual * 1.03);
+        deltaPct = Math.round(((target - curAnnual) / curAnnual) * 100);
+        curAnnual = target;
+        evType = "stuck";
+      } else if (r >= 0.78 && r < 0.90) {
+        const target = Math.max(Math.round(curAnnual * 1.09), desiredAnnual);
+        deltaPct = Math.round(((target - curAnnual) / curAnnual) * 100);
+        curAnnual = target;
+        evType = "raise";
+      } else {
+        const target = Math.max(Math.round(curAnnual * 1.04), Math.round(desiredAnnual * 0.96));
+        deltaPct = Math.round(((target - curAnnual) / curAnnual) * 100);
+        curAnnual = target;
+        evType = "daily";
+      }
+    }
+    const curMonthly = Math.round((curAnnual / (curComp && openTierKey === "top" ? 14 : 13.5)) * 10) / 10;
+    careerYearMap[y] = {
+      year: y, wn, comp: curComp, grade: gradeLadder[curGradeIdx],
+      annual: curAnnual, monthly: curMonthly,
+      deltaPct, deltaText: deltaPct > 0 ? `+${deltaPct}%` : (deltaPct < 0 ? `${deltaPct}%` : "持平"),
+      evType
+    };
+  }
+
+  const finalSummary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年畢業後第一站加入「${firstCompany}」（${startGrade}，月薪 ${startMonthly} 萬／年薪約 ${startAnnual} 萬）。一路走到 2027 年，你在【${tierLabel}】「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。${gradMacroNote}`;
+
+  const promoHighlights = Object.values(careerYearMap)
+    .filter(x => ["start", "promo", "layoff", "afterLayoff", "hopStrong", "hopWeak", "final"].includes(x.evType))
+    .map(x => `${x.year} ${x.comp}（${x.grade}・年薪 ${x.annual} 萬）`)
+    .join(" → ");
 
   return {
     mode: "major", theme: "major", posterTheme, posterRank, badge: "科系篇",
@@ -10526,17 +10937,22 @@ function buildMajorResult() {
     headline, summary: finalSummary,
     careerMeta: {
       companyTier, tierLabel, company, role: roleBase[levelIdx],
-      studyS, clubS, loveS, workS, topChance, annualSalary
+      studyS, clubS, loveS, workS, topChance, annualSalary,
+      firstCompany, startGrade, startMonthly, startAnnual,
+      isWeakOpen, isStrongOpen, isHustleOpen,
+      careerYearMap
     },
     kpis: [
       { label: "2027 公司", val: company.split(" / ")[0], sub: `${tierLabel}・${sector}` },
       { label: "2027 職位", val: roleBase[levelIdx].split(" / ")[0], sub: `年資 ${workYears} 年` },
-      { label: "學歷路徑", val: hasGrad ? (isAbroad ? "海歸碩士" : "國內碩士") : "學士直入", sub: switched ? "跨領域轉彎" : "本科深耕" },
+      { label: "起薪公司", val: firstCompany, sub: `月薪 ${startMonthly} 萬` },
       { label: "AI 影響", val: aiBadge, sub: `${gradEndYear} 年入職` }
     ],
-    listTitle: "AI 浪潮、世界大事件與 2027 命運",
+    listTitle: "職涯薪資、職等軌跡與 2027 命運",
     listRows: [
       { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
+      { name: `首份工作｜${firstCompany}`, meta: `${gradEndYear} 年畢業加入「${firstCompany}」，職等「${startGrade}」，起薪月領 ${startMonthly} 萬（預估年薪約 ${startAnnual} 萬）。${isWeakOpen ? "（因在學投入度偏低，求職碰壁後從底層出發）" : (isStrongOpen ? "（憑在學表現直通一線大廠）" : "")}`, rightTop: `${startAnnual} 萬`, rightSub: startGrade, cls: "" },
+      { name: "升遷與跳槽軌跡", meta: promoHighlights, rightTop: `${fmtMoney(annualSalary)}`, rightSub: "2027 年薪", cls: "text-green" },
       { name: `校園命運｜${fateEv.tag}`, meta: `${fateEv.text}（本次大廠錄取率約 ${Math.round(topChance * 100)}%，擲中「${tierLabel}」）`, rightTop: tierLabel, rightSub: "隨機機運", cls: "" },
       { name: `AI 浪潮｜${aiBadge}`, meta: aiStory, rightTop: "2027", rightSub: aiBadge, cls: aiBadge === "AI 飛黃騰達" ? "text-green" : (aiBadge === "受 AI 衝擊" ? "text-red" : "") },
       { name: "時代記憶｜世界大事件", meta: eventTimelineText, rightTop: `${ms.major.uniYear}–27`, rightSub: "親歷時代", cls: "" },
@@ -10762,6 +11178,7 @@ function renderModeLove(root) {
         });
       }
       const partnerDisp = l.partnerNote ? `「${l.partnerNote}」` : "另一半";
+      const loveUsed = new Set();
       const loveTimeline = buildYearlyStoryTimeline("love", l.eventYear, 2027, {
         milestonesByYear: loveMilestones,
         getStateAt: (y) => {
@@ -10774,6 +11191,7 @@ function renderModeLove(root) {
           const togetherN = Math.max(1, y - l.eventYear + 1);
           const mN = marriedNow ? Math.max(1, y - l.marriageYear + 1) : 0;
           const kidAge = kidsNow ? Math.max(0, y - cYearNow) : -1;
+          const vars = { partner: partnerDisp, togetherN, mN, kidAge };
           if (world) {
             if (y === 2020) {
               if (st === "withKids") return { sub: `COVID-19 爆發那年孩子才 ${kidAge} 歲，兩人每天狂噴酒精消毒奶瓶與門把，緊緊守住這個小家。` };
@@ -10828,56 +11246,28 @@ function renderModeLove(root) {
           }
           if (st === "withKids") {
             const kStage = kidAge <= 0 ? "剛出生" : (kidAge <= 2 ? "學步期" : (kidAge <= 5 ? "幼稚園" : (kidAge <= 11 ? "國小" : "青春期")));
-            const kLines = kidAge <= 1 ? [
-              `半夜三點被哭聲叫醒，跟${partnerDisp}閉著眼輪流拍嗝，像一支默契滿分的夜戰小隊。`,
-              `第一次推著嬰兒車帶寶寶去海邊過夜旅行，行李塞爆後車廂，但海風裡的全家福超甜。`,
-              `孩子剛學會搖搖晃晃走路跟叫爸媽，一整年的黑眼圈在這一秒全部值得。`
-            ] : (kidAge <= 5 ? [
-              `${kidAge} 歲正是電力滿格的年紀，週末行程從咖啡廳全面變成公園溜滑梯與動物園。`,
-              `帶著 ${kidAge} 歲的孩子第一次出國飛日本，推車、零食跟水壺塞滿背包，在樂園裡笑得像小孩。`,
-              `暑假跟${partnerDisp}開車帶孩子衝墾丁看海，車上循環播兒歌，累到爆卻是最閃亮的記憶。`,
-              `看著 ${kidAge} 歲的背影在海邊追浪花，你跟${partnerDisp}悄悄感嘆時間怎麼過這麼快。`
-            ] : (kidAge <= 11 ? [
-              `${kidAge} 歲的功課與才藝班把晚上塞滿，雖然偶爾盯作業盯到想翻白眼，但一家人笑聲好多。`,
-              `暑假全家飛沖繩自駕五天，在海邊吃刨冰、逛水族館，孩子問「明年還要不要再來？」`,
-              `孩子開始有自己的小秘密，週末全家窩在客廳打電動吃炸雞，這就是最平凡的幸福。`
-            ] : [
-              `孩子已經 ${kidAge} 歲進入${kStage}，偶爾跟你頂嘴，但你還是會在餐桌上偷偷把最好吃的菜夾給他。`,
-              `趁寒假全家去北海道看雪，雖然孩子一路滑手機，但打雪仗時還是笑回當年那個小寶貝。`,
-              `家裡從哭聲變成青春期的音樂聲，你跟${partnerDisp}並肩看著孩子慢慢長成大人。`
-            ]));
-            return { title: `${y} 年・孩子 ${kidAge} 歲（${kStage}）`, sub: kLines[(y + kidAge) % kLines.length] };
+            const poolKey = kidAge <= 2 ? "withKids_baby" : (kidAge <= 5 ? "withKids_prek" : (kidAge <= 11 ? "withKids_school" : "withKids_teen"));
+            return {
+              title: `${y} 年・孩子 ${kidAge} 歲（${kStage}）`,
+              sub: pickRichStory(RICH_MODE_STORIES.love[poolKey], vars, loveUsed)
+            };
           }
           if (st === "marriedNoKids") {
-            const mLines = [
-              `結婚第 ${mN} 年，紀念日沒去高級餐廳，就在巷口熱炒店點四道菜乾杯，還是聊到打烊。`,
-              `今年跟${partnerDisp}飛去京都追楓葉，牽著手走過哲學之道，行李箱塞滿伴手禮回家。`,
-              `連假說走就走去台東泡溫泉看海，不用趕景點、下午就窩在民宿喝咖啡發呆。`,
-              `第 ${mN} 年的兩個人把 IKEA 當約會聖地，一點一滴把家拼成最適合彼此的形狀。`,
-              `朋友都在搶親子飯店，結婚第 ${mN} 年的你們已經訂好飛冰島追極光的機票。`,
-              `偶爾為誰洗碗倒垃圾拌嘴五分鐘，最後還是跟${partnerDisp}一起笑場去買手搖飲。`
-            ];
-            return { title: `${y} 年・結婚第 ${mN} 年`, sub: mLines[(y + mN) % mLines.length] };
+            return {
+              title: `${y} 年・結婚第 ${mN} 年`,
+              sub: pickRichStory(RICH_MODE_STORIES.love.marriedNoKids, vars, loveUsed)
+            };
           }
           if (st === "single") {
-            const sLines = [
-              `一個人的週末越來越自在，想睡到幾點、去哪家咖啡廳放空都自己說了算。`,
-              `買了張獨旅機票飛京都，在鴨川邊吹風、鑽進巷弄吃到一碗超讚的拉麵，覺得自由好奢侈。`,
-              `連假一個人搭火車去花蓮看太平洋日出，在民宿認識了幾個可愛的旅人，聊到半夜。`,
-              `今年又包了兩包紅包給朋友，微笑祝福後轉頭幫自己訂了一張飛北海道看雪的機票。`,
-              `一個人去台南逛老宅喝牛肉湯，走累了就回飯店泡澡，原來最舒服的旅伴就是自己。`,
-              `把房間整理成自己喜歡的樣子，偶爾想起${partnerDisp}，但也不再急著要一個答案。`
-            ];
-            return { title: `${y} 年・自在獨行`, sub: sLines[y % sLines.length] };
+            return {
+              title: `${y} 年・自在獨行`,
+              sub: pickRichStory(RICH_MODE_STORIES.love.single, vars, loveUsed)
+            };
           }
-          const dLines = [
-            `在一起第 ${togetherN} 年，第一次跟${partnerDisp}飛東京自由行，在地鐵迷路但撐著同一把傘笑得好甜。`,
-            `週末跟${partnerDisp}衝台南美食小旅行，從早吃到晚把肚子塞爆，回程高鐵一路睡到終點站。`,
-            `第 ${togetherN} 年的某個週五夜，兩個人為了吃火鍋還是拉麵猜拳，輸的人負責洗水果。`,
-            `趁連假租車環半島去墾丁看夕陽，在車上放著彼此最愛的歌單，時間好像慢了下來。`,
-            `在彼此最累的那一週默默把熱飲放在門口，原來喜歡就是慢慢變成習慣。`
-          ];
-          return { title: `${y} 年・相伴第 ${togetherN} 年`, sub: dLines[(y + togetherN) % dLines.length] };
+          return {
+            title: `${y} 年・相伴第 ${togetherN} 年`,
+            sub: pickRichStory(RICH_MODE_STORIES.love.dating, vars, loveUsed)
+          };
         },
         endTitle: "鏡頭拉回 2027 年的此刻",
         endSub: "看看現在身邊是誰"
