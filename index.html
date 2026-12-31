@@ -10343,17 +10343,6 @@ function renderModeResult(root, res) {
             `).join("")}
           </div>
 
-          ${res.mode !== "invest" ? `
-          <button type="button" class="poster-regret-strip" id="btn-open-mode-regret">
-            <div style="min-width:0;">
-              <div style="font-size:10px;font-weight:700;color:#E2B86F;letter-spacing:0.08em;margin-bottom:2px;">另一個如果⋯</div>
-              <div style="font-family:var(--font-display);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(res.regret.title)}</div>
-              <div style="font-size:11px;color:#F6D89E;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;">${escapeHtml(res.regret.diff)}</div>
-            </div>
-            <span style="color:#E2B86F;font-size:18px;flex-shrink:0;">›</span>
-          </button>
-          ` : ""}
-
           <div class="poster-colophon">
             <span style="font-family:var(--font-display);font-size:12px;">人生如果有如果</span>
             <button type="button" class="poster-theme-switch" id="btn-cycle-poster-theme" title="切換海報款式">↻ ${(POSTER_THEME_LIST.find(t => t.id === themeTag) || POSTER_THEME_LIST[0]).name}</button>
@@ -10398,21 +10387,15 @@ function renderModeResult(root, res) {
   document.getElementById("btn-open-mode-hero").addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); });
   document.getElementById("btn-open-mode-story").addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); });
   root.querySelectorAll("[data-open-detail]").forEach(el => el.addEventListener("click", () => { Sound.haptic(8); openModeDetailsModal(res); }));
-  const regretBtn = document.getElementById("btn-open-mode-regret");
-  if (regretBtn) regretBtn.addEventListener("click", () => openModeRegretModal(res));
   document.getElementById("btn-gen-share-img").addEventListener("click", () => openShareCardModal(res));
   document.getElementById("btn-copy-share-txt").addEventListener("click", () => {
-    const lines = [
+    const txt = [
       `《人生如果有如果｜${res.badge}》`,
       `${ms.player.name}（2027 年 ${age} 歲・${regDisp}）`,
       `${res.heroLabel}：${res.heroValue}（${res.heroSub}）`,
-      `「${res.headline}」`
-    ];
-    if (res.mode !== "invest") {
-      lines.push(`${res.regret.title}`, `${res.regret.diff}`);
-    }
-    lines.push(`👉 來玩你的如果：https://justplayone.io/life-what-if/ #人生如果有如果`);
-    const txt = lines.join("\n");
+      `「${res.headline}」`,
+      `👉 來玩你的如果：https://justplayone.io/life-what-if/ #人生如果有如果`
+    ].join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(() => { Sound.confirm(); showToast("已複製分享文字！"); }).catch(() => showToast("請手動截圖這張帶浮水印的卡片"));
     } else {
@@ -10734,8 +10717,8 @@ function generateShareCanvasDataUrl(res) {
   ctx.font = "400 28px sans-serif";
   wrapCanvasText(ctx, res.summary, 96, 538 + usedH + 22, W - 192, 46, 4);
 
-  if (res.mode === "invest" && Array.isArray(res.kpis) && res.kpis.length >= 4) {
-    // Sleek 2x2 KPI summary grid for Invest PNG poster (no regret block)
+  if (Array.isArray(res.kpis) && res.kpis.length >= 4) {
+    // Sleek 2x2 KPI summary grid for all 4 modes (no regret block)
     const boxW = (W - 192 - 24) / 2;
     const boxH = 136;
     res.kpis.slice(0, 4).forEach((k, idx) => {
@@ -10765,25 +10748,6 @@ function generateShareCanvasDataUrl(res) {
       ctx.font = "600 22px sans-serif";
       ctx.fillText(k.sub, bx + 28, by + 122, boxW - 56);
     });
-  } else {
-    // Regret highlight card
-    ctx.fillStyle = T.regBg;
-    ctx.fillRect(96, 870, W - 192, 295);
-    ctx.strokeStyle = T.regBorder;
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(96, 870, W - 192, 295);
-
-    ctx.fillStyle = "#E2B86F";
-    ctx.font = "700 26px sans-serif";
-    ctx.fillText("另一個如果⋯", 136, 926);
-
-    ctx.fillStyle = "#FFF4DF";
-    ctx.font = "700 36px Georgia, serif";
-    const rh = wrapCanvasText(ctx, res.regret.title, 136, 974, W - 272, 50, 2);
-
-    ctx.fillStyle = "rgba(244, 233, 216, 0.88)";
-    ctx.font = "400 28px sans-serif";
-    wrapCanvasText(ctx, res.regret.diff, 136, 992 + rh + 24, W - 272, 44, 2);
   }
 
   // Footer watermark brand
