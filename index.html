@@ -2491,6 +2491,73 @@
     border-radius: 10px;
     background: rgba(68, 56, 44, 0.04);
   }
+.campus-box {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(68, 54, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.campus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft, #5A4B3E);
+}
+.campus-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.campus-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink, #27211C);
+  white-space: nowrap;
+}
+.rate-pills {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.rate-pill {
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(68, 54, 42, 0.16);
+  background: rgba(255, 253, 249, 0.9);
+  color: #6B5C4E;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.rate-pill:active { transform: scale(0.94); }
+.rate-pill.active {
+  background: #2C4A70;
+  border-color: #2C4A70;
+  color: #F7F2E8;
+  box-shadow: 0 2px 6px rgba(44, 74, 112, 0.24);
+}
+.rate-pill.love.active {
+  background: #9B3C52;
+  border-color: #9B3C52;
+  box-shadow: 0 2px 6px rgba(155, 60, 82, 0.24);
+}
+.rate-pill.club.active {
+  background: #B87D32;
+  border-color: #B87D32;
+  box-shadow: 0 2px 6px rgba(184, 125, 50, 0.24);
+}
+.rate-pill.work.active {
+  background: #2B785C;
+  border-color: #2B785C;
+  box-shadow: 0 2px 6px rgba(43, 120, 92, 0.24);
+}
 </style>
 </head>
 <body>
@@ -7564,7 +7631,11 @@ function createModeState() {
     player: { name: "", birthDate: "1995-05-15", birthYear: 1995, region: "台北市", customRegion: "" },
     invest: { buyYear: 2018, assetId: "nvda", amount: 30, items: [] },
     house: { buyYear: 2018, city: "新竹縣", town: "竹北市（高鐵特區）", customNote: "", typeId: "elevator", items: [] },
-    major: { uniYear: 2013, uMajorId: "ee", gradPath: "domestic", gradYear: 2017, gMajorId: "cs" },
+    major: {
+      uniYear: 2013, uMajorId: "ee", gradPath: "domestic", gradYear: 2017, gMajorId: "cs",
+      uniLife: { study: 3, club: 3, love: 3, work: 2 },
+      gradLife: { study: 3, club: 2, love: 2, work: 2 }
+    },
     love: {
       step: 1, // 1: 感情轉折年份與選項, 2: 結婚與生小孩規劃
       eventYear: 2018,
@@ -8379,6 +8450,51 @@ function renderModeMajor(root) {
     `<optgroup label="${escapeHtml(c.name)}">${c.majors.map(m => `<option value="${m.id}" ${m.id === selectedId ? "selected" : ""}>${escapeHtml(m.name.replace(/（\d+年）/, ""))}</option>`).join("")}</optgroup>`
   ).join("");
 
+  if (!ms.major.uniLife) ms.major.uniLife = { study: 3, club: 3, love: 3, work: 2 };
+  if (!ms.major.gradLife) ms.major.gradLife = { study: 3, club: 2, love: 2, work: 2 };
+
+  const lifeDims = [
+    { key: "study", label: "拚書卷", cls: "" },
+    { key: "club",  label: "玩社團", cls: "club" },
+    { key: "love",  label: "談戀愛", cls: "love" },
+    { key: "work",  label: "打工族", cls: "work" }
+  ];
+
+  const getLifeBadge = (obj) => {
+    const s = obj.study || 3, c = obj.club || 3, l = obj.love || 3, w = obj.work || 2;
+    if (s >= 4 && c >= 4 && w >= 4) return "時間管理大師";
+    if (l >= 4 && s <= 2) return "戀愛腦警報";
+    if (s >= 4 && l <= 2 && c <= 2) return "專心卷王";
+    if (c >= 4 && s <= 2) return "社團人脈王";
+    if (w >= 4 && s <= 2) return "實戰打工王";
+    if (s <= 2 && c <= 2 && l <= 2 && w <= 2) return "佛系躺平";
+    const maxVal = Math.max(s, c, l, w);
+    if (s === maxVal && s >= 4) return "學業優先";
+    if (l === maxVal && l >= 4) return "愛情滋潤";
+    if (c === maxVal && c >= 4) return "活動咖";
+    if (w === maxVal && w >= 4) return "提早出社會";
+    return "平衡生活";
+  };
+
+  const renderLifeBlock = (scope, titleText, obj) => `
+    <div class="campus-box">
+      <div class="campus-head">
+        <span>${titleText}（1–5 分投入度）</span>
+        <span class="tag">${getLifeBadge(obj)}</span>
+      </div>
+      ${lifeDims.map(d => `
+        <div class="campus-row">
+          <div class="campus-label">${d.label}</div>
+          <div class="rate-pills">
+            ${[1, 2, 3, 4, 5].map(n => `
+              <button type="button" class="rate-pill ${d.cls} ${(obj[d.key] || 2) === n ? "active" : ""}" data-life-scope="${scope}" data-life-key="${d.key}" data-life-val="${n}">${n}</button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
   root.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
@@ -8387,7 +8503,7 @@ function renderModeMajor(root) {
     <div class="card" style="display:flex;flex-direction:column;gap:14px;">
       <div>
         <h2 class="stage-title">如果當年念了別的科系⋯</h2>
-        <p class="stage-desc">依據真實世界 2000–2027 產業消長，推算你在 2027 年的公司、職位與年薪。</p>
+        <p class="stage-desc">選下科系與你大學／研究所的投入度，系統會結合真實產業與隨機機運，推算你在 2027 年會進什麼等級的公司。</p>
       </div>
 
       <div class="section-box">
@@ -8402,6 +8518,7 @@ function renderModeMajor(root) {
             <select id="mm-umaj" class="select">${groupedOpts(ms.major.uMajorId)}</select>
           </div>
         </div>
+        ${renderLifeBlock("uni", "大學怎麼過的", ms.major.uniLife)}
       </div>
 
       <div class="section-box">
@@ -8422,6 +8539,7 @@ function renderModeMajor(root) {
               <select id="mm-gmaj" class="select">${groupedOpts(ms.major.gMajorId)}</select>
             </div>
           </div>
+          ${renderLifeBlock("grad", "研究所怎麼過的", ms.major.gradLife)}
         ` : ""}
       </div>
     </div>
@@ -8438,6 +8556,13 @@ function renderModeMajor(root) {
     ms.major.gradPath = b.dataset.mmGp;
     Sound.click(); renderModeMajor(root);
   }));
+  root.querySelectorAll("[data-life-scope]").forEach(b => b.addEventListener("click", () => {
+    const target = b.dataset.lifeScope === "grad" ? ms.major.gradLife : ms.major.uniLife;
+    target[b.dataset.lifeKey] = Number(b.dataset.lifeVal);
+    Sound.click();
+    saveModeState();
+    renderModeMajor(root);
+  }));
   const gyrEl = document.getElementById("mm-gyr");
   if (gyrEl) gyrEl.addEventListener("change", (e) => { ms.major.gradYear = Number(e.target.value); Sound.click(); });
   const gmajEl = document.getElementById("mm-gmaj");
@@ -8453,7 +8578,7 @@ function renderModeMajor(root) {
       runModeMontage("時代與職涯", ms.major.uniYear, 2027, [
         { at: 0.00, pill: "入學", title: `走進 ${uObj.name.replace(/（\d+年）/, "")}`, sub: `${ms.major.uniYear} 年，寫下你的青春` },
         { at: 0.45, pill: "浪潮", title: "真實世界正在劇烈洗牌", sub: "AI、半導體、少子化改寫了每一個系" },
-        { at: 0.86, pill: "2027", title: "打開 2027 年的名片", sub: "看看此刻的你在哪裡" }
+        { at: 0.86, pill: "2027", title: "打開 2027 年的名片", sub: "看看命運把你帶到哪間公司" }
       ], "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
@@ -8612,7 +8737,179 @@ function buildMajorResult() {
   if ((fid === "med" || fid === "dent") && workYears <= 4) {
     levelIdx = Math.min(levelIdx, workYears <= 2 ? 0 : 1);
   }
-  let annualSalary = salTable[levelIdx];
+  // 結合大學 / 研究所 1–5 分投入度，隨機擲出公司等級與 2027 校園命運
+  const uL = ms.major.uniLife || { study: 3, club: 3, love: 3, work: 2 };
+  const gL = ms.major.gradLife || { study: 3, club: 2, love: 2, work: 2 };
+  const mixLife = (k) => hasGrad ? (uL[k] * 0.55 + gL[k] * 0.45) : uL[k];
+  const studyS = mixLife("study");
+  const clubS  = mixLife("club");
+  const loveS  = mixLife("love");
+  const workS  = mixLife("work");
+
+  const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  let topChance = 0.34
+    + (studyS - 3) * 0.14
+    + (workS - 3) * 0.05
+    + (clubS >= 4 && studyS >= 3 ? 0.04 : 0)
+    - (loveS >= 4 ? (loveS - 3) * 0.09 : 0)
+    - (studyS <= 2 ? 0.14 : 0)
+    + (isAbroad ? 0.14 : (hasGrad ? 0.06 : -0.05));
+  topChance = clamp(topChance, 0.06, 0.84);
+  const startupChance = clamp(0.04 + (clubS - 2.5) * 0.03 + (workS - 2.5) * 0.03, 0.03, 0.24);
+  const midChance = clamp((1 - topChance - startupChance) * 0.62, 0.10, 0.62);
+
+  const roll = Math.random();
+  let companyTier = "mid";
+  if (roll < topChance) companyTier = "top";
+  else if (roll < topChance + midChance) companyTier = "mid";
+  else if (roll < topChance + midChance + startupChance) companyTier = "startup";
+  else companyTier = "small";
+
+  const tierPools = {
+    "半導體與科技": {
+      mid: ["中型 IC 設計公司", "知名系統廠 / 伺服器供應鏈", "半導體設備外商台灣分部", "上市軟體與雲端公司"],
+      small: ["區域科技公司 / 系統整合商", "接案軟體工作室", "本土中小電子廠", "資訊顧問小團隊"],
+      startup: ["AI 新創團隊", "SaaS 新創共同創辦", "硬體新創研發團隊"]
+    },
+    "醫療與生技": {
+      mid: ["區域教學醫院", "連鎖藥局體系 / 本土藥廠", "知名專科診所集團"],
+      small: ["社區診所 / 地區藥局", "地方醫療院所", "小型健檢中心"],
+      startup: ["自營診所 / 社區藥局創辦", "數位健康新創"]
+    },
+    "醫療前線": {
+      mid: ["區域醫院", "大型專科醫院"],
+      small: ["地區診所 / 長照機構", "社區護理之家"],
+      startup: ["居家護理所合夥人", "健康照護新創"]
+    },
+    "生技與研究": {
+      mid: ["本土生技檢驗廠", "國內 CRO 臨床試驗公司", "醫療器材代理商"],
+      small: ["學研計畫研究助理", "地方生技品管實驗室", "小型保健食品代工廠"],
+      startup: ["生技檢測新創", "精準健康代理團隊"]
+    },
+    "金融業": {
+      mid: ["中型金控 / 區域銀行", "本土券商與壽險公司", "會計師與稅務事務所"],
+      small: ["小型投顧 / 保險經紀人", "中小企業財務部門", "地方農漁會信用部"],
+      startup: ["FinTech 新創團隊", "獨立財務顧問工作室"]
+    },
+    "法政": {
+      mid: ["中型法律事務所", "一般企業法務 / 地方政府科局", "非營利基金會"],
+      small: ["小型個人事務所", "中小企業行政法務", "地方協會專案單位"],
+      startup: ["自營律師事務所", "ESG 永續顧問工作室"]
+    },
+    "營建與工程": {
+      mid: ["區域營造廠", "中型工程顧問公司"],
+      small: ["小型營建商 / 工程行", "地方建築師配合事務所"],
+      startup: ["自營工程顧問工作室", "裝修整合團隊"]
+    },
+    "設計與媒體": {
+      mid: ["中型品牌設計公司", "區域行銷公關代理商", "網路內容平台"],
+      small: ["小型接案設計工作室", "獨立媒體 / 在地企劃", "電商視覺團隊"],
+      startup: ["自媒體 / 個人工作室創辦", "創意代理新創"]
+    },
+    "教育與文教": {
+      mid: ["區域國高中 / 連鎖補教", "大型線上教育平台"],
+      small: ["地方補習班 / 代理教師", "小型安親與才藝教室"],
+      startup: ["自營家教／線上課程品牌", "共學空間創辦"]
+    },
+    "生技與農食": {
+      mid: ["本土食品加工廠", "檢驗認證公司"],
+      small: ["中小食品工廠品保", "地方農產合作社"],
+      startup: ["自有食品／烘焙品牌", "食農新創團隊"]
+    },
+    "人文與社會": {
+      mid: ["一般上市櫃行政／人資", "中型出版與文教機構", "電商營運與客服管理"],
+      small: ["中小企業總務／行銷", "獨立書店與文化空間", "小型活動企劃公司"],
+      startup: ["個人品牌 / 自由接案", "內容與顧問小工作室"]
+    }
+  };
+
+  const pool = tierPools[sector] || tierPools["人文與社會"];
+  let tierLabel = "一線大廠";
+  let tierMult = 1.0 + Math.random() * 0.14;
+  if (companyTier === "top") {
+    tierLabel = "一線頂級";
+  } else if (companyTier === "mid") {
+    company = rand(pool.mid);
+    tierLabel = "中堅企業";
+    tierMult = 0.78 + Math.random() * 0.12;
+  } else if (companyTier === "small") {
+    company = rand(pool.small);
+    tierLabel = "中小／地方";
+    tierMult = 0.64 + Math.random() * 0.12;
+  } else {
+    company = rand(pool.startup);
+    tierLabel = "新創／創業";
+    const boom = Math.random();
+    if (boom > 0.78) {
+      tierLabel = "新創爆衝";
+      tierMult = 1.45 + Math.random() * 0.45;
+    } else if (boom > 0.35) {
+      tierLabel = "創業穩健";
+      tierMult = 0.90 + Math.random() * 0.25;
+    } else {
+      tierLabel = "創業苦撐";
+      tierMult = 0.56 + Math.random() * 0.20;
+    }
+  }
+
+  // 依據支配性的大學／研究所生活型態，隨機抽取 2027 命運彩蛋（30+ 條）
+  let lifeArchetype = "balanced";
+  if (studyS >= 4 && clubS >= 4 && workS >= 4) lifeArchetype = "all_in";
+  else if (studyS <= 2.3 && clubS <= 2.3 && loveS <= 2.3 && workS <= 2.3) lifeArchetype = "chill";
+  else if (loveS >= 4 && loveS >= studyS + 0.5) lifeArchetype = "love";
+  else if (studyS >= 4 && studyS >= loveS && studyS >= clubS) lifeArchetype = "study";
+  else if (clubS >= 4 && clubS >= studyS) lifeArchetype = "club";
+  else if (workS >= 4 && workS >= studyS) lifeArchetype = "work";
+
+  const fateEvents = {
+    study: [
+      { tag: "書卷直通", text: "當年熬夜拚出來的成績與論文，在畢業面試那關直接幫你甩開一半競爭者。" },
+      { tag: "教授推薦", text: "指導教授的一封強力推薦信，成了你職涯第一張最重要的入場券。" },
+      { tag: "刷題逆襲", text: "面試口才其實普通，但筆試與技術測驗滿分通關，主管當場說「我要這個人」。" },
+      { tag: "早禿換高薪", text: "圖書館閉館鈴聲伴隨你整個青春——雖然髮量少了點，但起薪真的比同屆高出一截。" },
+      { tag: "研究遺憾", text: "書念得很深、理論很紮實，進職場後卻花了兩年才學會「原來老闆要的不是 100 分論文」。" }
+    ],
+    club: [
+      { tag: "社團貴人", text: "當年一起熬夜辦營隊的學長姐，五年後直接把你內推進夢幻團隊。" },
+      { tag: "合夥創業", text: "大學社團的死黨突然找你合夥做新專案，沒想到真的做出了一點名堂。" },
+      { tag: "社交滿點", text: "課本內容忘了一半，但當年練出來的簡報與向上管理，讓你升職速度比學霸還快。" },
+      { tag: "延畢差點", text: "當社長當到差點延畢，成績單有點慘，但 2027 年最常揪你吃熱炒的還是那群夥伴。" },
+      { tag: "人脈跳槽", text: "遇到瓶頸時在社團群組隨口問了一句，隔天就收到三間公司主管的私訊邀約。" }
+    ],
+    love: [
+      { tag: "愛到 2027", text: "當年翹課陪你吃宵夜的那個人，2027 年還坐在你身邊——雖然沒衝進最大公司，但幸福指數爆表。" },
+      { tag: "為愛讓步", text: "你曾為了陪另一半留在同一個城市，忍痛婉拒更高薪的大廠 offer。偶爾會嘆氣，但回家看到他就釋懷了。" },
+      { tag: "失戀爆氣", text: "大學談了一場轟轟烈烈的戀愛卻慘烈分手，結果你把所有淚水都拿去衝刺履歷，反而意外逆襲！" },
+      { tag: "雙人內推", text: "你跟另一半念相近科系，後來互相內推、一起跳槽加薪，成了朋友圈最討厭的模範情侶。" },
+      { tag: "戀愛學分滿", text: "畢業證書上的成績平平，讓你錯失了第一線大廠門票；但青春沒有留白，連回憶都是甜的。" },
+      { tag: "同業重逢", text: "當年分手以為再也不見，2027 年竟然在客戶會議室對到眼——全場安靜三秒，劇情像八點檔一樣展開。" }
+    ],
+    work: [
+      { tag: "第一桶金", text: "大學打工省吃儉用存下的錢，在 2020 年勇敢丟進股市，2027 年回頭看簡直像開外掛。" },
+      { tag: "實習轉正", text: "你大三就開始實習，畢業時同學還在改履歷，你已經拿到轉正通知和第一筆年終。" },
+      { tag: "店長賞識", text: "當年打工遇到的老闆／主管超欣賞你的抗壓性，後來轉職直接把你介紹進更好的企業。" },
+      { tag: "存下頭期", text: "別人還在拿家裡零用錢出國，你靠自己存下了人生第一筆頭期款，提早一步卡位買房。" },
+      { tag: "累到卡關", text: "半工半讀讓成績有些吃緊、沒能進到最頂級的大公司，但你的社會應對與談判力遠勝同齡人。" }
+    ],
+    all_in: [
+      { tag: "影分身術", text: "同學至今不知道你怎麼能同時拚書卷、玩社團又打工——你的肝與時間管理，在職場直接殺瘋。" },
+      { tag: "獵頭搶人", text: "履歷表亮眼到像模板，2027 年幾乎每季都有獵頭私訊問你要不要換跑道。" },
+      { tag: "高壓後遺症", text: "什麼都拿了第一名，代價是 2027 年終於學會了人生最重要的一課：其實偶爾放過自己也沒關係。" }
+    ],
+    chill: [
+      { tag: "佛系奇蹟", text: "當年幾乎沒在捲，結果擦邊球進了一間氣氛超好的公司，活得比一堆高薪同學都快樂。" },
+      { tag: "慢熱覺醒", text: "大學與研究所都像在度假，出社會摔了兩次跤後終於醒悟，30 歲後反倒迎來自己的節奏。" },
+      { tag: "自由靈魂", text: "履歷平平卻沒有被體制綁死，2027 年你正在摸索一條別人沒想過的小眾賺錢路。" }
+    ],
+    balanced: [
+      { tag: "剛剛好", text: "沒當過第一名、也沒把青春全交給任何一件事，2027 年回頭看，這份剛剛好其實最難得。" },
+      { tag: "意外轉折", text: "畢業後某個週五加班到崩潰，你隨手投了一封履歷，竟意外開啟了全新的職涯支線。" },
+      { tag: "穩健長跑", text: "你不是跑最快的那個人，但十年過去，同屆不少捲王已經轉行休息，你卻還在場上穩穩前進。" }
+    ]
+  };
+  const fateEv = rand(fateEvents[lifeArchetype] || fateEvents.balanced);
+
+  let annualSalary = Math.round(salTable[levelIdx] * tierMult);
   if (switched) annualSalary = Math.round(annualSalary * 1.06);
   if (!hasGrad && !["med", "dent", "nurs", "pharm"].includes(fid)) {
     annualSalary = Math.round(annualSalary * 0.92);
@@ -8626,22 +8923,26 @@ function buildMajorResult() {
     ? `${uMajor.name.replace(/（\d+年）/, "")} → ${isAbroad ? "海外" : "國內"}${gMajor.name.replace(/（\d+年）/, "")}所`
     : `${uMajor.name.replace(/（\d+年）/, "")}（直接就業）`;
 
-  const headline = annualSalary >= 500
-    ? `當年的志願卡，幫你搭上了最猛的那班車`
-    : (annualSalary >= 200
-      ? `靠著 ${workYears} 年累積，在 2027 年站穩了位置`
-      : ((fid === "med" || fid === "dent")
-        ? `熬過最累的值班歲月，你的護城河才剛開始`
-        : (annualSalary >= 130
-          ? `不算大富大貴，但 ${workYears} 年累積也讓你過得很踏實`
-          : (annualSalary < 75
-            ? `工時沒比別人少，戶頭卻走得特別慢`
-            : `念的不是最賺錢的系，但這份辛苦只有你懂`))));
+  const headline = tierLabel === "新創爆衝"
+    ? `當年沒進大廠，結果新創直接把你送上巔峰`
+    : (companyTier !== "top" && loveS >= 4 && studyS <= 2.5
+      ? `選對了科系，但當年都在談戀愛，2027 沒進最大那間`
+      : (annualSalary >= 500
+        ? `當年的志願卡，幫你搭上了最猛的那班車`
+        : (annualSalary >= 200
+          ? `靠著 ${workYears} 年累積，在 2027 年站穩了位置`
+          : ((fid === "med" || fid === "dent")
+            ? `熬過最累的值班歲月，你的護城河才剛開始`
+            : (annualSalary >= 130
+              ? `不算大富大貴，但 ${workYears} 年累積也讓你過得很踏實`
+              : (annualSalary < 75
+                ? `工時沒比別人少，戶頭卻走得特別慢`
+                : `念的不是最賺錢的系，但這份辛苦只有你懂`))))));
 
-  const summary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。經過真實世界的產業洗牌與 ${workYears} 年歷練，2027 年的你在「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。`;
+  const summary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。結合你的校園投入度與機運（一線大廠機率約 ${Math.round(topChance * 100)}%），2027 年的你在【${tierLabel}】「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。`;
 
   let posterTheme = "poster-classic";
-  let posterRank = "穩步前行";
+  let posterRank = tierLabel === "新創爆衝" ? "新創黑馬" : (companyTier === "top" ? "穩步前行" : tierLabel);
   if (annualSalary >= 1000) { posterTheme = "poster-tycoon"; posterRank = "千萬年薪"; }
   else if (annualSalary >= 350) { posterTheme = "poster-elite"; posterRank = "產業菁英"; }
   else if (annualSalary < 100) {
@@ -8705,14 +9006,15 @@ function buildMajorResult() {
     heroPositive: true,
     headline, summary,
     kpis: [
-      { label: "2027 公司", val: company.split(" / ")[0], sub: sector },
+      { label: "2027 公司", val: company.split(" / ")[0], sub: `${tierLabel}・${sector}` },
       { label: "2027 職位", val: roleBase[levelIdx].split(" / ")[0], sub: `年資 ${workYears} 年` },
       { label: "學歷路徑", val: hasGrad ? (isAbroad ? "海歸碩士" : "國內碩士") : "學士直入", sub: switched ? "跨領域轉彎" : "本科深耕" },
       { label: "產業溫度", val: sectorTemp, sub: `${gradEndYear} 年入職` }
     ],
-    listTitle: "真實時代浪潮與 2027 日常",
+    listTitle: "真實時代浪潮與 2027 命運",
     listRows: [
       { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
+      { name: `校園命運｜${fateEv.tag}`, meta: `${fateEv.text}（本次大廠錄取率約 ${Math.round(topChance * 100)}%，擲中「${tierLabel}」）`, rightTop: tierLabel, rightSub: "隨機機運", cls: "" },
       { name: "產業變遷", meta: waveNote, rightTop: "2027", rightSub: "現況", cls: "" },
       { name: "2027 一天日常", meta: dailyScene, rightTop: `${age2027} 歲`, rightSub: switched ? "跨界" : "本科", cls: "" }
     ],
