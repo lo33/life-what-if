@@ -8439,21 +8439,37 @@ function buildMajorResult() {
       ? "你站上了最會賺錢的浪頭，但高壓與長工時也讓你常在深夜問自己：如果當年選一個沒這麼累的系，現在是不是會快樂一點？"
       : "如果當年咬牙出國念碩士、進到美國 AI 核心團隊，同樣的年資與肝指數，2027 年的總年薪可能會直接翻倍。";
   } else if (fid === "med" || fid === "dent") {
-    company = fid === "dent" ? "大型連鎖牙醫 / 自營診所" : "台大 / 長庚醫療體系";
+    company = fid === "dent" ? "大型連鎖牙醫 / 自營診所" : "台大醫療體系 / 長庚醫院";
     sector = "醫療與生技";
     roleBase = ["住院醫師 (R)", "總醫師 / CR", "主治醫師", "資深主治醫師", "科主任 / 合夥院長", "醫學院副院長"];
-    salTable = fid === "dent" ? [150, 240, 380, 560, 820, 1100] : [135, 195, 310, 460, 650, 900];
+    salTable = fid === "dent" ? [145, 230, 360, 540, 800, 1080] : [125, 175, 290, 440, 630, 880];
     waveNote = "醫療是最抗景氣循環的護城河。雖然前幾年值班與訓練強度極高，但熬過專科後，社會地位與現金流穩定度無人能敵。";
     regretAlt = "你守住了最穩的鐵飯碗，卻也在醫院值班室錯過了二十幾歲的週末與 2020–2026 最瘋狂的科技股紅利。";
-  } else if (["pharm", "nurs", "bio"].includes(fid)) {
-    company = fid === "pharm" ? "大型醫學中心 / 藥廠" : (fid === "nurs" ? "台大 / 長庚護理體系" : "外商藥廠 / 生技研發");
+  } else if (fid === "pharm") {
+    company = isAbroad ? "外商藥廠總部 / 跨國臨床機構" : "大型醫學中心 / 連鎖藥局";
     sector = "醫療與生技";
-    roleBase = fid === "nurs"
-      ? ["護理師", "資深護理師", "小組長", "護理長", "督導", "護理部主任"]
-      : ["藥師／研究員", "資深專員", "專案經理", "部門主管", "協理 / 處長", "副總經理"];
-    salTable = fid === "pharm" ? [82, 108, 138, 175, 225, 290] : (fid === "nurs" ? [68, 86, 108, 135, 170, 220] : [70, 96, 132, 185, 260, 360]);
-    waveNote = "醫藥與生技產業在疫情後受到高度重視，專業執照帶來極高工作穩定度，但相較半導體業的爆發紅利，成長曲線相對溫和。";
-    regretAlt = "你擁有最穩定的專業價值，但有時看著病房或實驗室的燈，還是會閃過一秒：「如果當年再往醫牙或電資靠一步呢？」";
+    roleBase = ["執業藥師", "資深藥師", "調劑組長 / 藥局店長", "藥劑部副主管 / MSL", "藥劑部主任 / 處長", "醫療體系副總"];
+    salTable = isAbroad ? [150, 210, 290, 390, 540, 750] : [72, 86, 102, 126, 160, 210];
+    waveNote = "藥師執照帶來穩定現金流與開業彈性，步調相較護理師可控；但一般醫院與藥局調劑的薪資天花板明顯低於醫牙與科技業，想拉高收入通常得轉外商 MSL 或自行開業。";
+    regretAlt = "你擁有最穩定的執照價值，但有時看著處方箋與科技業朋友的分紅截圖，還是會閃過一秒：「如果當年再往醫牙或電資靠一步呢？」";
+  } else if (fid === "nurs") {
+    company = isAbroad ? "海外醫院體系（美國 / 澳洲）" : "大型醫學中心 / 區域醫院";
+    sector = "醫療前線";
+    roleBase = ["護理師", "資深護理師", "小組長", "護理長", "督導", "護理部主任"];
+    salTable = isAbroad ? [185, 225, 270, 325, 390, 470] : [58, 68, 80, 96, 118, 148];
+    waveNote = "護理執照讓你幾乎不會失業，但換來的卻是台灣最辛苦的職場之一：高護病比、輪班大夜、情緒勞動與醫療糾紛壓力。疫情後離職潮不斷，留在病房的每一天都是用身體硬撐。";
+    regretAlt = isAbroad
+      ? "你靠執照在海外換到了合理的護病比與薪水，但逢年過節想家的孤獨，只有大夜下班的自己最清楚。"
+      : "你救過無數陌生人，卻在凌晨三點的小夜大夜交班時，比誰都想問：「如果當年沒念護理，我的身體和週末是不是還能留給自己？」";
+  } else if (fid === "bio") {
+    company = isAbroad ? "歐美藥廠 / 生技研發中心" : (hasGrad ? "本土生技廠 / CRO / 學研機構" : "學研實驗室 / 生技品管廠");
+    sector = "生技與研究";
+    roleBase = ["研究助理 / 品管員", "資深研究員 / CRA", "專案專員 / 副理", "資深經理 / 研發主管", "協理 / 處長", "副總經理"];
+    salTable = isAbroad ? [115, 160, 220, 305, 420, 580] : (hasGrad ? [56, 70, 88, 114, 150, 200] : [45, 55, 68, 86, 112, 148]);
+    waveNote = "台灣生技產業長期存在「人才供給多、高薪職缺少」的落差。生命科學不像醫牙藥有執照護城河，多數畢業生在實驗室或學研機構面對長工時、假日回頭顧細胞與實驗動物的日常，薪資漲幅明顯落後電資與半導體。";
+    regretAlt = isAbroad
+      ? "你出國把生命科學的路走寬了，但在高昂生活費與漫長研發週期裡，還是會偶爾羨慕同期進矽谷做 AI 的同學。"
+      : "「一日生科，終生科科」不是玩笑，而是無數深夜守在培養箱前的真實嘆息——如果當年多往藥學、醫牙或電資靠一步，同樣的細心與肝，2027 年的生活是不是會寬裕很多？";
   } else if (["me", "che", "mse", "ce"].includes(fid)) {
     company = fid === "ce" ? "大型工程顧問 / 營建集團" : (hasGrad ? "台積電 / ASML" : "廣達 / 鴻海 / 台達電");
     sector = fid === "ce" ? "營建與工程" : "半導體與科技";
@@ -8498,27 +8514,50 @@ function buildMajorResult() {
     salTable = isAbroad ? [130, 195, 285, 420, 620, 900] : [65, 92, 138, 205, 310, 460];
     waveNote = "都更、危老與科技廠辦帶動建築與建設需求，熬過早年爆肝畫圖與考照期後，轉進大型建設或科技廠務的回報相當不錯。";
     regretAlt = "你把青春畫在無數張藍圖上，有時會笑著想：早知道當年少買幾本建築雜誌，拿去買台積電就好了。";
-  } else if (["des", "mm", "comm"].includes(fid)) {
-    company = isAbroad ? "國際品牌設計工作室 / 外商 UX" : "科技業產品設計 / 媒體與行銷代理商";
+  } else if (fid === "comm") {
+    company = isAbroad ? "國際媒體集團 / 跨國公關" : "媒體平台 / 公關與行銷代理商";
+    sector = "設計與媒體";
+    roleBase = ["記者 / 企劃編輯", "資深編輯 / 公關", "內容組長 / 專案經理", "主編 / 內容總監", "媒體副總", "品牌合夥人"];
+    salTable = isAbroad ? [110, 160, 230, 330, 480, 700] : [48, 62, 82, 112, 158, 225];
+    waveNote = "傳統媒體萎縮與演算法流量焦慮夾擊，加上生成式 AI 快速壓縮寫稿與基礎企劃需求，傳播與新聞業起薪偏低、加班與截稿壓力大，必須靠策展、商務開發或品牌敘事才能殺出重圍。";
+    regretAlt = "你擅長說好每一個故事，卻常在凌晨趕稿時想著：如果當年念的是電資或金融，現在不用追點閱率也能睡得更安穩。";
+  } else if (["des", "mm"].includes(fid)) {
+    company = isAbroad ? "國際品牌設計工作室 / 外商 UX" : "科技業產品設計 / 設計工作室";
     sector = "設計與媒體";
     roleBase = ["設計師 / 企劃", "資深設計師 / 製作人", "設計組長 / Art Director", "設計總監 / 內容總監", "創意副總", "品牌合夥人"];
-    salTable = isAbroad ? [140, 210, 310, 450, 650, 950] : [62, 86, 122, 175, 255, 380];
-    waveNote = "2023–2027 生成式 AI 徹底重洗了設計與傳播產業：只會執行的角色被快速壓縮，真正懂產品思維、品味與品牌敘事的人反而更稀缺。";
+    salTable = isAbroad ? [140, 210, 310, 450, 650, 950] : [58, 80, 112, 160, 235, 350];
+    waveNote = "2023–2027 生成式 AI 徹底重洗了設計產業：只會執行的角色被快速壓縮，真正懂產品思維、品味與 UX 策略的人反而更稀缺。";
     regretAlt = "你保留了別人沒有的美感與靈魂，但看到高中同學進科技廠領分紅時，心裡難免還是會閃過一秒：「如果當年先念電資再學設計呢？」";
+  } else if (fid === "edu") {
+    company = hasGrad ? "國高中體系 / 教育研究機構" : "國中小／補教與文教機構";
+    sector = "教育與文教";
+    roleBase = ["代理教師 / 教學助理", "正式教師 / 專員", "導師 / 行政組長", "主任 / 教務主管", "副校長 / 營運協理", "校長 / 執行長"];
+    salTable = isAbroad ? [95, 130, 175, 235, 320, 440] : [56, 70, 84, 100, 118, 145];
+    waveNote = "少子化讓正式教職競爭白熱化，許多畢業生得先卡在代理教師好幾年。即使上岸，薪資穩定卻漲幅有限，還得同時面對家長溝通與行政評鑑的雙重壓力。";
+    regretAlt = "你把青春留給了教室裡的孩子，卻也在批改考卷到深夜時想過：如果當年沒走教職，現在會不會少一點家長訊息、多一點存款？";
   } else {
-    // 文史哲外語、教育、心理、農林食品
-    company = fid === "agri" ? "食品科技 / 生技大廠" : (fid === "psy" ? "企業 HRBP / 諮商與健康平台" : (hasGrad ? "研究機構 / 外商營運與行銷" : "文教產業 / 企業人資與行政"));
-    sector = "人文與社會";
+    // 文史哲外語、心理、農林食品
+    company = fid === "agri" ? "食品科技 / 檢驗與品保廠" : (fid === "psy" ? "企業 HRBP / 諮商與健康平台" : (hasGrad ? "出版文教 / 外商營運與行銷" : "文教與出版 / 企業人資與行政"));
+    sector = fid === "agri" ? "生技與農食" : "人文與社會";
     roleBase = ["專員 / 研究助理", "資深專員", "專案組長", "部門經理", "營運協理", "執行長"];
-    salTable = hasGrad ? [68, 92, 128, 180, 260, 380] : [52, 70, 96, 132, 185, 270];
-    waveNote = "2020 年代台灣面臨少子化與 AI 自動化雙重浪潮，文史哲、外語與傳統行政起薪承壓，必須靠跨領域能力或語言優勢才能拉開差距。";
+    salTable = isAbroad ? [105, 145, 200, 280, 390, 540] : (hasGrad ? [54, 68, 86, 112, 152, 205] : [44, 55, 70, 92, 124, 168]);
+    waveNote = fid === "agri"
+      ? "食品與農技產業注重品保與研發穩定度，常需配合工廠排程與檢驗流程，但整體起薪與漲幅仍明顯低於半導體科技業。"
+      : (fid === "psy"
+        ? "心理與諮商需求在 2020 後明顯攀升，但實習、考照與接案初期的收入波動不小，轉戰企業 HRBP 往往比純臨床更有薪資彈性。"
+        : "2020 年代台灣面臨少子化與 AI 自動化雙重浪潮，文史哲、外語與傳統行政起薪承壓，必須靠跨領域能力或語言優勢才能拉開差距。");
     regretAlt = "這條路教會你理解世界與人心，但當房價與物價飛漲的 2027 年來臨，你也比誰都好奇：如果當年多咬牙轉一個理組研究所，現在會不會輕鬆很多？";
   }
 
-  const levelIdx = clamp(Math.floor(workYears / 2.6), 0, roleBase.length - 1);
+  let levelIdx = clamp(Math.floor(workYears / 2.6), 0, roleBase.length - 1);
+  if ((fid === "med" || fid === "dent") && workYears <= 4) {
+    levelIdx = Math.min(levelIdx, workYears <= 2 ? 0 : 1);
+  }
   let annualSalary = salTable[levelIdx];
   if (switched) annualSalary = Math.round(annualSalary * 1.06);
-  if (!hasGrad) annualSalary = Math.round(annualSalary * 0.92);
+  if (!hasGrad && !["med", "dent", "nurs", "pharm"].includes(fid)) {
+    annualSalary = Math.round(annualSalary * 0.92);
+  }
   // Bonus timing for 2019-2021 boom
   if (gradEndYear >= 2018 && gradEndYear <= 2022 && sector === "半導體與科技") {
     annualSalary = Math.round(annualSalary * 1.12);
@@ -8532,7 +8571,9 @@ function buildMajorResult() {
     ? `當年的志願卡，幫你搭上了最猛的那班車`
     : (annualSalary >= 200
       ? `靠著 ${workYears} 年累積，在 2027 年站穩了位置`
-      : `念的不是最賺錢的系，但這也是你親自走過的路`);
+      : (annualSalary < 75
+        ? `工時沒比別人少，戶頭卻走得特別慢`
+        : `念的不是最賺錢的系，但這份辛苦只有你懂`));
 
   const summary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。經過真實世界的產業洗牌與 ${workYears} 年歷練，2027 年的你在「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。`;
 
@@ -8540,7 +8581,19 @@ function buildMajorResult() {
   let posterRank = "穩步前行";
   if (annualSalary >= 1000) { posterTheme = "poster-tycoon"; posterRank = "千萬年薪"; }
   else if (annualSalary >= 350) { posterTheme = "poster-elite"; posterRank = "產業菁英"; }
-  else if (annualSalary < 100) { posterTheme = "poster-melancholy"; posterRank = "另類人生"; }
+  else if (annualSalary < 100) {
+    posterTheme = "poster-melancholy";
+    posterRank = ["bio", "nurs", "edu"].includes(fid) ? "辛苦耕耘" : "另類人生";
+  }
+
+  const sectorTemp = sector === "半導體與科技" ? "超強浪頭"
+    : (sector === "醫療與生技" ? "極穩護城河"
+      : (sector === "醫療前線" ? "高壓缺工"
+        : (sector === "生技與研究" ? "高工時低薪"
+          : (sector === "教育與文教" ? "少子化承壓"
+            : (sector === "金融業" ? "穩健高薪"
+              : (sector === "營建與工程" ? "缺工但辛苦"
+                : (sector === "生技與農食" ? "穩定偏勞" : "劇烈洗牌")))))));
 
   return {
     mode: "major", theme: "major", posterTheme, posterRank, badge: "科系篇",
@@ -8553,7 +8606,7 @@ function buildMajorResult() {
       { label: "2027 公司", val: company.split(" / ")[0], sub: sector },
       { label: "2027 職位", val: roleBase[levelIdx].split(" / ")[0], sub: `年資 ${workYears} 年` },
       { label: "學歷路徑", val: hasGrad ? (isAbroad ? "海歸碩士" : "國內碩士") : "學士直入", sub: switched ? "跨領域轉彎" : "本科深耕" },
-      { label: "產業溫度", val: sector === "半導體與科技" ? "超強浪頭" : (sector === "醫療與生技" ? "極穩護城河" : (sector === "金融業" ? "穩健高薪" : "劇烈洗牌")), sub: `${gradEndYear} 年入職` }
+      { label: "產業溫度", val: sectorTemp, sub: `${gradEndYear} 年入職` }
     ],
     listTitle: "真實時代浪潮解析",
     listRows: [
