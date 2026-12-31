@@ -9063,7 +9063,7 @@ function renderModeResult(root, res) {
       `「${res.headline}」`,
       `${res.regret.title}`,
       `${res.regret.diff}`,
-      `👉 來玩你的如果：https://lo33.github.io/life-what-if/ #人生如果有如果`
+      `👉 來玩你的如果：https://justplayone.io/life-what-if/ #人生如果有如果`
     ].join("\n");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(() => { Sound.confirm(); showToast("已複製分享文字！"); }).catch(() => showToast("請手動截圖這張帶浮水印的卡片"));
@@ -9279,7 +9279,7 @@ function generateShareCanvasDataUrl(res) {
   ctx.fillStyle = T.muted;
   ctx.font = "500 24px sans-serif";
   ctx.textAlign = "right";
-  ctx.fillText("lo33.github.io/life-what-if", W - 96, 1255);
+  ctx.fillText("justplayone.io/life-what-if", W - 96, 1255);
 
   return { dataUrl: c.toDataURL("image/png"), canvas: c };
 }
@@ -9306,7 +9306,7 @@ function openShareCardModal(res) {
           if (navigator.canShare({ files: [file] })) {
             navigator.share({ title: "人生如果有如果", text: `${res.headline} #人生如果有如果`, files: [file] }).catch(() => {});
           } else {
-            navigator.share({ title: "人生如果有如果", text: `${res.headline}\nhttps://lo33.github.io/life-what-if/ #人生如果有如果` }).catch(() => {});
+            navigator.share({ title: "人生如果有如果", text: `${res.headline}\nhttps://justplayone.io/life-what-if/ #人生如果有如果` }).catch(() => {});
           }
         }, "image/png");
       } else {
