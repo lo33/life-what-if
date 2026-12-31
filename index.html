@@ -1568,11 +1568,11 @@
     from { opacity: 0; transform: translateY(16px) scale(0.985); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .stagger-1 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both; }
-  .stagger-2 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
-  .stagger-3 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
-  .stagger-4 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both; }
-  .stagger-5 { animation: heroStagger 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.40s both; }
+  .stagger-1 { animation: heroStagger 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.00s both; }
+  .stagger-2 { animation: heroStagger 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+  .stagger-3 { animation: heroStagger 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+  .stagger-4 { animation: heroStagger 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.11s both; }
+  .stagger-5 { animation: heroStagger 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
 
   .passport-hero {
     position: relative;
@@ -2047,11 +2047,11 @@
     overflow: hidden;
     box-shadow: 0 10px 26px rgba(56, 44, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    animation: heroStagger 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: heroStagger 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .hub-card:nth-child(2) { animation-delay: 0.06s; }
-  .hub-card:nth-child(3) { animation-delay: 0.12s; }
-  .hub-card:nth-child(4) { animation-delay: 0.18s; }
+  .hub-card:nth-child(2) { animation-delay: 0.03s; }
+  .hub-card:nth-child(3) { animation-delay: 0.06s; }
+  .hub-card:nth-child(4) { animation-delay: 0.09s; }
   .hub-card:active { transform: scale(0.965); }
 
   .hub-card.mode-invest {
@@ -7369,7 +7369,7 @@ const LOVE_SCENARIOS = [
   { id: "first_love", label: "如果當年主動聯絡初戀",     short: "主動聯絡初戀",   tone: "nost",   hook: "你在深夜三點點開那個十年沒動過的對話框，按下了「最近好嗎？」" },
   { id: "no_situ",    label: "如果當年沒陷入那段曖昧",   short: "沒陷進那段曖昧", tone: "cool",   hook: "你第一次狠下心不回那個若有似無的訊息，把青春留給真正值得的人。" },
   { id: "let_go",     label: "如果當年勇敢放下過去",     short: "勇敢放下過去",   tone: "heal",   hook: "你終於刪掉所有舊合照，把心清空，沒想到下一個轉角真的遇見光。" },
-  { id: "move_city",  label: "如果當年為愛搬去那座城市", short: "為愛搬去異鄉",   tone: "brave",  hook: "你拖著兩個行李箱告別熟悉的街口，只為了不想再把感情交給距離。" },
+  { id: "move_city",  label: "如果當年為愛搬去異鄉",     short: "為愛搬去異鄉",   tone: "brave",  hook: "你拖著兩個行李箱告別熟悉的街口，只為了不想再把感情交給距離。" },
   { id: "no_pride",   label: "如果當年少一點逞強",       short: "當年少點逞強",   tone: "tender", hook: "你不再嘴硬說「我沒關係」，第一次學會把脆弱交給另一個人。" }
 ];
 
@@ -7971,12 +7971,16 @@ function buildInvestResult() {
 
   let headline = "";
   if (totalVal >= 10000000) headline = "早知道當年，把壓歲錢也全押下去";
-  else if (totalVal >= 100000) headline = "那一筆勇敢，原本可以讓你提早退休";
-  else if (totalGain > totalCost) headline = "時間真的給了回報，只是你當年沒按下去";
-  else if (totalGain >= 0) headline = "穩穩賺到了市場平均，卻錯過了暴富列車";
+  else if (totalVal >= 500000) headline = "一念之間，原本你可以直接財富自由";
+  else if (totalVal >= 10000) headline = "那筆本金，後來成了這輩子最遠的距離";
+  else if (totalGain > totalCost * 3) headline = "這一筆押注，差一點改寫你的人生階級";
+  else if (totalGain > totalCost) headline = "時間給了回報，可惜當年我們都沒敢押大";
+  else if (totalGain >= 0) headline = "穩穩賺到了平均，卻錯過了暴富的那班車";
   else headline = "不是每次重來都能贏，但這次痛得很清醒";
 
-  const summary = `你在 ${best.buyYear} 年投入「${best.name}」等共 ${items.length} 筆（總本金 ${fmtMoney(totalCost)}），抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`;
+  const summary = items.length > 1
+    ? `你在 ${best.buyYear} 年起布局「${best.name}」等共 ${items.length} 筆（總本金 ${fmtMoney(totalCost)}），抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`
+    : `你在 ${best.buyYear} 年投入「${best.name}」${fmtMoney(totalCost)}，抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`;
 
   let regretTitle = "最痛的從來不是沒賺到，而是你曾經離它那麼近。";
   let regretText = "";
@@ -8261,9 +8265,21 @@ function buildHouseResult() {
 
   const summary = `你在 ${best.buyYear} 年以 ${fmtMoney(best.totalPrice)}（約 ${best.unitPrice} 萬/坪）購入「${best.district} ${best.typeName}」${items.length > 1 ? `等共 ${items.length} 戶` : ""}，到了 2027 年預估總市值 ${fmtMoney(totalV27)}（單價約 ${best.unit27} 萬/坪），帳面 ${totalGain >= 0 ? "增值 +" : "差額 "}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%・年化 ${best.cagr.toFixed(1)}%）。`;
 
-  let regretTitle = `如果當年不要嫌貴，早 ${best.buyYear - earlierYr} 年簽約⋯`;
-  let regretText = `房地產最殘酷的從來不是利率，而是每次你覺得「太貴了再等等」，三年後回頭看都是當年的地板價。`;
-  let regretDiff = saveDiff > 0 ? `${earlierYr} 年同區總價約 ${fmtMoney(earlierPrice)}（晚買多付了 ${fmtMoney(saveDiff)}）` : `2027 房屋淨值（扣剩餘房貸）：${fmtMoney(totalEquity)}`;
+  let regretTitle = "";
+  let regretText = "";
+  let regretDiff = "";
+  if (saveDiff > 0) {
+    regretTitle = `如果當年不要嫌貴，早 ${best.buyYear - earlierYr} 年簽約⋯`;
+    regretText = `房地產最殘酷的從來不是利率，而是每次你覺得「太貴了再等等」，三年後回頭看都是當年的地板價。`;
+    regretDiff = `${earlierYr} 年同區總價約 ${fmtMoney(earlierPrice)}（晚買多付了 ${fmtMoney(saveDiff)}）`;
+  } else {
+    const laterYr = Math.min(2024, best.buyYear + 3);
+    const laterPrice = Math.round((best.rate2024 || 34) * interpProfileIndex(best.profile || "steady_town", laterYr) * (best.unitFactor || 1) * (best.ping || 35));
+    const laterDiff = laterPrice - best.totalPrice;
+    regretTitle = `${best.buyYear} 年剛好踩中修正低點！`;
+    regretText = `多數人在那一年被「房價會崩盤」的新聞嚇到不敢出手，你卻買在了最珍貴的起漲前夕。`;
+    regretDiff = laterDiff > 0 ? `若拖到 ${laterYr} 年再買：總價約 ${fmtMoney(laterPrice)}（省下 ${fmtMoney(laterDiff)}）` : `2027 房屋淨值（扣剩餘房貸）：${fmtMoney(totalEquity)}`;
+  }
 
   if (best.profile !== "tech_park" && zhubeiDiff >= 450 && best.buyYear <= 2021) {
     regretTitle = "如果當年同一筆總價，改買在竹北／南科⋯";
@@ -8412,7 +8428,8 @@ function buildMajorResult() {
   let waveNote = "";
   let regretAlt = "";
 
-  if (["cs", "ee", "el"].includes(finalMajor.id)) {
+  const fid = finalMajor.id;
+  if (["cs", "ee", "el"].includes(fid)) {
     company = isAbroad ? "NVIDIA / Google（矽谷或台灣核心研發）" : (gradEndYear >= 2018 && workYears >= 3 ? "輝達 (NVIDIA) / 聯發科" : "台積電 / 聯發科");
     sector = "半導體與科技";
     roleBase = ["工程師", "資深工程師", "主任工程師 / Tech Lead", "技術經理", "資深經理 / 處長", "研發副總 / VP"];
@@ -8421,47 +8438,80 @@ function buildMajorResult() {
     regretAlt = isAbroad
       ? "你站上了最會賺錢的浪頭，但高壓與長工時也讓你常在深夜問自己：如果當年選一個沒這麼累的系，現在是不是會快樂一點？"
       : "如果當年咬牙出國念碩士、進到美國 AI 核心團隊，同樣的年資與肝指數，2027 年的總年薪可能會直接翻倍。";
-  } else if (finalMajor.id === "med" || finalMajor.id === "dent") {
-    company = finalMajor.id === "dent" ? "大型連鎖牙醫 / 自營診所" : "台大 / 長庚醫療體系";
+  } else if (fid === "med" || fid === "dent") {
+    company = fid === "dent" ? "大型連鎖牙醫 / 自營診所" : "台大 / 長庚醫療體系";
     sector = "醫療與生技";
     roleBase = ["住院醫師 (R)", "總醫師 / CR", "主治醫師", "資深主治醫師", "科主任 / 合夥院長", "醫學院副院長"];
-    salTable = finalMajor.id === "dent" ? [150, 240, 380, 560, 820, 1100] : [135, 195, 310, 460, 650, 900];
+    salTable = fid === "dent" ? [150, 240, 380, 560, 820, 1100] : [135, 195, 310, 460, 650, 900];
     waveNote = "醫療是最抗景氣循環的護城河。雖然前幾年值班與訓練強度極高，但熬過專科後，社會地位與現金流穩定度無人能敵。";
     regretAlt = "你守住了最穩的鐵飯碗，卻也在醫院值班室錯過了二十幾歲的週末與 2020–2026 最瘋狂的科技股紅利。";
-  } else if (cluster.includes("工程") || ["me", "che", "mse", "im"].includes(finalMajor.id)) {
-    company = hasGrad ? "台積電 / ASML" : "廣達 / 鴻海 / 台達電";
-    sector = "半導體與科技";
-    roleBase = ["製程／機構工程師", "資深工程師", "課長 / 專案經理", "部門經理", "廠長 / 處長", "資深副總"];
-    salTable = hasGrad ? [130, 185, 255, 355, 520, 780] : [88, 122, 168, 235, 340, 500];
-    waveNote = "受惠 AI 伺服器、先進封裝與供應鏈移轉，硬體與製程工程師在 2023–2027 迎來久違的高峰，但輪班與駐廠壓力依然吃重。";
+  } else if (["pharm", "nurs", "bio"].includes(fid)) {
+    company = fid === "pharm" ? "大型醫學中心 / 藥廠" : (fid === "nurs" ? "台大 / 長庚護理體系" : "外商藥廠 / 生技研發");
+    sector = "醫療與生技";
+    roleBase = fid === "nurs"
+      ? ["護理師", "資深護理師", "小組長", "護理長", "督導", "護理部主任"]
+      : ["藥師／研究員", "資深專員", "專案經理", "部門主管", "協理 / 處長", "副總經理"];
+    salTable = fid === "pharm" ? [82, 108, 138, 175, 225, 290] : (fid === "nurs" ? [68, 86, 108, 135, 170, 220] : [70, 96, 132, 185, 260, 360]);
+    waveNote = "醫藥與生技產業在疫情後受到高度重視，專業執照帶來極高工作穩定度，但相較半導體業的爆發紅利，成長曲線相對溫和。";
+    regretAlt = "你擁有最穩定的專業價值，但有時看著病房或實驗室的燈，還是會閃過一秒：「如果當年再往醫牙或電資靠一步呢？」";
+  } else if (["me", "che", "mse", "ce"].includes(fid)) {
+    company = fid === "ce" ? "大型工程顧問 / 營建集團" : (hasGrad ? "台積電 / ASML" : "廣達 / 鴻海 / 台達電");
+    sector = fid === "ce" ? "營建與工程" : "半導體與科技";
+    roleBase = fid === "ce"
+      ? ["結構／工務工程師", "資深工程師", "專案經理", "工地主任 / 協理", "技術處長", "副總經理"]
+      : ["製程／機構工程師", "資深工程師", "課長 / 專案經理", "部門經理", "廠長 / 處長", "資深副總"];
+    salTable = fid === "ce"
+      ? [72, 98, 135, 188, 260, 360]
+      : (hasGrad ? [130, 185, 255, 355, 520, 780] : [88, 122, 168, 235, 340, 500]);
+    waveNote = fid === "ce"
+      ? "受惠科技廠房建置與軌道建設需求，2020–2027 營建與結構工程人才相當搶手，但工地壓力與責任風險同樣不小。"
+      : "受惠 AI 伺服器、先進封裝與供應鏈移轉，硬體與製程工程師在 2023–2027 迎來久違的高峰，但輪班與駐廠壓力依然吃重。";
     regretAlt = "只差在志願卡上多寫了兩個字——如果當年把機械／化工往電資再靠一步，2027 年同樣每天加班，年薪可能多出 150 萬以上。";
-  } else if (cluster.includes("商管") || ["fin", "acc", "ba", "econ"].includes(finalMajor.id)) {
-    company = isAbroad ? "外商投行 / 麥肯錫顧問" : "富邦金控 / 國泰金控 / 四大事務所";
-    sector = "金融業";
+  } else if (["fin", "acc", "ba", "eco", "im"].includes(fid)) {
+    company = isAbroad ? "外商投行 / 麥肯錫顧問" : (fid === "im" ? "科技業資訊處 / 軟體公司" : "富邦金控 / 國泰金控 / 四大事務所");
+    sector = fid === "im" ? "半導體與科技" : "金融業";
     roleBase = ["分析師 / 儲備幹部", "資深專員 / 襄理", "副理 / 專案負責人", "經理", "協理 / 資深副總", "部門主管 / 合夥人"];
-    salTable = isAbroad ? [180, 280, 420, 620, 950, 1500] : [88, 125, 178, 260, 400, 620];
+    salTable = isAbroad ? [180, 280, 420, 620, 950, 1500] : (fid === "im" ? [105, 152, 218, 310, 450, 680] : [88, 125, 178, 260, 400, 620]);
     waveNote = "2020 後全球資金狂潮、ETF 大爆發與高利差環境讓金控獲利創高，金融業薪資穩健，但中階行政正迅速被 AI 工具取代。";
     regretAlt = "你最懂錢的規則，卻也最常算著「如果當年大學再修一個資工雙主修」，現在就能站在 FinTech 與量化交易的最前線。";
-  } else if (cluster.includes("法") || finalMajor.id === "law") {
-    company = hasGrad ? "頂級商務法律事務所 / 科技法務" : "一般事務所 / 企業法務";
+  } else if (["law", "pol", "soc", "pa"].includes(fid)) {
+    company = fid === "law"
+      ? (hasGrad ? "頂級商務法律事務所 / 科技法務" : "一般事務所 / 企業法務")
+      : "政府部門 / 非營利組織 / 企業永續";
     sector = "法政";
-    roleBase = ["受雇律師 / 法務專員", "資深律師", "專案合夥人", "主持律師 / 法務長", "資深合夥人", "執行合夥人"];
-    salTable = hasGrad ? [105, 165, 250, 380, 580, 900] : [72, 108, 158, 230, 340, 520];
-    waveNote = "跨國科技併購、智財專利與個資法規在 AI 時代反而更搶手，撐過前五年的考試與案件量後，專業門檻會越老越值錢。";
-    regretAlt = "如果你考上後轉進科技廠當專利或法務長，2027 年的生活會完全是另一種風景。";
-  } else if (cluster.includes("設計") || cluster.includes("傳播") || ["des", "mm"].includes(finalMajor.id)) {
-    company = isAbroad ? "國際品牌設計工作室 / 外商 UX" : "科技業產品設計 / 廣告代理商";
+    roleBase = fid === "law"
+      ? ["受雇律師 / 法務專員", "資深律師", "專案合夥人", "主持律師 / 法務長", "資深合夥人", "執行合夥人"]
+      : ["專員 / 科員", "資深專員", "股長 / 專案組長", "科長 / 經理", "副處長 / 協理", "處長 / 執行長"];
+    salTable = fid === "law"
+      ? (hasGrad ? [105, 165, 250, 380, 580, 900] : [72, 108, 158, 230, 340, 520])
+      : [60, 82, 112, 150, 205, 280];
+    waveNote = fid === "law"
+      ? "跨國科技併購、智財專利與個資法規在 AI 時代反而更搶手，撐過前五年的考試與案件量後，專業門檻會越老越值錢。"
+      : "公共政策、ESG 與社會治理逐漸受到重視，工作相對穩定，但薪資天花板仍明顯低於科技與金融業。";
+    regretAlt = fid === "law"
+      ? "如果你考上後轉進科技廠當專利或法務長，2027 年的生活會完全是另一種風景。"
+      : "你關心這個社會的運轉，但看到房價與物價飛漲的 2027 年，難免還是會想：如果當年往科技或商管靠一點呢？";
+  } else if (fid === "arch") {
+    company = isAbroad ? "國際建築事務所" : "指標建築事務所 / 知名建設公司";
     sector = "設計與媒體";
-    roleBase = ["設計師 / 企劃", "資深設計師", "設計組長 / Art Director", "設計總監", "創意副總", "品牌合夥人"];
+    roleBase = ["建築設計師", "專案設計師", "建築師 / 專案主管", "設計總監", "合夥建築師", "執行總監"];
+    salTable = isAbroad ? [130, 195, 285, 420, 620, 900] : [65, 92, 138, 205, 310, 460];
+    waveNote = "都更、危老與科技廠辦帶動建築與建設需求，熬過早年爆肝畫圖與考照期後，轉進大型建設或科技廠務的回報相當不錯。";
+    regretAlt = "你把青春畫在無數張藍圖上，有時會笑著想：早知道當年少買幾本建築雜誌，拿去買台積電就好了。";
+  } else if (["des", "mm", "comm"].includes(fid)) {
+    company = isAbroad ? "國際品牌設計工作室 / 外商 UX" : "科技業產品設計 / 媒體與行銷代理商";
+    sector = "設計與媒體";
+    roleBase = ["設計師 / 企劃", "資深設計師 / 製作人", "設計組長 / Art Director", "設計總監 / 內容總監", "創意副總", "品牌合夥人"];
     salTable = isAbroad ? [140, 210, 310, 450, 650, 950] : [62, 86, 122, 175, 255, 380];
     waveNote = "2023–2027 生成式 AI 徹底重洗了設計與傳播產業：只會執行的角色被快速壓縮，真正懂產品思維、品味與品牌敘事的人反而更稀缺。";
     regretAlt = "你保留了別人沒有的美感與靈魂，但看到高中同學進科技廠領分紅時，心裡難免還是會閃過一秒：「如果當年先念電資再學設計呢？」";
   } else {
-    company = hasGrad ? "研究機構 / 知名外商營運" : "文教產業 / 企業人資與行政";
+    // 文史哲外語、教育、心理、農林食品
+    company = fid === "agri" ? "食品科技 / 生技大廠" : (fid === "psy" ? "企業 HRBP / 諮商與健康平台" : (hasGrad ? "研究機構 / 外商營運與行銷" : "文教產業 / 企業人資與行政"));
     sector = "人文與社會";
-    roleBase = ["行政／研究專員", "資深專員", "專案組長", "部門經理", "營運協理", "執行長"];
+    roleBase = ["專員 / 研究助理", "資深專員", "專案組長", "部門經理", "營運協理", "執行長"];
     salTable = hasGrad ? [68, 92, 128, 180, 260, 380] : [52, 70, 96, 132, 185, 270];
-    waveNote = "2020 年代台灣面臨少子化與 AI 自動化雙重浪潮，純文史與傳統行政起薪承壓，必須靠跨領域能力或外語才能拉開差距。";
+    waveNote = "2020 年代台灣面臨少子化與 AI 自動化雙重浪潮，文史哲、外語與傳統行政起薪承壓，必須靠跨領域能力或語言優勢才能拉開差距。";
     regretAlt = "這條路教會你理解世界與人心，但當房價與物價飛漲的 2027 年來臨，你也比誰都好奇：如果當年多咬牙轉一個理組研究所，現在會不會輕鬆很多？";
   }
 
@@ -8554,11 +8604,11 @@ function renderModeLove(root) {
           <p class="stage-desc">選下轉折年份與最放不下的那個「如果」，下一步再決定你們想不想結婚、生幾個孩子。</p>
         </div>
 
-        <div class="kv-2" style="grid-template-columns:1fr 1.15fr;gap:8px;">
+        <div class="kv-2" style="grid-template-columns:1.32fr 1fr;gap:8px;">
           <div class="field">
             <label for="ml-eyr">轉折年份</label>
             <select id="ml-eyr" class="select num">
-              ${years.map(y => `<option value="${y}" ${y === l.eventYear ? "selected" : ""}>${y} 年（${Math.max(18, y - ms.player.birthYear)} 歲）</option>`).join("")}
+              ${years.map(y => `<option value="${y}" ${y === l.eventYear ? "selected" : ""}>${y}年（${Math.max(18, y - ms.player.birthYear)}歲）</option>`).join("")}
             </select>
           </div>
           <div class="field">
@@ -8661,11 +8711,11 @@ function renderModeLove(root) {
           `).join("")}
         </div>
         ${l.plannedKids > 0 ? `
-          <div class="kv-2" style="grid-template-columns:1.2fr 1fr;gap:8px;margin-top:6px;align-items:end;">
+          <div class="kv-2" style="grid-template-columns:1.35fr 1fr;gap:8px;margin-top:6px;align-items:end;">
             <div class="field">
               <label for="ml-cyr">第一胎年份</label>
               <select id="ml-cyr" class="select num">
-                ${marryYears.map(y => `<option value="${y}" ${y === l.childStartYear ? "selected" : ""}>${y} 年（${Math.max(18, y - ms.player.birthYear)} 歲）</option>`).join("")}
+                ${marryYears.map(y => `<option value="${y}" ${y === l.childStartYear ? "selected" : ""}>${y}年（${Math.max(18, y - ms.player.birthYear)}歲）</option>`).join("")}
               </select>
             </div>
             <button type="button" class="btn btn-sm ${l.isTwins ? "btn-primary" : "btn-ghost"}" id="btn-ml-twins" style="min-height:44px;">
