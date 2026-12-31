@@ -8057,16 +8057,16 @@ function buildInvestResult() {
 
   const sceneText = totalGain < 0
     ? (isCrypto
-      ? `2027 年的手機裡還留著那個跌了又跌的錢包，你在 ${regDisp} 喝著超商美式苦笑：原來最貴的不是買高，而是以為「這次不一樣」。`
+      ? `2027 年的手機裡還留著那個跌了又跌的錢包，你在${regDisp}喝著超商美式苦笑：原來最貴的不是買高，而是以為「這次不一樣」。`
       : `到了 2027 年，你偶爾還是會點開「${best.name}」的 K 線圖，像看一段沒走好的舊戀情——帳面少掉的 ${fmtMoney(Math.abs(totalGain))}，教會你敬畏市場。`)
     : (totalVal >= 10000
       ? (isCrypto
-        ? `${age2027} 歲的你把硬體錢包鎖進保險箱，早上在咖啡廳不用看鬧鐘；偶爾回 ${regDisp} 吃飯，朋友總愛問：「當年你怎麼真的抱得住？」`
+        ? `${age2027} 歲的你把硬體錢包鎖進保險箱，早上在咖啡廳不用看鬧鐘；偶爾回${regDisp}吃飯，朋友總愛問：「當年你怎麼真的抱得住？」`
         : `${age2027} 歲的你已經不太需要為了調薪兩千元生氣。${holdYrs} 年的耐心換來的不是炫耀，而是 2027 年隨時能對老闆說「不」的底氣。`)
       : (isAiChip
-        ? `每次新聞播報 AI 與晶片創高，你在 ${regDisp} 的手機就會安靜跳出綠字。雖然還沒退休，但你知道自己早就站在了這十年的主浪上。`
+        ? `每次新聞播報 AI 與晶片創高，你在${regDisp}的手機就會安靜跳出綠字。雖然還沒退休，但你知道自己早就站在了這十年的主浪上。`
         : (isEtf
-          ? `你沒天天盯盤、也沒熬夜猜明牌。${holdYrs} 年下來，這筆「${best.name}」安安靜靜替你在 ${regDisp} 存下了一筆讓人睡得著的底氣。`
+          ? `你沒天天盯盤、也沒熬夜猜明牌。${holdYrs} 年下來，這筆「${best.name}」安安靜靜替你在${regDisp}存下了一筆讓人睡得著的底氣。`
           : (items.length >= 2
             ? `同時布局 ${items.length} 筆標的，讓你在 2022 崩盤夜與 2025 震盪中都還站得穩。2027 年的你，比起暴富更懂得怎麼留在場上。`
             : `${best.buyYear} 年隨手押下的「${best.name}」，在 2027 年變成了一段每次聚餐都能講五分鐘的傳奇——唯一可惜的是，當年怎麼只買了 ${fmtMoney(best.amount)}。`))));
@@ -8368,13 +8368,19 @@ function buildHouseResult() {
   if (items.length >= 2) {
     houseScene += ` 手上握有 ${items.length} 戶的你，每月除了繳房貸，還多了「看租客訊息」這項甜蜜的煩惱。`;
   } else if (inHometown) {
-    houseScene += ` 更難得的是，這間房子就在你出生的 ${regDisp}——長大後終於在熟悉的土地上擁有自己的座標。`;
+    houseScene += ` 更難得的是，這間房子就在你出生的${regDisp}——長大後終於在熟悉的土地上擁有自己的座標。`;
   }
 
   let headline = "";
   if (items.length >= 2 && totalGain >= 1000) headline = `當年以為只買一間自住，結果 2027 年你成了親友眼中的包租公`;
   else if (totalGain >= 2000) headline = best.profile === "tech_park" ? "踩中科技園區爆發浪頭，一間房子贏了一整個世代" : "當年咬牙簽下的那一筆，後來替你贏了一整個世代";
-  else if (totalGain >= 800) headline = inHometown ? `回到 ${regDisp} 買下那盞燈，還默默替你多賺了十年年薪` : "一間房子，默默替你多賺了十年年薪";
+  else if (totalGain >= 800) {
+    headline = best.profile === "tech_park" ? "當年嫌貴沒上車的人，後來都羨慕你手上的園區門牌"
+      : (best.profile === "core_tp" ? "門牌會說話：蛋黃區的抗跌底氣，替你守住了身價"
+      : (best.profile === "redevelop" ? "賭對一座重劃區長大，荒地最後變成了你的底氣"
+      : (inHometown ? `留在${regDisp}買下那盞燈，還默默替你多賺了十年年薪`
+      : "一間房子，默默替你多賺了十年年薪")));
+  }
   else if (totalGain > 0) headline = best.profile === "east_resort" ? "賺的不只是房價差額，還有把風景住進日常的勇氣" : "漲幅也許不是最狂，但你至少擁有一盞等你的燈";
   else headline = "房價有高有低，只是進場的時機太靠近山頂";
 
@@ -8788,9 +8794,19 @@ function buildMajorResult() {
       startup: ["FinTech 新創團隊", "獨立財務顧問工作室"]
     },
     "法政": {
-      mid: ["中型法律事務所", "一般企業法務 / 地方政府科局", "非營利基金會"],
-      small: ["小型個人事務所", "中小企業行政法務", "地方協會專案單位"],
-      startup: ["自營律師事務所", "ESG 永續顧問工作室"]
+      mid: ["中型企業法務 / 地方政府科局", "非營利基金會", "大型協會政策組"],
+      small: ["地方公所 / 民間團體", "中小企業行政單位", "地方協會專案單位"],
+      startup: ["ESG 永續顧問工作室", "社會企業團隊"]
+    },
+    "法律事務所": {
+      mid: ["中型商務法律事務所", "上市櫃企業法務部門", "跨國公司法遵單位"],
+      small: ["個人／小型法律事務所", "中小企業法務專員", "區域代書／法務顧問"],
+      startup: ["自營律師事務所", "智慧財產顧問團隊"]
+    },
+    "建築與空間": {
+      mid: ["中型建築師事務所", "區域建設公司規劃部", "工程顧問建築組"],
+      small: ["地方建築師事務所", "室內裝修設計工作室", "小型建設開發商"],
+      startup: ["自營建築／空間事務所", "老屋翻新整合團隊"]
     },
     "營建與工程": {
       mid: ["區域營造廠", "中型工程顧問公司"],
@@ -8819,7 +8835,8 @@ function buildMajorResult() {
     }
   };
 
-  const pool = tierPools[sector] || tierPools["人文與社會"];
+  const poolKey = fid === "law" ? "法律事務所" : (fid === "arch" ? "建築與空間" : sector);
+  const pool = tierPools[poolKey] || tierPools[sector] || tierPools["人文與社會"];
   let tierLabel = "一線大廠";
   let tierMult = 1.0 + Math.random() * 0.14;
   if (companyTier === "top") {
@@ -9039,8 +9056,8 @@ function buildMajorResult() {
   let dailyScene = "";
   if (["cs", "ee", "el"].includes(fid)) {
     dailyScene = isAbroad
-      ? `清晨被美西與台灣跨時區的訊息叫醒，桌上放著第二杯冰美式。${age2027} 歲的你已經領到令人羨慕的股權，但每次回 ${regDisp}，爸媽最先問的還是「最近有睡飽嗎？」`
-      : `早上十點進公司開站會，晚上九點順手看了一眼股票和分紅試算。身處 ${stageWord} 的你，錢包越來越厚，髮際線與肩頸也替你記下了這 ${workYears} 年。`;
+      ? `清晨被美西與台灣跨時區的訊息叫醒，桌上放著第二杯冰美式。${age2027} 歲的你已經領到令人羨慕的股權，但每次回${regDisp}，爸媽最先問的還是「最近有睡飽嗎？」`
+      : `早上十點進公司開站會，晚上九點順手看了一眼股票和分紅試算。身處${stageWord}的你，錢包越來越厚，髮際線與肩頸也替你記下了這 ${workYears} 年。`;
   } else if (fid === "bio") {
     dailyScene = `星期六下午，同學在 IG 發出國打卡照，你卻戴著實驗手套回實驗室換培養基、確認細胞狀態。${stageWord}裡，那份耐心沒能換成爆賺，卻是外行人永遠不懂的堅持。`;
   } else if (fid === "nurs") {
