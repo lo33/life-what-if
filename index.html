@@ -8571,9 +8571,11 @@ function buildMajorResult() {
     ? `當年的志願卡，幫你搭上了最猛的那班車`
     : (annualSalary >= 200
       ? `靠著 ${workYears} 年累積，在 2027 年站穩了位置`
-      : (annualSalary < 75
-        ? `工時沒比別人少，戶頭卻走得特別慢`
-        : `念的不是最賺錢的系，但這份辛苦只有你懂`));
+      : ((fid === "med" || fid === "dent")
+        ? `熬過最累的值班歲月，你的護城河才剛開始`
+        : (annualSalary < 75
+          ? `工時沒比別人少，戶頭卻走得特別慢`
+          : `念的不是最賺錢的系，但這份辛苦只有你懂`)));
 
   const summary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。經過真實世界的產業洗牌與 ${workYears} 年歷練，2027 年的你在「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。`;
 
