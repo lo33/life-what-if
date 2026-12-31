@@ -8484,7 +8484,7 @@ function buildMajorResult() {
     company = isAbroad ? "NVIDIA / Google（矽谷或台灣核心研發）" : (gradEndYear >= 2018 && workYears >= 3 ? "輝達 (NVIDIA) / 聯發科" : "台積電 / 聯發科");
     sector = "半導體與科技";
     roleBase = ["工程師", "資深工程師", "主任工程師 / Tech Lead", "技術經理", "資深經理 / 處長", "研發副總 / VP"];
-    salTable = isAbroad ? [280, 420, 620, 920, 1400, 2200] : [165, 245, 345, 490, 720, 1100];
+    salTable = isAbroad ? [260, 380, 540, 760, 1100, 1650] : [145, 210, 290, 410, 580, 860];
     waveNote = "2020–2027 剛好撞上台灣史上最強的半導體與 AI 爆發週期，電資與系統晶片人才被全球瘋搶，分紅與股票把同屆其他科系的收入差距越拉越大。";
     regretAlt = isAbroad
       ? "你站上了最會賺錢的浪頭，但高壓與長工時也讓你常在深夜問自己：如果當年選一個沒這麼累的系，現在是不是會快樂一點？"
@@ -8538,7 +8538,7 @@ function buildMajorResult() {
     company = isAbroad ? "外商投行 / 麥肯錫顧問" : (fid === "im" ? "科技業資訊處 / 軟體公司" : "富邦金控 / 國泰金控 / 四大事務所");
     sector = fid === "im" ? "半導體與科技" : "金融業";
     roleBase = ["分析師 / 儲備幹部", "資深專員 / 襄理", "副理 / 專案負責人", "經理", "協理 / 資深副總", "部門主管 / 合夥人"];
-    salTable = isAbroad ? [180, 280, 420, 620, 950, 1500] : (fid === "im" ? [105, 152, 218, 310, 450, 680] : [88, 125, 178, 260, 400, 620]);
+    salTable = isAbroad ? [160, 240, 350, 500, 740, 1100] : (fid === "im" ? [82, 118, 165, 235, 335, 480] : [72, 98, 138, 195, 280, 420]);
     waveNote = "2020 後全球資金狂潮、ETF 大爆發與高利差環境讓金控獲利創高，金融業薪資穩健，但中階行政正迅速被 AI 工具取代。";
     regretAlt = "你最懂錢的規則，卻也最常算著「如果當年大學再修一個資工雙主修」，現在就能站在 FinTech 與量化交易的最前線。";
   } else if (["law", "pol", "soc", "pa"].includes(fid)) {
@@ -8600,7 +8600,15 @@ function buildMajorResult() {
     regretAlt = "這條路教會你理解世界與人心，但當房價與物價飛漲的 2027 年來臨，你也比誰都好奇：如果當年多咬牙轉一個理組研究所，現在會不會輕鬆很多？";
   }
 
-  let levelIdx = clamp(Math.floor(workYears / 2.6), 0, roleBase.length - 1);
+  let levelIdx = workYears <= 2 ? 0
+    : workYears <= 5 ? 1
+    : workYears <= 9 ? 2
+    : workYears <= 15 ? 3
+    : workYears <= 22 ? 4
+    : 5;
+  if (!hasGrad && !["med", "dent", "nurs", "pharm"].includes(fid)) {
+    levelIdx = Math.min(levelIdx, 4);
+  }
   if ((fid === "med" || fid === "dent") && workYears <= 4) {
     levelIdx = Math.min(levelIdx, workYears <= 2 ? 0 : 1);
   }
@@ -8624,9 +8632,11 @@ function buildMajorResult() {
       ? `靠著 ${workYears} 年累積，在 2027 年站穩了位置`
       : ((fid === "med" || fid === "dent")
         ? `熬過最累的值班歲月，你的護城河才剛開始`
-        : (annualSalary < 75
-          ? `工時沒比別人少，戶頭卻走得特別慢`
-          : `念的不是最賺錢的系，但這份辛苦只有你懂`)));
+        : (annualSalary >= 130
+          ? `不算大富大貴，但 ${workYears} 年累積也讓你過得很踏實`
+          : (annualSalary < 75
+            ? `工時沒比別人少，戶頭卻走得特別慢`
+            : `念的不是最賺錢的系，但這份辛苦只有你懂`))));
 
   const summary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。經過真實世界的產業洗牌與 ${workYears} 年歷練，2027 年的你在「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。`;
 
@@ -8710,8 +8720,8 @@ function buildMajorResult() {
       title: "如果當年志願卡重填一次⋯",
       text: regretAlt,
       diff: (isAbroad && ["cs", "ee", "el"].includes(finalMajor.id))
-        ? `對比：同期一般科系 ${workYears} 年資約 ${fmtMoney([52, 70, 96, 132, 185, 270][levelIdx])}`
-        : `對比：同期電資海歸 ${workYears} 年資約 ${fmtMoney([280, 420, 620, 920, 1400, 2200][levelIdx])}`
+        ? `對比：同期一般科系 ${workYears} 年資約 ${fmtMoney([48, 64, 86, 115, 155, 215][levelIdx])}`
+        : `對比：同期電資海歸 ${workYears} 年資約 ${fmtMoney([260, 380, 540, 760, 1100, 1650][levelIdx])}`
     },
     shareTag: `${eduStr} → ${company.split(" / ")[0]} ${fmtMoney(annualSalary)}`
   };
