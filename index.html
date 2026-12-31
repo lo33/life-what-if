@@ -7266,7 +7266,7 @@ function runModeMontage(kicker, startYear, endYear, phases, mood, onDone) {
     startYear: clamp(startYear, 1982, 2026),
     endYear: Math.max(clamp(startYear, 1982, 2026) + 1, endYear),
     birthYear: ms.player.birthYear || 1995,
-    durationMs: 4200,
+    durationMs: 7200,
     mood: mood || "finale",
     phases,
     onDone
@@ -7447,20 +7447,8 @@ function renderModeSetup(root) {
     saveModeState();
     Sound.startBGM(meta.mood);
     Sound.confirm();
-
-    const regDisp = getModeRegionDisplay();
-    runModeMontage(
-      `${name}・${meta.badge}`,
-      by,
-      minY,
-      [
-        { at: 0.00, pill: "起點", title: `出生於${regDisp}`, sub: `${by} 年，故事開始` },
-        { at: 0.48, pill: "長大", title: "一轉眼來到 18 歲", sub: "你站在人生第一個分岔口" },
-        { at: 0.88, pill: meta.label, title: `走進「${meta.label}」的如果`, sub: "這一次，由你決定" }
-      ],
-      meta.mood,
-      () => { renderApp(); window.scrollTo({ top: 0 }); }
-    );
+    renderApp();
+    window.scrollTo({ top: 0 });
   });
 }
 
@@ -8329,16 +8317,13 @@ function buildLoveResult() {
 }
 
 /* ==========================================================================
-   共用 2027 結果報告頁（含浮水印、惋惜區、分享圖卡 PNG 產生器）
+   共用 2027 結果報告頁（手機全版一頁看完，點區域看細節彈窗）
    ========================================================================== */
-function renderModeResult(root, res) {
-  if (!res) { ms.screen = "hub"; renderApp(); return; }
-  const age = getModeAge2027();
-  const regDisp = getModeRegionDisplay();
-
+function openModeDetailsModal(res) {
+  Sound.click();
   const metersHtml = res.meters ? `
-    <div class="card stagger-3">
-      <div class="chart-label" style="margin-bottom:10px;"><span>2027 感情劇本指數</span><span class="num">滿分 100</span></div>
+    <div class="section-box">
+      <div class="chart-label" style="margin-bottom:8px;"><span>2027 感情劇本指數</span><span class="num">滿分 100</span></div>
       <div class="dramatic-meter">
         ${[
           ["自由度", res.meters.free],
@@ -8356,52 +8341,15 @@ function renderModeResult(root, res) {
     </div>
   ` : "";
 
-  root.innerHTML = `
-    <div class="share-card-frame theme-${res.theme} stagger-1">
-      <div class="share-watermark-bg" aria-hidden="true"></div>
-      <div class="share-watermark-seal">人生如果有如果</div>
-      <div class="share-card-inner">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <span class="archetype-stamp">${escapeHtml(res.badge)} · 2027</span>
-          <span class="text-dim" style="font-size:11.5px;font-weight:600;">${escapeHtml(ms.player.name)} · ${age} 歲 · ${escapeHtml(regDisp)}</span>
-        </div>
-
-        <div class="hero-networth-strip" style="margin-top:14px;">
-          <div style="min-width:0;">
-            <div class="hero-networth-label">${escapeHtml(res.heroLabel)}</div>
-            <div class="hero-networth-val ${res.heroPositive ? "" : "is-neg"}" style="font-size:${res.heroValue.length > 7 ? "25px" : "33px"};">${escapeHtml(res.heroValue)}</div>
-            <div style="font-size:12.5px;font-weight:700;color:${res.heroPositive ? "var(--green)" : "var(--red)"};margin-top:4px;">${escapeHtml(res.heroSub)}</div>
-          </div>
-        </div>
-
-        <div class="hero-quote" style="margin-top:12px;">
-          <div style="font-size:17.5px;font-weight:800;color:#27211C;line-height:1.38;margin-bottom:6px;">${escapeHtml(res.headline)}</div>
-          <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang TC','Noto Sans TC',sans-serif;font-size:13.5px;font-weight:400;line-height:1.72;color:#463C33;">${escapeHtml(res.summary)}</div>
-        </div>
-      </div>
+  document.getElementById("detail-modal-title").textContent = res.listTitle || "完整明細";
+  document.getElementById("detail-modal-sub").textContent = `${ms.player.name}・${res.badge} · 2027`;
+  document.getElementById("detail-modal-body").innerHTML = `
+    <div class="section-box" style="background:rgba(166,114,53,0.08);border:1px solid rgba(166,114,53,0.22);">
+      <div style="font-family:var(--font-display);font-size:16.5px;font-weight:800;color:#27211C;line-height:1.38;margin-bottom:6px;">${escapeHtml(res.headline)}</div>
+      <div style="font-size:13px;line-height:1.72;color:#463C33;">${escapeHtml(res.summary)}</div>
     </div>
-
-    <div class="kpi-grid-4 stagger-2">
-      ${res.kpis.map(k => `
-        <div class="kpi-tile">
-          <span class="kpi-tile-label">${escapeHtml(k.label)}</span>
-          <span class="kpi-tile-val ${k.cls || ""}" style="font-size:19px;">${escapeHtml(k.val)}</span>
-          <span class="kpi-tile-sub">${escapeHtml(k.sub)}</span>
-        </div>
-      `).join("")}
-    </div>
-
-    <div class="regret-box stagger-2">
-      <div class="regret-kicker">另一個如果⋯</div>
-      <div class="regret-title">${escapeHtml(res.regret.title)}</div>
-      <div class="regret-text">${escapeHtml(res.regret.text)}</div>
-      <div class="regret-diff">${escapeHtml(res.regret.diff)}</div>
-    </div>
-
     ${metersHtml}
-
-    <div class="card stagger-3">
-      <div class="section-title" style="margin-bottom:10px;"><span>${escapeHtml(res.listTitle)}</span></div>
+    <div class="section-box">
       <div class="record-list" style="gap:8px;">
         ${res.listRows.map(r => `
           <div class="record-row" style="align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(68,56,44,0.035);border:1px solid rgba(68,56,44,0.07);">
@@ -8419,25 +8367,106 @@ function renderModeResult(root, res) {
         `).join("")}
       </div>
     </div>
+  `;
+  openModal("modal-detail");
+}
 
-    <div class="report-epitaph stagger-4">
+function openModeRegretModal(res) {
+  Sound.click();
+  document.getElementById("detail-modal-title").textContent = "另一個如果⋯";
+  document.getElementById("detail-modal-sub").textContent = `${res.badge}・平行時間線對照`;
+  document.getElementById("detail-modal-body").innerHTML = `
+    <div class="regret-box">
+      <div class="regret-kicker">如果當年換個選擇</div>
+      <div class="regret-title" style="font-size:19px;">${escapeHtml(res.regret.title)}</div>
+      <div class="regret-text" style="font-size:13.5px;">${escapeHtml(res.regret.text)}</div>
+      <div class="regret-diff" style="font-size:13.5px;">${escapeHtml(res.regret.diff)}</div>
+    </div>
+    <div class="report-epitaph" style="padding:14px 8px 2px;">
       人生沒有存檔，也沒有重來鍵；<br/>正因為如此，每一次「如果」才格外令人惋惜。
     </div>
+  `;
+  openModal("modal-detail");
+}
 
-    <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
-      <button type="button" class="story-cta-btn" id="btn-gen-share-img">
-        <div>
-          <div class="story-cta-title">產生分享圖卡（含浮水印）</div>
-          <div class="story-cta-sub">下載 PNG 或直接分享給朋友一起後悔</div>
+function renderModeResult(root, res) {
+  if (!res) { ms.screen = "hub"; renderApp(); return; }
+  const age = getModeAge2027();
+  const regDisp = getModeRegionDisplay();
+
+  root.innerHTML = `
+    <div style="display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100svh - 92px);gap:10px;">
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="share-card-frame theme-${res.theme} stagger-1" style="padding:16px 15px 24px;">
+          <div class="share-watermark-bg" aria-hidden="true"></div>
+          <div class="share-watermark-seal">人生如果有如果</div>
+          <div class="share-card-inner">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="archetype-stamp" style="font-size:11px;padding:4px 10px;">${escapeHtml(res.badge)} · 2027</span>
+              <span class="text-dim" style="font-size:11px;font-weight:600;">${escapeHtml(ms.player.name)} · ${age} 歲 · ${escapeHtml(regDisp)}</span>
+            </div>
+
+            <div class="hero-networth-strip" style="margin-top:10px;padding:11px 13px;">
+              <div style="min-width:0;">
+                <div class="hero-networth-label">${escapeHtml(res.heroLabel)}</div>
+                <div class="hero-networth-val ${res.heroPositive ? "" : "is-neg"}" style="font-size:${res.heroValue.length > 7 ? "23px" : "31px"};">${escapeHtml(res.heroValue)}</div>
+                <div style="font-size:12px;font-weight:700;color:${res.heroPositive ? "var(--green)" : "var(--red)"};margin-top:2px;">${escapeHtml(res.heroSub)}</div>
+              </div>
+            </div>
+
+            <button type="button" id="btn-open-mode-story" style="appearance:none;width:100%;text-align:left;cursor:pointer;margin-top:10px;padding:10px 12px;border-left:3px solid var(--gold-bright);border-top:none;border-right:none;border-bottom:none;background:rgba(255,252,245,0.74);border-radius:0 12px 12px 0;font-family:var(--font-display);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div style="font-size:15.5px;font-weight:800;color:#27211C;line-height:1.32;">${escapeHtml(res.headline)}</div>
+                <span style="font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap;flex-shrink:0;">詳情 ›</span>
+              </div>
+            </button>
+          </div>
         </div>
-        <span class="story-cta-arrow">↗</span>
-      </button>
-      <button type="button" class="btn btn-gold btn-block" id="btn-copy-share-txt">複製分享文字</button>
-      <button type="button" class="btn btn-primary btn-block" id="btn-replay-mode">再玩一次「${escapeHtml(MODE_META[res.mode].label)}」</button>
-      <button type="button" class="btn btn-ghost btn-block" id="btn-back-to-hub">回到首頁，試試其他「如果」</button>
+
+        <div class="kpi-grid-4 stagger-2" style="gap:7px;">
+          ${res.kpis.map(k => `
+            <button type="button" class="kpi-tile kpi-tile-btn" data-open-detail style="padding:10px 11px;border-radius:14px;">
+              <span class="kpi-tile-label" style="display:flex;justify-content:space-between;align-items:center;">${escapeHtml(k.label)} <span class="kpi-tile-arrow" style="font-size:10px;">›</span></span>
+              <span class="kpi-tile-val ${k.cls || ""}" style="font-size:17px;">${escapeHtml(k.val)}</span>
+              <span class="kpi-tile-sub" style="font-size:10px;">${escapeHtml(k.sub)}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <button type="button" class="regret-box stagger-3" id="btn-open-mode-regret" style="appearance:none;width:100%;text-align:left;cursor:pointer;padding:12px 14px;border-radius:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div class="regret-kicker" style="margin-bottom:3px;">另一個如果⋯</div>
+              <div class="regret-title" style="font-size:14.5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(res.regret.title)}</div>
+              <div style="font-size:11.5px;color:#F6D89E;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(res.regret.diff)}</div>
+            </div>
+            <span style="color:#E2B86F;font-size:18px;flex-shrink:0;">›</span>
+          </div>
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px;padding-top:4px;">
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:7px;">
+          <button type="button" class="story-cta-btn" id="btn-gen-share-img" style="padding:11px 12px;border-radius:14px;">
+            <div>
+              <div class="story-cta-title" style="font-size:14px;">分享圖卡</div>
+              <div class="story-cta-sub" style="font-size:10px;">含浮水印 PNG</div>
+            </div>
+            <span class="story-cta-arrow" style="font-size:16px;">↗</span>
+          </button>
+          <button type="button" class="btn btn-gold" id="btn-copy-share-txt" style="min-height:48px;font-size:13px;border-radius:14px;">複製文字</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          <button type="button" class="btn btn-primary" id="btn-replay-mode" style="min-height:42px;font-size:13px;border-radius:13px;">再玩「${escapeHtml(MODE_META[res.mode].label)}」</button>
+          <button type="button" class="btn btn-ghost" id="btn-back-to-hub" style="min-height:42px;font-size:13px;border-radius:13px;">換其他主題</button>
+        </div>
+      </div>
     </div>
   `;
 
+  document.getElementById("btn-open-mode-story").addEventListener("click", () => openModeDetailsModal(res));
+  root.querySelectorAll("[data-open-detail]").forEach(el => el.addEventListener("click", () => openModeDetailsModal(res)));
+  document.getElementById("btn-open-mode-regret").addEventListener("click", () => openModeRegretModal(res));
   document.getElementById("btn-gen-share-img").addEventListener("click", () => openShareCardModal(res));
   document.getElementById("btn-copy-share-txt").addEventListener("click", () => {
     const txt = [
