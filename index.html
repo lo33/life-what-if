@@ -9745,27 +9745,54 @@ function renderModeMajor(root) {
       const hasGradP = ms.major.gradPath !== "none";
       const gObj = hasGradP ? (allMajors.find(m => m.id === ms.major.gMajorId) || uObj) : null;
       const enterWorkY = hasGradP ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (uObj.id === "med" ? 6 : 4));
+      const cm = res.careerMeta || { companyTier: "mid", tierLabel: "中堅企業", company: "", role: "", studyS: 3, clubS: 3, loveS: 3, workS: 2 };
+      const uL = ms.major.uniLife || { study: 3, club: 3, love: 3, work: 2 };
+      const gL = ms.major.gradLife || { study: 3, club: 2, love: 2, work: 2 };
+      const isWeakStart = cm.companyTier === "small" || (cm.studyS <= 2.4 && cm.workS <= 2.6) || (cm.loveS >= 4.1 && cm.studyS <= 2.8);
+      const isStrongStart = !isWeakStart && (cm.companyTier === "top" || cm.studyS >= 3.9);
+      const isHustleStart = !isWeakStart && !isStrongStart && (cm.companyTier === "startup" || cm.clubS >= 4 || cm.workS >= 4);
+
       const majorMilestones = {};
       majorMilestones[ms.major.uniYear] = [{
         pill: `${ms.major.uniYear}入學`,
         title: `走進「${uNameShort}」`,
-        sub: "拿到學生證的那一天，青春正式開始"
+        sub: uL.study >= 4
+          ? "一入學就立志拚書卷，搶到圖書館固定座位"
+          : (uL.love >= 4 ? "拿到學生證第一件事，心裡想著這四年要好好談場戀愛"
+          : (uL.club >= 4 ? "迎新茶會逛完就一口氣加了三個社團，熱血開局"
+          : "拿到學生證的那一天，青春正式開始"))
       }];
       if (hasGradP) {
         if (!majorMilestones[ms.major.gradYear]) majorMilestones[ms.major.gradYear] = [];
         majorMilestones[ms.major.gradYear].push({
           pill: `${ms.major.gradYear}碩士`,
           title: ms.major.gradPath === "abroad" ? `出國攻讀「${gObj.name.replace(/（\d+年）/, "")}所」` : `升上「${gObj.name.replace(/（\d+年）/, "")}所」`,
-          sub: "在實驗室與報告之間熬出專業"
+          sub: gL.study >= 4 ? "實驗室拼到凌晨，決心把這張碩士文憑變成最強敲門磚" : "在論文、人脈與迷惘之間摸索下一步"
         });
       }
       if (!majorMilestones[enterWorkY]) majorMilestones[enterWorkY] = [];
       majorMilestones[enterWorkY].push({
         pill: `${enterWorkY}入職`,
-        title: "畢業踏入職場",
-        sub: "拿到人生第一張名片，正式成為大人"
+        title: isWeakStart
+          ? "求職碰壁・從底層開局"
+          : (isStrongStart
+            ? "畢業即獲大廠青睞"
+            : (isHustleStart ? "靠實戰闖進職場" : "畢業踏入職場")),
+        sub: isWeakStart
+          ? "履歷投了四十幾封石沉大海，收了一堆無聲卡與感謝信，只好先去小公司咬牙爬起"
+          : (isStrongStart
+            ? "在校努力終於兌現，還沒畢業就拿到預聘與一線門票，起跑點贏在前面"
+            : (isHustleStart
+              ? "成績不算頂尖，但靠社團與打工的臨場應對，面試談笑風生搶到挑戰舞台"
+              : "經歷幾輪面試與談薪，拿到中堅企業的入場券，正式成為大人"))
       });
+
       const gNameShort = gObj ? gObj.name.replace(/（\d+年）/, "") : "";
+      // 隨機排入真實職場大事件：升等加薪、裁員／縮編、跳槽逆襲、卡升遷（避免重複）
+      let usedLayoff = false;
+      let usedPromo = false;
+      let usedHop = false;
+      let layoffYear = -1;
       const majorTimeline = buildYearlyStoryTimeline("major", ms.major.uniYear, 2027, {
         milestonesByYear: majorMilestones,
         getStateAt: (y) => {
@@ -9779,58 +9806,119 @@ function renderModeMajor(root) {
           if (world) {
             if (y === 2020) {
               return st === "work"
-                ? { sub: `疫情按下暫停鍵，你在職場第 ${workN} 年首度整月遠距開會，深刻體會到「${gNameShort || uNameShort}」的抗震力。` }
+                ? { sub: `疫情按下暫停鍵，職場第 ${workN} 年首度整月遠距開會，公司有人放無薪假、也有人趁機扛下關鍵任務。` }
                 : { sub: `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，你盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
             }
             if (y === 2021) {
               return st === "work"
-                ? { sub: `三級警戒在家邊等兩點記者會邊回 Slack，工作第 ${workN} 年的你默默練成了超強自律。` }
+                ? { sub: `三級警戒在家邊等兩點記者會邊回訊息，工作第 ${workN} 年的你一邊擔心獎金縮水一邊咬牙把進度扛住。` }
                 : { sub: `在「${st === "grad" ? gNameShort + "所" : uNameShort}」經歷線上期末與視訊實驗討論，同學好幾個月只能隔著螢幕見面。` };
+            }
+            if (y === 2022 && st === "work") {
+              usedLayoff = true;
+              layoffYear = y;
+              return { title: `${y} 年・裁員與凍招寒冬`, sub: `全球升息引爆科技業與新創裁員凍招潮，你身邊有戰友突然收到資遣通知，職場第 ${workN} 年第一次體會景氣說翻就翻。` };
             }
             if (y === 2023) {
               return st === "work"
-                ? { sub: `ChatGPT 橫空出世，職場第 ${workN} 年的你第一時間把 AI 裝進工作流，看著整個產業開始洗牌。` }
+                ? { sub: `生成式 AI 橫空出世，職場第 ${workN} 年的你趕緊把新工具裝進工作流，生怕一不小心就被時代洗掉。` }
                 : { sub: `還在念「${st === "grad" ? gNameShort + "所" : uNameShort}」就遇上 AI 元年，同學們寫報告與程式的規則一夕被改寫。` };
-            }
-            if (y === 2022 && st === "work") {
-              return { sub: `科技業掀起裁員與凍招潮，你在職場第 ${workN} 年第一次體會景氣說翻就翻的速度。` };
             }
             return null;
           }
           if (st === "uni") {
             const gLabel = ["", "大一", "大二", "大三", "大四", "延畢", "實習"][Math.min(6, Math.max(1, uniGrade))];
-            const lines = [
-              `「${uNameShort}」${gLabel}這一年，必修課和社團把行事曆塞滿，期末週的咖啡喝得比水還多。`,
-              `${gLabel}在系館熬夜趕報告，下課跟室友去吃巷口滷肉飯，聊著以後畢業想去哪間公司。`,
-              `${uNameShort}${gLabel}的日子裡，你開始摸索自己真正擅長什麼，也交到一輩子的好朋友。`
-            ];
-            return { title: `${y} 年・${uNameShort}${gLabel}`, sub: lines[y % lines.length] };
+            const campusLines = [];
+            if (uL.study >= 4) campusLines.push(`「${uNameShort}」${gLabel}拚命讀書刷題，期末考前睡不到四小時，成績單漂亮得讓同學羨慕。`);
+            if (uL.love >= 4) campusLines.push(`${gLabel}的心思大半都在戀愛上，翹了幾堂早八去陪對方，學分低空飛過但回憶很滿。`);
+            if (uL.club >= 4) campusLines.push(`${gLabel}把時間全砸在社團成發與營隊，雖然成績普普，但練出了一身超強溝通力。`);
+            if (uL.work >= 4) campusLines.push(`${gLabel}下課就衝去打工排班，提早嚐到賺錢的辛苦，也存下比同屆多一點的底氣。`);
+            if (!campusLines.length) {
+              campusLines.push(`「${uNameShort}」${gLabel}這一年，必修課和社團把行事曆塞滿，期末週的咖啡喝得比水還多。`);
+              campusLines.push(`${gLabel}在系館熬夜趕報告，下課跟室友去吃巷口滷肉飯，聊著以後畢業想去哪間公司。`);
+            }
+            return { title: `${y} 年・${uNameShort}${gLabel}`, sub: campusLines[y % campusLines.length] };
           }
           if (st === "grad") {
             const gLbl = (y - ms.major.gradYear + 1) <= 1 ? "碩一" : "碩二";
-            const lines = [
-              `「${gNameShort}所」${gLbl}這一年，實驗室的燈常亮到凌晨一點，指導教授一句「再跑一次」讓人瞬間醒腦。`,
-              `${gLbl}在文獻、口試和咖啡因之間求生，也悄悄認識了一批未來業界的戰友。`
-            ];
-            return { title: `${y} 年・${gNameShort}所${gLbl}`, sub: lines[y % lines.length] };
+            const gradLines = [];
+            if (gL.study >= 4) gradLines.push(`「${gNameShort}所」${gLbl}瘋狂做實驗寫論文，指導教授一句「再跑一次」讓人瞬間醒腦，底子越磨越硬。`);
+            if (gL.love >= 4) gradLines.push(`${gLbl}在論文進度與戀愛之間走鋼索，還好最後沒延畢，但也少了一些刷履歷的籌碼。`);
+            if (gL.work >= 4) gradLines.push(`${gLbl}一邊趕研究一邊接產學／實習案，提早把業界規則摸得一清二楚。`);
+            if (!gradLines.length) gradLines.push(`「${gNameShort}所」${gLbl}在文獻、口試和咖啡因之間求生，悄悄認識了一批未來業界的戰友。`);
+            return { title: `${y} 年・${gNameShort}所${gLbl}`, sub: gradLines[y % gradLines.length] };
           }
-          const lines = workN <= 2 ? [
-            `踏入職場第 ${workN} 年，還在把「${gNameShort || uNameShort}」學到的知識轉成實戰，每天都被會議與簡報打磨升級。`,
-            `工作第 ${workN} 年簡報被主管退了七次，凌晨改完最後一頁時差點落淚，但也第一次看懂什麼叫專業標準。`,
-            `剛進職場第 ${workN} 年拿到第一筆年終有點感動，轉頭決定先帶家人去吃一頓平常捨不得的餐廳。`,
-            `第 ${workN} 年遇上專案緊急上線，跟團隊吃著超商宵夜守到半夜，那一刻真的覺得自己撐住了。`
-          ] : (workN <= 5 ? [
-            `職場第 ${workN} 年終於能獨當一面，主管開始把硬仗交給你，熬了無數個夜後第一次獲得全場掌聲。`,
-            `第 ${workN} 年碰上超雷跨部門甩鍋，學會了把數據跟紀錄攤在桌上講話，從軟弱菜鳥進化成不好惹的戰力。`,
-            `工作第 ${workN} 年有一度真的打開了履歷想提離職，最後咬牙把難關啃下來，回頭看才知道這段最長肌肉。`,
-            `第 ${workN} 年看著同期有人跳槽外商、有人創業，你把「${gNameShort || uNameShort}」的底子磨得越來越銳利，身價也悄悄翻了一階。`
-          ] : [
-            `入行第 ${workN} 年，當年還是菜鳥的你已經開始帶新人，看到對方加班趕報告就忍不住順手多買一杯飲料。`,
-            `職涯第 ${workN} 年挺過一次公司組織改組與部門整併，學會看懂風向，把自己練成關鍵時刻沒人敢少掉的人。`,
-            `第 ${workN} 年終於迎來期待已久的升遷與調薪，走出會議室的那一刻深深吐了一口氣——這些年的熬夜沒有白費。`,
-            `職場第 ${workN} 年，你更懂得在薪水、健康與成就感之間抓平衡，不再只靠燃燒肝指數證明自己。`
-          ]);
-          return { title: `${y} 年・職場第 ${workN} 年`, sub: lines[(y + workN) % lines.length] };
+
+          // 若去年剛遇上裁員／縮編，今年接一個合理的「重新出發」轉折
+          if (layoffYear === y - 1) {
+            return {
+              title: `${y} 年・裁員後重新出發`,
+              sub: `拿著去年的資遣費喘了口氣，你把履歷重寫了五版、咬牙去面試十幾場，終於抓住了下一份更穩的機會。`
+            };
+          }
+
+          // 職場第 1–2 年：延續開局強弱
+          if (workN <= 2) {
+            if (isWeakStart) {
+              return workN === 1
+                ? { title: `${y} 年・底層磨練開局`, sub: `求職季吃盡苦頭才擠進小公司，天天打雜被唸到懷疑人生，深夜邊改表邊發誓一定要翻身。` }
+                : { title: `${y} 年・苦蹲練功第 2 年`, sub: `大學沒拚的債現在通通用加班還！薪水不算高，但你開始偷偷自學技能，把履歷一點一點補回來。` };
+            }
+            if (isStrongStart) {
+              return workN === 1
+                ? { title: `${y} 年・大廠高壓開局`, sub: `靠著在學時的硬實力直進大廠，底薪與制度都讓人羨慕，但週會簡報被電得飛起，每天都在高速升級。` }
+                : { title: `${y} 年・快速站穩腳步`, sub: `表現優於同梯新人，第 ${workN} 年就拿到不錯的考績與第一波調薪，終於帶家人去吃了頓大餐。` };
+            }
+            return {
+              title: `${y} 年・職場第 ${workN} 年`,
+              sub: workN === 1
+                ? `第一份工作簡報被退了七次，凌晨改完最後一頁時差點落淚，但也終於摸懂什麼叫職場標準。`
+                : `遇上專案緊急上線，跟團隊吃超商宵夜守到半夜，領到第一筆完整年終時覺得撐過去了。`
+            };
+          }
+
+          // 職場第 3 年以後：多元隨機事件（升等加薪／裁員縮編／跳槽逆襲／卡升遷／帶新人）
+          const r = Math.random();
+          if (!usedPromo && workN >= 3 && r < 0.28) {
+            usedPromo = true;
+            return {
+              title: `${y} 年・升等加薪！`,
+              sub: `連續兩年扛下硬仗，主管今年終於點名替你提前升等！看著薪資單上調漲的數字與加碼分紅，這幾年的熬夜全部值得。`
+            };
+          }
+          if (!usedLayoff && workN >= 4 && r >= 0.28 && r < 0.44) {
+            usedLayoff = true;
+            layoffYear = y;
+            return {
+              title: `${y} 年・公司縮編與裁員風波`,
+              sub: `公司遇上業務逆風啟動部門裁撤，你在名單揭曉前失眠了一整週——最後被迫收起紙箱離開，人生突然按下重來鍵。`
+            };
+          }
+          if (!usedHop && workN >= 3 && r >= 0.44 && r < 0.66) {
+            usedHop = true;
+            return isWeakStart
+              ? {
+                title: `${y} 年・跳槽大逆襲！`,
+                sub: `在底層咬牙熬了幾年終於迎來翻身！這次面試官不再盯著當年成績單，而是搶著替你的實戰能力開出 +35% 調薪 Offer。`
+              }
+              : {
+                title: `${y} 年・獵頭挖角與跳槽`,
+                sub: `收到同行獵頭的私訊才驚覺自己已經這麼搶手，談完兩輪面試成功跳槽加薪，連主管慰留都留不住。`
+              };
+          }
+          if (r >= 0.66 && r < 0.78) {
+            return {
+              title: `${y} 年・升遷卡關與內耗`,
+              sub: `明明今年專案做到最好，卻因部門配額被卡了一年升遷、調薪只給 3%。那晚你關掉電腦，默默更新了自己的履歷。`
+            };
+          }
+          const genericWork = [
+            `職涯第 ${workN} 年碰上超雷跨部門甩鍋，你學會把數據跟紀錄攤在桌上講話，從菜鳥進化成沒人敢小看的戰力。`,
+            `入行第 ${workN} 年開始帶新人，看到對方加班趕簡報差點哭出來，忍不住順手多買了一杯飲料放在他桌上。`,
+            `第 ${workN} 年歷經一次組織改組與換主管，雖然一度很想提離職，但撐過去後拿下了更核心的舞台。`,
+            `職場第 ${workN} 年迎來一波不錯的年終與調薪，雖然離財富自由還遠，但終於能在薪水與生活間找到節奏。`
+          ];
+          return { title: `${y} 年・職場第 ${workN} 年`, sub: genericWork[(y + workN) % genericWork.length] };
         },
         endTitle: "打開 2027 年的名片",
         endSub: "看看命運把你帶到哪間公司與職位"
@@ -10436,6 +10524,10 @@ function buildMajorResult() {
     heroSub: `${company}・${roleBase[levelIdx]}`,
     heroPositive: true,
     headline, summary: finalSummary,
+    careerMeta: {
+      companyTier, tierLabel, company, role: roleBase[levelIdx],
+      studyS, clubS, loveS, workS, topChance, annualSalary
+    },
     kpis: [
       { label: "2027 公司", val: company.split(" / ")[0], sub: `${tierLabel}・${sector}` },
       { label: "2027 職位", val: roleBase[levelIdx].split(" / ")[0], sub: `年資 ${workYears} 年` },
