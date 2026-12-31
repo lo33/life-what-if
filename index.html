@@ -2935,6 +2935,39 @@
   transition: transform 0.12s ease, opacity 0.15s ease;
 }
 .poster-theme-switch:active { transform: scale(0.94); }
+/* Taiwan stock convention colors inside posters (gain=red, loss=green) */
+.poster-full .poster-kpi-val.text-red,
+.poster-full .tw-gain { color: #D93B30 !important; }
+.poster-full .poster-kpi-val.text-green,
+.poster-full .tw-loss { color: #2B785C !important; }
+.poster-full.poster-tycoon .poster-kpi-val.text-red,
+.poster-full.poster-tycoon .tw-gain,
+.poster-full.poster-melancholy .poster-kpi-val.text-red,
+.poster-full.poster-melancholy .tw-gain,
+.poster-full.poster-elite .poster-kpi-val.text-red,
+.poster-full.poster-elite .tw-gain,
+.poster-full.poster-sunset .poster-kpi-val.text-red,
+.poster-full.poster-sunset .tw-gain,
+.poster-full.poster-obsidian .poster-kpi-val.text-red,
+.poster-full.poster-obsidian .tw-gain,
+.poster-full.poster-emerald .poster-kpi-val.text-red,
+.poster-full.poster-emerald .tw-gain,
+.poster-full.poster-cyber .poster-kpi-val.text-red,
+.poster-full.poster-cyber .tw-gain { color: #FF6B5E !important; }
+.poster-full.poster-tycoon .poster-kpi-val.text-green,
+.poster-full.poster-tycoon .tw-loss,
+.poster-full.poster-melancholy .poster-kpi-val.text-green,
+.poster-full.poster-melancholy .tw-loss,
+.poster-full.poster-elite .poster-kpi-val.text-green,
+.poster-full.poster-elite .tw-loss,
+.poster-full.poster-sunset .poster-kpi-val.text-green,
+.poster-full.poster-sunset .tw-loss,
+.poster-full.poster-obsidian .poster-kpi-val.text-green,
+.poster-full.poster-obsidian .tw-loss,
+.poster-full.poster-emerald .poster-kpi-val.text-green,
+.poster-full.poster-emerald .tw-loss,
+.poster-full.poster-cyber .poster-kpi-val.text-green,
+.poster-full.poster-cyber .tw-loss { color: #5FD4A0 !important; }
 
 .poster-actions-dock {
   display: flex;
@@ -3228,13 +3261,141 @@ const GAME_DATA = {
       }
     },
     {
-      id: "evergreen", name: "長榮 (2603)", category: "歷史級", startYear: 2000,
+      id: "mu", name: "美光 (MU・記憶體)", category: "歷史級", startYear: 2000,
       multipliers: {
-        2000: 12, 2001: 11, 2002: 16, 2003: 24, 2004: 26, 2005: 22,
-        2006: 20, 2007: 26, 2008: 14, 2009: 19, 2010: 28, 2011: 17,
-        2012: 18, 2013: 17, 2014: 21, 2015: 13, 2016: 12, 2017: 16,
-        2018: 12, 2019: 12.5, 2020: 40.7, 2021: 142.5, 2022: 163.0, 2023: 143.5,
-        2024: 224.0, 2025: 210.0, 2026: 198.0, 2027: 205.0
+        2000: 35.5, 2001: 31.0, 2002: 9.7, 2003: 13.5, 2004: 12.3, 2005: 13.3,
+        2006: 13.9, 2007: 7.2, 2008: 2.6, 2009: 10.6, 2010: 8.0, 2011: 6.3,
+        2012: 6.3, 2013: 21.8, 2014: 35.0, 2015: 14.2, 2016: 21.9, 2017: 41.1,
+        2018: 31.7, 2019: 53.8, 2020: 75.2, 2021: 93.1, 2022: 50.0, 2023: 85.3,
+        2024: 84.2, 2025: 285.0, 2026: 410.0, 2027: 485.0
+      }
+    },
+    {
+      id: "avgo", name: "博通 (AVGO)", category: "歷史級", startYear: 2009,
+      multipliers: {
+        2009: 1.8, 2010: 2.8, 2011: 2.9, 2012: 3.2, 2013: 5.3, 2014: 10.1,
+        2015: 14.5, 2016: 17.7, 2017: 25.7, 2018: 25.4, 2019: 31.6, 2020: 43.8,
+        2021: 66.5, 2022: 55.9, 2023: 111.6, 2024: 231.8, 2025: 315.0, 2026: 375.0, 2027: 425.0
+      }
+    },
+    {
+      id: "amd", name: "超微 (AMD)", category: "歷史級", startYear: 2000,
+      multipliers: {
+        2000: 13.8, 2001: 15.9, 2002: 6.5, 2003: 14.9, 2004: 22.0, 2005: 30.6,
+        2006: 20.4, 2007: 7.5, 2008: 2.2, 2009: 9.7, 2010: 8.2, 2011: 5.4,
+        2012: 2.4, 2013: 3.9, 2014: 2.7, 2015: 2.9, 2016: 11.3, 2017: 10.3,
+        2018: 18.5, 2019: 45.9, 2020: 91.7, 2021: 143.9, 2022: 64.8, 2023: 147.4,
+        2024: 120.8, 2025: 205.0, 2026: 265.0, 2027: 310.0
+      }
+    },
+    {
+      id: "pltr", name: "Palantir (PLTR)", category: "歷史級", startYear: 2020,
+      multipliers: {
+        2020: 23.5, 2021: 18.2, 2022: 6.4, 2023: 17.2, 2024: 75.6, 2025: 135.0, 2026: 175.0, 2027: 215.0
+      }
+    },
+    {
+      id: "mstr", name: "Strategy (MSTR)", category: "歷史級", startYear: 2000,
+      multipliers: {
+        2000: 9.5, 2001: 3.8, 2002: 1.5, 2003: 5.2, 2004: 6.0, 2005: 8.3,
+        2006: 11.4, 2007: 9.5, 2008: 3.7, 2009: 9.4, 2010: 8.6, 2011: 10.8,
+        2012: 9.3, 2013: 12.4, 2014: 16.2, 2015: 17.9, 2016: 19.8, 2017: 13.1,
+        2018: 12.8, 2019: 14.2, 2020: 38.8, 2021: 54.4, 2022: 14.2, 2023: 63.2,
+        2024: 289.6, 2025: 380.0, 2026: 460.0, 2027: 530.0
+      }
+    },
+    {
+      id: "smci", name: "美超微 (SMCI)", category: "歷史級", startYear: 2007,
+      multipliers: {
+        2007: 0.85, 2008: 0.63, 2009: 1.11, 2010: 1.15, 2011: 1.57, 2012: 1.02,
+        2013: 1.71, 2014: 3.47, 2015: 2.46, 2016: 2.81, 2017: 2.09, 2018: 1.48,
+        2019: 2.41, 2020: 3.17, 2021: 4.40, 2022: 8.21, 2023: 28.4, 2024: 30.5,
+        2025: 48.0, 2026: 62.0, 2027: 74.0
+      }
+    },
+    {
+      id: "meta", name: "Meta (META)", category: "歷史級", startYear: 2012,
+      multipliers: {
+        2012: 26.6, 2013: 54.7, 2014: 78.0, 2015: 104.7, 2016: 115.1, 2017: 176.5,
+        2018: 131.1, 2019: 205.3, 2020: 273.2, 2021: 336.4, 2022: 120.3, 2023: 353.9,
+        2024: 585.5, 2025: 685.0, 2026: 760.0, 2027: 830.0
+      }
+    },
+    {
+      id: "amzn", name: "亞馬遜 (AMZN)", category: "歷史級", startYear: 2000,
+      multipliers: {
+        2000: 0.78, 2001: 0.54, 2002: 0.94, 2003: 2.63, 2004: 2.21, 2005: 2.36,
+        2006: 1.97, 2007: 4.63, 2008: 2.56, 2009: 6.73, 2010: 9.00, 2011: 8.66,
+        2012: 12.54, 2013: 19.94, 2014: 15.52, 2015: 33.79, 2016: 37.49, 2017: 58.47,
+        2018: 75.10, 2019: 92.39, 2020: 162.8, 2021: 166.7, 2022: 84.0, 2023: 151.9,
+        2024: 219.4, 2025: 252.0, 2026: 280.0, 2027: 312.0
+      }
+    },
+    {
+      id: "mtk", name: "聯發科 (2454)", category: "歷史級", startYear: 2001,
+      multipliers: {
+        2001: 95, 2002: 105, 2003: 120, 2004: 95, 2005: 138, 2006: 145, 2007: 230,
+        2008: 112, 2009: 295, 2010: 235, 2011: 168, 2012: 215, 2013: 325, 2014: 345,
+        2015: 215, 2016: 192, 2017: 265, 2018: 205, 2019: 398, 2020: 715, 2021: 1090,
+        2022: 615, 2023: 985, 2024: 1415, 2025: 1620, 2026: 1850, 2027: 2080
+      }
+    },
+    {
+      id: "delta", name: "台達電 (2308)", category: "歷史級", startYear: 2000,
+      multipliers: {
+        2000: 32, 2001: 28, 2002: 31, 2003: 38, 2004: 44, 2005: 56, 2006: 82, 2007: 98,
+        2008: 62, 2009: 88, 2010: 128, 2011: 78, 2012: 105, 2013: 168, 2014: 188,
+        2015: 155, 2016: 160, 2017: 145, 2018: 129, 2019: 152, 2020: 263, 2021: 275,
+        2022: 286, 2023: 314, 2024: 430, 2025: 880, 2026: 1120, 2027: 1320
+      }
+    },
+    {
+      id: "avc", name: "奇鋐 (3017)", category: "歷史級", startYear: 2002,
+      multipliers: {
+        2002: 16, 2003: 18, 2004: 20, 2005: 22, 2006: 26, 2007: 28, 2008: 14, 2009: 21,
+        2010: 24, 2011: 18, 2012: 19, 2013: 22, 2014: 24, 2015: 21, 2016: 22, 2017: 28,
+        2018: 26, 2019: 39, 2020: 56, 2021: 88, 2022: 115, 2023: 335, 2024: 615,
+        2025: 890, 2026: 1080, 2027: 1280
+      }
+    },
+    {
+      id: "quanta", name: "廣達 (2382)", category: "歷史級", startYear: 2000,
+      multipliers: {
+        2000: 22, 2001: 24, 2002: 20, 2003: 25, 2004: 22, 2005: 24, 2006: 26, 2007: 28,
+        2008: 18, 2009: 32, 2010: 36, 2011: 38, 2012: 42, 2013: 48, 2014: 52, 2015: 42,
+        2016: 46, 2017: 50, 2018: 44, 2019: 56, 2020: 76, 2021: 88, 2022: 72, 2023: 224,
+        2024: 287, 2025: 345, 2026: 395, 2027: 440
+      }
+    },
+    {
+      id: "wiwynn", name: "緯穎 (6669)", category: "歷史級", startYear: 2019,
+      multipliers: {
+        2019: 380, 2020: 710, 2021: 1120, 2022: 810, 2023: 1825, 2024: 2615, 2025: 3550, 2026: 4200, 2027: 4850
+      }
+    },
+    {
+      id: "alchip", name: "世芯-KY (3661)", category: "歷史級", startYear: 2014,
+      multipliers: {
+        2014: 75, 2015: 48, 2016: 52, 2017: 88, 2018: 72, 2019: 215, 2020: 545, 2021: 995,
+        2022: 785, 2023: 3275, 2024: 3280, 2025: 4100, 2026: 4700, 2027: 5300
+      }
+    },
+    {
+      id: "fortune", name: "華城 (1519)", category: "歷史級", startYear: 2000,
+      multipliers: {
+        2000: 8, 2001: 7, 2002: 9, 2003: 10, 2004: 11, 2005: 12, 2006: 13, 2007: 15,
+        2008: 10, 2009: 14, 2010: 15, 2011: 14, 2012: 13, 2013: 16, 2014: 18, 2015: 17,
+        2016: 19, 2017: 22, 2018: 21, 2019: 26, 2020: 41, 2021: 42, 2022: 49, 2023: 328,
+        2024: 585, 2025: 760, 2026: 890, 2027: 1020
+      }
+    },
+    {
+      id: "phison", name: "群聯 (8299・記憶體)", category: "歷史級", startYear: 2004,
+      multipliers: {
+        2004: 38, 2005: 48, 2006: 62, 2007: 95, 2008: 52, 2009: 128, 2010: 142, 2011: 118,
+        2012: 148, 2013: 175, 2014: 182, 2015: 205, 2016: 235, 2017: 295, 2018: 225,
+        2019: 328, 2020: 318, 2021: 515, 2022: 315, 2023: 540, 2024: 485, 2025: 790,
+        2026: 980, 2027: 1180
       }
     },
     {
@@ -4097,9 +4258,6 @@ const ANNUAL_LOW_OVERRIDES = {
   tsmc: {
     2018: 104, 2019: 108, 2020: 165, 2021: 265, 2022: 195,
     2023: 248, 2024: 385, 2025: 560, 2026: 660
-  },
-  evergreen: {
-    2019: 10.2, 2020: 8.9, 2021: 31.0, 2022: 82.0, 2023: 95.0, 2024: 138.0
   },
   tw0050: {
     2018: 118, 2019: 125, 2020: 135, 2021: 215, 2022: 172, 2023: 220, 2024: 285
@@ -8462,42 +8620,60 @@ function renderModeInvest(root) {
   const years = [];
   for (let y = minY; y <= maxY; y++) years.push(y);
 
+  const usCryptoIds = new Set(["btc", "eth", "nvda", "mu", "avgo", "amd", "pltr", "mstr", "smci", "meta", "amzn", "tsla", "aapl"]);
+  const twRocketIds = new Set(["tsmc", "mtk", "delta", "avc", "quanta", "wiwynn", "alchip", "fortune", "phison"]);
+  const grpUs = available.filter(a => usCryptoIds.has(a.id));
+  const grpTw = available.filter(a => twRocketIds.has(a.id));
+  const grpOther = available.filter(a => !usCryptoIds.has(a.id) && !twRocketIds.has(a.id));
+  const renderChip = (a) => `<button type="button" class="dist-chip ${a.id === ms.invest.assetId ? "active" : ""}" data-mi-asset="${a.id}">${escapeHtml(a.name)}</button>`;
+
   root.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
       <span class="tag tag-gold">投資篇</span>
     </div>
-    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-      <div>
-        <h2 class="stage-title">如果當年你買了⋯</h2>
-        <p class="stage-desc">選好年份、標的與本金（可加入多筆），一鍵跳到 2027 年看結果。</p>
-      </div>
-
+    <div class="card" style="display:flex;flex-direction:column;gap:11px;">
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="dist-chip" data-inv-preset="btc,2013,10">2013 比特幣 10萬</button>
-        <button type="button" class="dist-chip" data-inv-preset="nvda,2016,30">2016 輝達 30萬</button>
-        <button type="button" class="dist-chip" data-inv-preset="tsmc,2020,50">2020 台積電 50萬</button>
-        <button type="button" class="dist-chip" data-inv-preset="evergreen,2020,30">2020 長榮 30萬</button>
+        <button type="button" class="dist-chip" data-inv-preset="btc,2013,10">2013 比特幣</button>
+        <button type="button" class="dist-chip" data-inv-preset="nvda,2016,30">2016 輝達</button>
+        <button type="button" class="dist-chip" data-inv-preset="mu,2020,30">2020 美光 MU</button>
+        <button type="button" class="dist-chip" data-inv-preset="avc,2020,30">2020 奇鋐</button>
+        <button type="button" class="dist-chip" data-inv-preset="fortune,2020,30">2020 華城</button>
       </div>
 
-      <div class="field">
-        <label for="mi-year">買進年份</label>
-        <select id="mi-year" class="select num">
-          ${years.map(y => `<option value="${y}" ${y === buyYear ? "selected" : ""}>${y} 年（當年 ${Math.max(0, y - ms.player.birthYear)} 歲）</option>`).join("")}
-        </select>
-      </div>
-
-      <div class="field">
-        <label>投資標的</label>
-        <div class="dist-chips">
-          ${available.map(a => `<button type="button" class="dist-chip ${a.id === ms.invest.assetId ? "active" : ""}" data-mi-asset="${a.id}">${escapeHtml(a.name)}</button>`).join("")}
+      <div class="kv-2" style="grid-template-columns:1.35fr 1fr;gap:8px;">
+        <div class="field">
+          <label for="mi-year">買進年份</label>
+          <select id="mi-year" class="select num">
+            ${years.map(y => `<option value="${y}" ${y === buyYear ? "selected" : ""}>${y} 年（${Math.max(0, y - ms.player.birthYear)} 歲）</option>`).join("")}
+          </select>
+        </div>
+        <div class="field">
+          <label for="mi-amt">本金（萬）</label>
+          <input id="mi-amt" type="number" class="input num" min="1" max="100000" value="${ms.invest.amount || 30}" />
         </div>
       </div>
 
-      <div class="field">
-        <label for="mi-amt">投入本金（萬元）</label>
-        <input id="mi-amt" type="number" class="input num" min="1" max="100000" value="${ms.invest.amount || 30}" />
-      </div>
+      ${grpUs.length ? `
+        <div class="field">
+          <label>美股・幣圈</label>
+          <div class="dist-chips">${grpUs.map(renderChip).join("")}</div>
+        </div>
+      ` : ""}
+
+      ${grpTw.length ? `
+        <div class="field">
+          <label>台股飆股</label>
+          <div class="dist-chips">${grpTw.map(renderChip).join("")}</div>
+        </div>
+      ` : ""}
+
+      ${grpOther.length ? `
+        <div class="field">
+          <label>大盤・其他</label>
+          <div class="dist-chips">${grpOther.map(renderChip).join("")}</div>
+        </div>
+      ` : ""}
 
       <button type="button" class="btn btn-gold btn-block" id="btn-mi-add">＋ 加入 ${buyYear} 年 ${escapeHtml(active.name)}</button>
 
@@ -8513,7 +8689,7 @@ function renderModeInvest(root) {
             </div>
           `).join("")}
         </div>
-      ` : `<div class="empty" id="mi-quick-hint">也可以直接按下方按鈕，用目前選擇的「${buyYear} 年 ${escapeHtml(active.name)} ${fmtMoney(ms.invest.amount || 30)}」計算</div>`}
+      ` : `<div class="empty" id="mi-quick-hint">${buyYear} 年 ${escapeHtml(active.name)}・${fmtMoney(ms.invest.amount || 30)}</div>`}
     </div>
   `;
 
@@ -8522,7 +8698,7 @@ function renderModeInvest(root) {
   document.getElementById("mi-amt").addEventListener("input", (e) => {
     ms.invest.amount = Math.max(1, Number(e.target.value) || 1);
     const hint = document.getElementById("mi-quick-hint");
-    if (hint) hint.textContent = `也可以直接按下方按鈕，用目前選擇的「${buyYear} 年 ${active.name} ${fmtMoney(ms.invest.amount)}」計算`;
+    if (hint) hint.textContent = `${buyYear} 年 ${active.name}・${fmtMoney(ms.invest.amount)}`;
   });
   root.querySelectorAll("[data-mi-asset]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.invest.assetId = b.dataset.miAsset; renderModeInvest(root); }));
   root.querySelectorAll("[data-inv-preset]").forEach(b => b.addEventListener("click", () => {
@@ -8590,8 +8766,8 @@ function buildInvestResult() {
   const regDisp = (ms.player.region === "其他地區" && ms.player.customRegion) ? ms.player.customRegion : ms.player.region;
   const bestId = best.assetId || "";
   const isCrypto = ["btc", "eth", "doge", "sol"].includes(bestId) || /比特|以太|幣|crypto/i.test(best.name);
-  const isAiChip = ["nvda", "tsmc", "amd", "avgo", "msft", "googl", "meta"].includes(bestId) || /輝達|台積|微軟|AI/i.test(best.name);
-  const isEtf = ["0050", "etf0050", "spy", "qqq", "vt", "vti", "0056", "00878"].includes(bestId) || /0050|ETF|指數|S&P|QQQ/i.test(best.name);
+  const isAiChip = ["nvda", "tsmc", "mu", "avgo", "amd", "pltr", "smci", "meta", "amzn", "mtk", "delta", "avc", "quanta", "wiwynn", "alchip", "fortune", "phison"].includes(bestId) || /輝達|台積|美光|博通|超微|奇鋐|緯穎|世芯|華城|聯發科|台達電|廣達|群聯|AI/i.test(best.name);
+  const isEtf = ["tw0050", "0050", "etf0050", "sp500", "twdiv", "spy", "qqq", "vt", "vti"].includes(bestId) || /0050|ETF|指數|S&P|QQQ/i.test(best.name);
   const holdYrs = Math.max(1, 2027 - best.buyYear);
 
   let headline = "";
@@ -8614,7 +8790,7 @@ function buildInvestResult() {
         ? `${age2027} 歲的你把硬體錢包鎖進保險箱，早上在咖啡廳不用看鬧鐘；偶爾回${regDisp}吃飯，朋友總愛問：「當年你怎麼真的抱得住？」`
         : `${age2027} 歲的你已經不太需要為了調薪兩千元生氣。${holdYrs} 年的耐心換來的不是炫耀，而是 2027 年隨時能對老闆說「不」的底氣。`)
       : (isAiChip
-        ? `每次新聞播報 AI 與晶片創高，你在${regDisp}的手機就會安靜跳出綠字。雖然還沒退休，但你知道自己早就站在了這十年的主浪上。`
+        ? `每次新聞播報 AI 與晶片創高，你在${regDisp}的手機就會安靜跳出紅字。雖然還沒退休，但你知道自己早就站在了這十年的主浪上。`
         : (isEtf
           ? `你沒天天盯盤、也沒熬夜猜明牌。${holdYrs} 年下來，這筆「${best.name}」安安靜靜替你在${regDisp}存下了一筆讓人睡得著的底氣。`
           : (items.length >= 2
@@ -8650,7 +8826,7 @@ function buildInvestResult() {
   else if (totalGain < 0) { posterTheme = "poster-obsidian"; posterRank = "醒悟夜色"; }
 
   return {
-    mode: "invest", theme: "invest", posterTheme, posterRank, badge: "投資篇",
+    mode: "invest", theme: "invest", posterTheme, posterRank, badge: "投資篇", twColor: true,
     heroLabel: "2027 投資總市值",
     heroValue: fmtMoney(totalVal),
     heroSub: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）`,
@@ -8658,7 +8834,7 @@ function buildInvestResult() {
     headline, summary,
     kpis: [
       { label: "投入本金", val: fmtMoney(totalCost), sub: `${items.length} 筆交易` },
-      { label: "總損益", val: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}`, sub: `${fmtSigned(totalPct, 0)}%`, cls: totalGain >= 0 ? "text-green" : "text-red" },
+      { label: "總損益", val: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}`, sub: `${fmtSigned(totalPct, 0)}%`, cls: totalGain >= 0 ? "text-red" : "text-green" },
       { label: "最強標的", val: best.name.replace(/ \(.*\)/, ""), sub: `${best.mult.toFixed(1)} 倍` },
       { label: "進場年份", val: `${best.buyYear} 年`, sub: `持有 ${holdYrs} 年` }
     ],
@@ -8669,7 +8845,7 @@ function buildInvestResult() {
         meta: `${it.buyYear} 年買進・本金 ${fmtMoney(it.amount)} → ${fmtMoney(it.v27)}`,
         rightTop: `${it.gain >= 0 ? "+" : ""}${fmtMoney(it.gain)}`,
         rightSub: `${fmtSigned(it.pct, 0)}%`,
-        cls: it.gain >= 0 ? "text-green" : "text-red"
+        cls: it.gain >= 0 ? "text-red" : "text-green"
       })),
       { name: "2027 生活切片", meta: sceneText, rightTop: `${age2027} 歲`, rightSub: "平行人生", cls: "" }
     ],
@@ -10311,8 +10487,8 @@ function renderModeResult(root, res) {
               <span>${escapeHtml(res.heroLabel)}</span>
               <span style="font-size:10.5px;opacity:0.8;">點看明細 ›</span>
             </div>
-            <div class="poster-hero-num" id="poster-hero-num" style="font-size:${res.heroValue.length > 8 ? "24px" : (res.heroValue.length > 6 ? "30px" : "36px")};${res.heroPositive ? "" : "color:#E07A72;"}">${escapeHtml(res.heroValue)}</div>
-            <div class="poster-hero-sub" style="${res.heroPositive ? "" : "color:#E58B83;"}">${escapeHtml(res.heroSub)}</div>
+            <div class="poster-hero-num ${res.twColor ? (res.heroPositive ? "tw-gain" : "tw-loss") : ""}" id="poster-hero-num" style="font-size:${res.heroValue.length > 8 ? "24px" : (res.heroValue.length > 6 ? "30px" : "36px")};${!res.twColor && !res.heroPositive ? "color:#E07A72;" : ""}">${escapeHtml(res.heroValue)}</div>
+            <div class="poster-hero-sub ${res.twColor ? (res.heroPositive ? "tw-gain" : "tw-loss") : ""}" style="${!res.twColor && !res.heroPositive ? "color:#E58B83;" : ""}">${escapeHtml(res.heroSub)}</div>
           </button>
 
           <button type="button" class="poster-story-btn" id="btn-open-mode-story">
@@ -10697,12 +10873,16 @@ function generateShareCanvasDataUrl(res) {
   ctx.font = "700 27px sans-serif";
   ctx.fillText(res.heroLabel, 138, 268);
 
-  ctx.fillStyle = res.heroPositive ? T.accent : "#E07A72";
+  ctx.fillStyle = res.twColor
+    ? (res.heroPositive ? (T.dark ? "#FF6B5E" : "#D93B30") : (T.dark ? "#5FD4A0" : "#2B785C"))
+    : (res.heroPositive ? T.accent : "#E07A72");
   const hvLen = Array.from(String(res.heroValue || "")).length;
   ctx.font = `800 ${hvLen > 10 ? 54 : (hvLen > 7 ? 66 : 82)}px Georgia, serif`;
   ctx.fillText(res.heroValue, 138, 364, W - 268);
 
-  ctx.fillStyle = res.heroPositive ? T.sub : "#E58B83";
+  ctx.fillStyle = res.twColor
+    ? (res.heroPositive ? (T.dark ? "#FF6B5E" : "#D93B30") : (T.dark ? "#5FD4A0" : "#2B785C"))
+    : (res.heroPositive ? T.sub : "#E58B83");
   ctx.font = "700 29px sans-serif";
   ctx.fillText(res.heroSub, 138, 422, W - 268);
 
