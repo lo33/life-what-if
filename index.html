@@ -1989,6 +1989,324 @@
     font-size: 11.5px;
     color: var(--text-muted);
   }
+  /* ===== 4-Mode Parallel Universe Hub ===== */
+  .hub-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - 48px);
+    padding: 18px 0 14px;
+    gap: 16px;
+  }
+  .hub-head {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hub-kicker {
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+    background: var(--gold-soft);
+    border: 1px solid rgba(166, 114, 53, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .hub-sub {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .hub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+  }
+  .hub-card {
+    appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px 14px 16px;
+    background: var(--surface-solid);
+    text-align: left;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 158px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(56, 44, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    animation: heroStagger 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hub-card:nth-child(2) { animation-delay: 0.06s; }
+  .hub-card:nth-child(3) { animation-delay: 0.12s; }
+  .hub-card:nth-child(4) { animation-delay: 0.18s; }
+  .hub-card:active { transform: scale(0.965); }
+
+  .hub-card.mode-invest {
+    background: radial-gradient(160px 130px at 95% 8%, rgba(209, 152, 62, 0.24), transparent 72%), #FFFDF8;
+    border-color: rgba(166, 114, 53, 0.32);
+  }
+  .hub-card.mode-house {
+    background: radial-gradient(160px 130px at 95% 8%, rgba(168, 92, 66, 0.20), transparent 72%), #FFFBF8;
+    border-color: rgba(152, 82, 58, 0.28);
+  }
+  .hub-card.mode-major {
+    background: radial-gradient(160px 130px at 95% 8%, rgba(66, 87, 106, 0.22), transparent 72%), #FAFBFD;
+    border-color: rgba(66, 87, 106, 0.28);
+  }
+  .hub-card.mode-love {
+    background: radial-gradient(160px 130px at 95% 8%, rgba(176, 73, 92, 0.20), transparent 72%), #FFF9FA;
+    border-color: rgba(168, 72, 92, 0.28);
+  }
+
+  .hub-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(68, 56, 44, 0.10);
+    box-shadow: 0 4px 10px rgba(56, 44, 30, 0.06);
+  }
+  .hub-card-title {
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #27211C;
+    line-height: 1.15;
+  }
+  .hub-card-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-top: 3px;
+  }
+  .hub-card-go {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .mode-house .hub-card-go { color: #9A4E36; }
+  .mode-major .hub-card-go { color: #374F63; }
+  .mode-love .hub-card-go { color: #9B3C52; }
+
+  .hub-foot {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  /* District region tabs for expanded Housing selector */
+  .dist-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dist-tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 253, 249, 0.72);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .dist-tab.active {
+    background: #2D2620;
+    border-color: #2D2620;
+    color: #FDFBF7;
+  }
+  .dist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dist-chip {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 253, 249, 0.9);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .dist-chip.active {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: #7E511E;
+  }
+
+  /* Watermarked Shareable Result Card */
+  .share-card-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 20px 18px 28px;
+    border: 1px solid rgba(166, 114, 53, 0.38);
+    background:
+      radial-gradient(280px 210px at 95% 4%, rgba(201, 148, 79, 0.25), transparent 72%),
+      radial-gradient(240px 180px at 4% 98%, rgba(43, 120, 92, 0.12), transparent 72%),
+      linear-gradient(155deg, #FFFEFA 0%, #F5EDE0 62%, #EFE4D1 100%);
+    box-shadow: 0 18px 42px rgba(56, 44, 30, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  }
+  .share-card-frame.theme-house {
+    border-color: rgba(152, 82, 58, 0.35);
+    background:
+      radial-gradient(280px 210px at 95% 4%, rgba(168, 92, 66, 0.20), transparent 72%),
+      linear-gradient(155deg, #FFFCFA 0%, #F4EAE3 65%, #ECDDD3 100%);
+  }
+  .share-card-frame.theme-major {
+    border-color: rgba(66, 87, 106, 0.35);
+    background:
+      radial-gradient(280px 210px at 95% 4%, rgba(66, 87, 106, 0.20), transparent 72%),
+      linear-gradient(155deg, #FCFDFF 0%, #ECEFF4 65%, #E1E7EF 100%);
+  }
+  .share-card-frame.theme-love {
+    border-color: rgba(168, 72, 92, 0.32);
+    background:
+      radial-gradient(280px 210px at 95% 4%, rgba(176, 73, 92, 0.18), transparent 72%),
+      linear-gradient(155deg, #FFFBFD 0%, #F6EAED 65%, #EFE0E4 100%);
+  }
+  .share-watermark-bg {
+    position: absolute;
+    inset: -30px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='100'%3E%3Ctext x='90' y='54' text-anchor='middle' font-family='serif' font-size='16' font-weight='700' fill='%233A2E25' transform='rotate(-22 90 50)'%3E人生如果有如果%3C/text%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
+  .share-watermark-seal {
+    position: absolute;
+    right: 16px;
+    bottom: 9px;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: rgba(104, 86, 68, 0.58);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .share-card-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .regret-box {
+    background: linear-gradient(145deg, rgba(45, 38, 32, 0.96) 0%, rgba(30, 25, 21, 0.98) 100%);
+    color: #F4E9D8;
+    border: 1px solid rgba(201, 148, 79, 0.36);
+    border-radius: 18px;
+    padding: 16px 16px 15px;
+    box-shadow: 0 12px 28px rgba(30, 25, 21, 0.20);
+  }
+  .regret-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #E2B86F;
+    margin-bottom: 6px;
+  }
+  .regret-title {
+    font-family: var(--font-display);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #FFF4DF;
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .regret-text {
+    font-size: 13px;
+    line-height: 1.72;
+    color: rgba(244, 233, 216, 0.84);
+  }
+  .regret-diff {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(226, 184, 111, 0.30);
+    font-size: 12.5px;
+    color: #F6D89E;
+    font-weight: 600;
+  }
+
+  .dramatic-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .dm-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 42px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .dm-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(68, 56, 44, 0.10);
+    overflow: hidden;
+  }
+  .dm-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #C9944F 0%, #9B3C52 100%);
+  }
+
+  .share-preview-img {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(40, 30, 20, 0.18);
+    display: block;
+  }
+  .mode-top-link {
+    appearance: none;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mode-top-link:active { color: var(--gold); }
 </style>
 </head>
 <body>
@@ -2227,45 +2545,91 @@ const GAME_DATA = {
       2024: 1.00, 2025: 0.98, 2026: 0.96, 2027: 0.97
     },
     districtRates: {
+      // 台北市
       "台北大安": 118, "大安": 118,
       "台北信義": 112, "信義": 112,
       "台北大直": 106, "大直": 106,
-      "台北內湖": 78,  "內湖": 78,
-      "台北文山": 68,  "文山": 68,
-      "台北中山": 92,  "中山": 92,
       "台北松山": 96,  "松山": 96,
+      "台北中山": 92,  "中山": 92,
       "台北士林": 82,  "士林": 82,
+      "台北內湖": 78,  "內湖": 78,
+      "台北南港": 80,  "南港": 80,
+      "台北北投": 66,  "北投": 66,
+      "台北文山": 68,  "文山": 68,
+      "台北萬華": 62,  "萬華": 62,
+      // 新北市與基隆
       "新北板橋": 72,  "板橋": 72,
-      "新北新店": 64,  "新店": 64,
       "新北永和": 68,  "永和": 68,
+      "新北新店": 64,  "新店": 64,
       "新北中和": 62,  "中和": 62,
+      "新北三重": 60,  "三重": 60,
+      "新北新莊": 56,  "新莊": 56,
+      "新北土城": 54,  "土城": 54,
+      "新北汐止": 49,  "汐止": 49,
       "新北林口": 46,  "林口": 46,
       "新北三峽": 42,  "三峽": 42,
+      "新北淡海": 32,  "淡水": 32, "淡海": 32,
+      "基隆七堵": 28,  "基隆": 28,
+      // 桃竹苗
       "桃園青埔": 48,  "青埔": 48,
       "桃園藝文": 46,  "藝文": 46,
+      "桃園龜山A7": 42, "龜山": 42, "A7": 42,
+      "桃園中壢": 36,  "中壢": 36,
+      "桃園八德": 33,  "八德": 33,
       "桃園": 36,
       "新竹竹北": 66,  "竹北": 66,
+      "新竹關埔": 68,  "關埔": 68,
       "新竹東區": 58,
+      "新竹竹東": 42,  "竹東": 42,
       "新竹": 50,
+      "苗栗竹南": 34,  "竹南": 34, "頭份": 34,
+      "苗栗": 29,
+      // 中彰投雲嘉
       "台中七期": 68,  "七期": 68,
+      "台中水湳": 60,  "水湳": 60,
       "台中西屯": 52,  "西屯": 52,
+      "台中南屯": 50,  "南屯": 50,
       "台中北屯": 44,  "北屯": 44,
+      "台中烏日": 39,  "烏日": 39,
       "台中": 40,
-      "台南安平": 38,  "安平": 38,
+      "彰化員林": 33,  "員林": 33, "彰化": 31,
+      "南投草屯": 28,  "南投": 26,
+      "雲林斗六": 27,  "雲林": 25,
+      "嘉義市": 31,    "嘉義高鐵": 30, "嘉義": 29,
+      // 南高屏
       "台南東區": 40,
+      "台南安平": 38,  "安平": 38,
+      "台南善化": 38,  "善化": 38, "南科": 38, "新市": 37,
+      "台南高鐵": 35,  "歸仁": 35,
       "台南": 34,
+      "高雄鼓山": 46,  "鼓山": 46, "農十六": 48, "美術館": 46,
       "高雄左營": 41,  "左營": 41,
-      "高雄鼓山": 46,  "鼓山": 46,
+      "高雄亞灣": 43,  "亞灣": 43,
+      "高雄楠梓": 35,  "楠梓": 35,
+      "高雄橋頭": 33,  "橋頭": 33,
       "高雄": 34,
-      "基隆": 28, "苗栗": 29, "彰化": 31, "南投": 26, "雲林": 25,
-      "嘉義": 29, "屏東": 26, "宜蘭": 30, "花蓮": 28, "台東": 25,
-      "澎湖": 24, "金門": 26, "連江": 22,
+      "屏東市": 27,    "屏東": 26,
+      // 宜花東離島
+      "宜蘭礁溪": 34,  "礁溪": 34,
+      "宜蘭羅東": 30,  "羅東": 30, "宜蘭": 30,
+      "花蓮市": 29,    "花蓮": 28,
+      "台東市": 26,    "台東": 25,
+      "澎湖馬公": 25,  "澎湖": 24,
+      "金門": 26, "連江": 22,
       "其他地區": 34
     },
+    districtGroups: [
+      { id: "north", label: "北北基", items: ["台北大安", "台北信義", "台北大直", "台北內湖", "台北南港", "台北中山", "台北松山", "台北文山", "新北板橋", "新北新店", "新北永和", "新北林口", "新北新莊", "新北三峽", "新北淡海", "基隆七堵"] },
+      { id: "hsinchu", label: "桃竹苗", items: ["桃園青埔", "桃園藝文", "桃園龜山A7", "桃園中壢", "新竹竹北", "新竹關埔", "新竹東區", "新竹竹東", "苗栗竹南"] },
+      { id: "central", label: "中彰投雲嘉", items: ["台中七期", "台中水湳", "台中西屯", "台中南屯", "台中北屯", "台中烏日", "彰化員林", "南投草屯", "雲林斗六", "嘉義市"] },
+      { id: "south", label: "南高屏", items: ["台南善化", "台南安平", "台南東區", "台南高鐵", "高雄鼓山", "高雄左營", "高雄亞灣", "高雄楠梓", "高雄橋頭", "屏東市"] },
+      { id: "east", label: "宜花東離島", items: ["宜蘭礁溪", "宜蘭羅東", "花蓮市", "台東市", "澎湖馬公", "金門"] }
+    ],
     popularDistricts: [
-      "台北大安", "台北信義", "台北大直", "台北內湖",
+      "台北大安", "台北信義", "台北大直", "台北內湖", "台北南港",
       "新北板橋", "新北新店", "新北林口", "桃園青埔",
-      "新竹竹北", "台中七期", "台南安平", "高雄左營"
+      "新竹竹北", "新竹關埔", "台中七期", "台中水湳",
+      "台南善化", "台南安平", "高雄鼓山", "高雄左營", "高雄楠梓"
     ],
     houseTypes: [
       { id: "studio",    name: "套房",     ping: 15, unitFactor: 1.05 },
@@ -6777,15 +7141,1498 @@ function renderFamilyModal(containerEl = null) {
 }
 
 /* ==========================================================================
-   啟動
+   四大主題平行宇宙架構（投資 / 買房 / 科系 / 感情）
+   ========================================================================== */
+const MODE_META = {
+  invest: {
+    id: "invest", label: "投資", badge: "投資篇", icon: "◈",
+    shortDesc: "選年份與標的\n看 2027 財富差距",
+    setupLead: "先寫下你的名字與出生，\n回到當年按下「買進」的那一秒。",
+    montageKicker: "資產時間線",
+    mood: "journey"
+  },
+  house: {
+    id: "house", label: "買房", badge: "買房篇", icon: "⌂",
+    shortDesc: "挑地點與房型\n看 2027 房價市值",
+    setupLead: "先寫下你的名字與出生，\n回到當年猶豫要不要簽約的那天。",
+    montageKicker: "城市與家",
+    mood: "nostalgia"
+  },
+  major: {
+    id: "major", label: "科系", badge: "科系篇", icon: "✎",
+    shortDesc: "大學與研究所\n看 2027 職涯年薪",
+    setupLead: "先寫下你的名字與出生，\n重新填一次決定未來二十年的志願卡。",
+    montageKicker: "時代與職涯",
+    mood: "youth"
+  },
+  love: {
+    id: "love", label: "感情", badge: "感情篇", icon: "♡",
+    shortDesc: "結婚生子或單身\n看 2027 戲劇結局",
+    setupLead: "先寫下你的名字與出生，\n走進另一種愛與遺憾交織的時間線。",
+    montageKicker: "心動與錯過",
+    mood: "finale"
+  }
+};
+
+const LOVE_REGRET_TAGS = [
+  "差一點就開口告白",
+  "為了夢想忍痛分開",
+  "遇見對的人太早",
+  "當年不小心閃婚",
+  "家人反對還是走下去",
+  "寧缺勿濫一路單身",
+  "前任結婚前夕又聯絡",
+  "把青春都給了工作"
+];
+
+const MODE_STORAGE_KEY = "life_what_if_4modes_v1";
+
+function createModeState() {
+  return {
+    screen: "hub", // hub | setup | play | result
+    mode: "invest", // invest | house | major | love
+    player: { name: "", birthDate: "1995-05-15", birthYear: 1995, region: "台北市", customRegion: "" },
+    invest: { buyYear: 2018, assetId: "nvda", amount: 30, items: [] },
+    house: { buyYear: 2018, district: "新竹竹北", typeId: "elevator", group: "hsinchu", items: [] },
+    major: { uniYear: 2013, uMajorId: "ee", gradPath: "domestic", gradYear: 2017, gMajorId: "cs" },
+    love: { married: true, marriageYear: 2020, childDraftYear: 2022, childDraftCount: 1, children: [], regretTag: "遇見對的人太早" },
+    lastResult: null
+  };
+}
+
+let ms = createModeState();
+function saveModeState() {
+  try { localStorage.setItem(MODE_STORAGE_KEY, JSON.stringify({ ...ms, lastResult: null })); } catch (_) {}
+}
+function loadModeState() {
+  try {
+    const raw = localStorage.getItem(MODE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return (parsed && parsed.player) ? { ...createModeState(), ...parsed } : null;
+  } catch (_) { return null; }
+}
+function getModeRegionDisplay() {
+  return ms.player.region === "其他" ? (ms.player.customRegion || "其他地區") : ms.player.region;
+}
+function getModeAge2027() {
+  return Math.max(18, 2027 - (ms.player.birthYear || 1995));
+}
+function getModeMinYear() {
+  return clamp((ms.player.birthYear || 1995) + 18, 2000, 2026);
+}
+
+function updateModeTopbar() {
+  const bar = document.getElementById("topbar");
+  if (!bar) return;
+  if (ms.screen === "hub" || ms.screen === "setup") {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  const meta = MODE_META[ms.mode] || MODE_META.invest;
+  const sbName = document.getElementById("sb-name");
+  const sbYear = document.getElementById("sb-year");
+  const sbAge = document.getElementById("sb-age");
+  if (sbName) sbName.textContent = `${ms.player.name || "旅人"}・${meta.badge}`;
+  if (sbYear) sbYear.textContent = ms.screen === "result" ? "2027" : String(getModeMinYear());
+  if (sbAge) sbAge.textContent = String(ms.screen === "result" ? getModeAge2027() : Math.max(18, getModeMinYear() - ms.player.birthYear));
+  const ab = document.getElementById("btn-audio-toggle");
+  if (ab) {
+    ab.textContent = Sound.enabled ? "音樂：開" : "音樂：關";
+    ab.classList.toggle("is-on", Sound.enabled);
+  }
+}
+
+function setModeBottomBar(infoText, buttonLabel, onClick, disabled = false) {
+  const bar = document.getElementById("bottom-bar");
+  if (!bar) return;
+  if (ms.screen !== "play") {
+    bar.classList.add("hidden");
+    return;
+  }
+  bar.classList.remove("hidden");
+  bar.innerHTML = `
+    <div class="bottom-bar-info num" id="bb-info">${escapeHtml(infoText)}</div>
+    <button type="button" class="btn btn-primary" id="bb-btn" ${disabled ? "disabled" : ""}>${escapeHtml(buttonLabel)}</button>
+  `;
+  const btn = document.getElementById("bb-btn");
+  if (btn) btn.addEventListener("click", onClick);
+}
+
+function runModeMontage(kicker, startYear, endYear, phases, mood, onDone) {
+  runMontage({
+    kicker,
+    startYear: clamp(startYear, 1982, 2026),
+    endYear: Math.max(clamp(startYear, 1982, 2026) + 1, endYear),
+    birthYear: ms.player.birthYear || 1995,
+    durationMs: 4200,
+    mood: mood || "finale",
+    phases,
+    onDone
+  });
+}
+
+/* ---------- 主路由 ---------- */
+function renderApp() {
+  document.body.dataset.stage = ms.screen === "hub" ? "0" : (ms.screen === "result" ? "9" : (ms.screen === "setup" ? "0" : "5"));
+  updateModeTopbar();
+  const root = document.getElementById("app-root");
+  if (!root) return;
+  if (ms.screen === "hub") {
+    Sound.setMood("nostalgia");
+    setModeBottomBar("", "", () => {}, true);
+    renderHub(root);
+  } else if (ms.screen === "setup") {
+    const meta = MODE_META[ms.mode] || MODE_META.invest;
+    Sound.setMood(meta.mood);
+    setModeBottomBar("", "", () => {}, true);
+    renderModeSetup(root);
+  } else if (ms.screen === "play") {
+    const meta = MODE_META[ms.mode] || MODE_META.invest;
+    Sound.setMood(meta.mood);
+    if (ms.mode === "invest") renderModeInvest(root);
+    else if (ms.mode === "house") renderModeHouse(root);
+    else if (ms.mode === "major") renderModeMajor(root);
+    else if (ms.mode === "love") renderModeLove(root);
+  } else if (ms.screen === "result") {
+    Sound.setMood("finale");
+    setModeBottomBar("", "", () => {}, true);
+    renderModeResult(root, ms.lastResult);
+  }
+}
+
+/* ---------- 首頁：四大塊 ---------- */
+function renderHub(root) {
+  const cards = ["invest", "house", "major", "love"].map(id => {
+    const m = MODE_META[id];
+    return `
+      <button type="button" class="hub-card mode-${id}" data-pick-mode="${id}">
+        <div class="hub-icon">${m.icon}</div>
+        <div>
+          <div class="hub-card-title">${m.label}</div>
+          <div class="hub-card-desc">${m.shortDesc.replace(/\n/g, "<br/>")}</div>
+        </div>
+        <div class="hub-card-go">進入推演 ›</div>
+      </button>
+    `;
+  }).join("");
+
+  root.innerHTML = `
+    <section class="hub-wrap">
+      <div class="hub-head">
+        <span class="hub-kicker">2027 平行人生檔案</span>
+        <h1 class="hero-title" style="font-size:38px;">人生如果有如果</h1>
+        <p class="hub-sub">
+          選一個你最想重來的決定，<br/>看看 2027 年的另一個你。
+        </p>
+      </div>
+      <div class="hub-grid">${cards}</div>
+      <div class="hub-foot">四條平行時間線・可產生專屬分享圖卡</div>
+    </section>
+  `;
+
+  root.querySelectorAll("[data-pick-mode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      Sound.startBGM(MODE_META[btn.dataset.pickMode].mood);
+      Sound.confirm();
+      ms.mode = btn.dataset.pickMode;
+      ms.screen = "setup";
+      saveModeState();
+      renderApp();
+      window.scrollTo({ top: 0 });
+    });
+  });
+}
+
+/* ---------- 共用開場：姓名、出生日期（年/月/日）、地點 ---------- */
+function renderModeSetup(root) {
+  const meta = MODE_META[ms.mode];
+  const savedDate = (ms.player.birthDate || "1995-05-15").split("-");
+  const initY = clamp(Number(savedDate[0]) || 1995, 1975, 2008);
+  const initM = clamp(Number(savedDate[1]) || 5, 1, 12);
+  const initD = clamp(Number(savedDate[2]) || 15, 1, 31);
+
+  let yearOpts = "";
+  for (let y = 1975; y <= 2008; y++) yearOpts += `<option value="${y}" ${y === initY ? "selected" : ""}>${y} 年</option>`;
+  let monthOpts = "";
+  for (let m = 1; m <= 12; m++) monthOpts += `<option value="${String(m).padStart(2, "0")}" ${m === initM ? "selected" : ""}>${m} 月</option>`;
+
+  root.innerHTML = `
+    <section class="hero-section" style="justify-content:center;gap:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <button type="button" class="mode-top-link" id="btn-back-hub">← 回到四大主題</button>
+        <span class="tag tag-gold">${meta.badge}</span>
+      </div>
+      <div style="text-align:center;">
+        <h1 class="hero-title" style="font-size:32px;">人生如果有如果</h1>
+        <p class="hub-sub" style="margin-top:6px;">${meta.setupLead.replace(/\n/g, "<br/>")}</p>
+      </div>
+      <form id="form-mode-start" class="card form-stack">
+        <div class="field">
+          <label for="inp-name">姓名</label>
+          <input id="inp-name" type="text" class="input" maxlength="20" placeholder="例如：小安" value="${escapeHtml(ms.player.name)}" required />
+        </div>
+        <div class="field">
+          <label>出生日期</label>
+          <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;width:100%;">
+            <select id="inp-birth-y" class="select num" aria-label="出生年份">${yearOpts}</select>
+            <select id="inp-birth-m" class="select num" aria-label="出生月份">${monthOpts}</select>
+            <select id="inp-birth-d" class="select num" aria-label="出生日期"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="inp-region">出生地點</label>
+          <select id="inp-region" class="select">
+            ${GAME_DATA.taiwanRegions.map(r => `<option value="${r.id}" ${ms.player.region === r.id ? "selected" : ""}>${r.label}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field hidden" id="custom-region-wrap">
+          <label for="inp-custom-region">自訂地點</label>
+          <input id="inp-custom-region" type="text" class="input" maxlength="20" placeholder="例如：美國、日本、金門" value="${escapeHtml(ms.player.customRegion)}" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">開始這條如果 →</button>
+      </form>
+    </section>
+  `;
+
+  const selY = document.getElementById("inp-birth-y");
+  const selM = document.getElementById("inp-birth-m");
+  const selD = document.getElementById("inp-birth-d");
+  const syncDays = (keepDay) => {
+    const y = Number(selY.value) || 1995;
+    const m = Number(selM.value) || 5;
+    const maxD = new Date(y, m, 0).getDate();
+    const target = clamp(keepDay || Number(selD.value) || 15, 1, maxD);
+    let opts = "";
+    for (let d = 1; d <= maxD; d++) opts += `<option value="${String(d).padStart(2, "0")}" ${d === target ? "selected" : ""}>${d} 日</option>`;
+    selD.innerHTML = opts;
+  };
+  syncDays(initD);
+  selY.addEventListener("change", () => syncDays());
+  selM.addEventListener("change", () => syncDays());
+
+  const selRegion = document.getElementById("inp-region");
+  const customWrap = document.getElementById("custom-region-wrap");
+  const syncReg = () => customWrap.classList.toggle("hidden", selRegion.value !== "其他");
+  syncReg();
+  selRegion.addEventListener("change", syncReg);
+
+  document.getElementById("btn-back-hub").addEventListener("click", () => {
+    Sound.click();
+    ms.screen = "hub";
+    saveModeState();
+    renderApp();
+  });
+
+  document.getElementById("form-mode-start").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("inp-name").value.trim() || "旅人";
+    const by = clamp(Number(selY.value) || 1995, 1975, 2008);
+    const bm = selM.value || "05";
+    const bd = selD.value || "15";
+    const region = selRegion.value;
+    const customRegion = document.getElementById("inp-custom-region").value.trim();
+    ms.player = { name, birthDate: `${by}-${bm}-${bd}`, birthYear: by, region, customRegion };
+
+    const minY = getModeMinYear();
+    ms.invest.buyYear = clamp(ms.invest.buyYear || minY, minY, 2026);
+    ms.house.buyYear = clamp(ms.house.buyYear || minY, minY, 2026);
+    ms.major.uniYear = clamp(by + 18, 1993, 2025);
+    ms.major.gradYear = clamp(ms.major.uniYear + 4, ms.major.uniYear + 3, 2026);
+    ms.love.marriageYear = clamp(by + 27, minY, 2026);
+    ms.love.childDraftYear = clamp(by + 29, minY, 2026);
+
+    ms.screen = "play";
+    saveModeState();
+    Sound.startBGM(meta.mood);
+    Sound.confirm();
+
+    const regDisp = getModeRegionDisplay();
+    runModeMontage(
+      `${name}・${meta.badge}`,
+      by,
+      minY,
+      [
+        { at: 0.00, pill: "起點", title: `出生於${regDisp}`, sub: `${by} 年，故事開始` },
+        { at: 0.48, pill: "長大", title: "一轉眼來到 18 歲", sub: "你站在人生第一個分岔口" },
+        { at: 0.88, pill: meta.label, title: `走進「${meta.label}」的如果`, sub: "這一次，由你決定" }
+      ],
+      meta.mood,
+      () => { renderApp(); window.scrollTo({ top: 0 }); }
+    );
+  });
+}
+
+/* ==========================================================================
+   模式 1：投資（年份、標的、金額 → 2027 財富報告）
+   ========================================================================== */
+function renderModeInvest(root) {
+  const minY = 2000;
+  const maxY = 2026;
+  const buyYear = clamp(ms.invest.buyYear || 2018, minY, maxY);
+  ms.invest.buyYear = buyYear;
+  const available = GAME_DATA.investments.filter(a => a.startYear <= buyYear);
+  if (!available.find(a => a.id === ms.invest.assetId)) ms.invest.assetId = available[0].id;
+  const active = available.find(a => a.id === ms.invest.assetId);
+
+  const years = [];
+  for (let y = minY; y <= maxY; y++) years.push(y);
+
+  root.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
+      <span class="tag tag-gold">投資篇</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <h2 class="stage-title">如果當年你買了⋯</h2>
+        <p class="stage-desc">選好年份、標的與本金（可加入多筆），一鍵跳到 2027 年看結果。</p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="dist-chip" data-inv-preset="btc,2013,10">2013 比特幣 10萬</button>
+        <button type="button" class="dist-chip" data-inv-preset="nvda,2016,30">2016 輝達 30萬</button>
+        <button type="button" class="dist-chip" data-inv-preset="tsmc,2020,50">2020 台積電 50萬</button>
+        <button type="button" class="dist-chip" data-inv-preset="evergreen,2020,30">2020 長榮 30萬</button>
+      </div>
+
+      <div class="field">
+        <label for="mi-year">買進年份</label>
+        <select id="mi-year" class="select num">
+          ${years.map(y => `<option value="${y}" ${y === buyYear ? "selected" : ""}>${y} 年（當年 ${Math.max(0, y - ms.player.birthYear)} 歲）</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="field">
+        <label>投資標的</label>
+        <div class="dist-chips">
+          ${available.map(a => `<button type="button" class="dist-chip ${a.id === ms.invest.assetId ? "active" : ""}" data-mi-asset="${a.id}">${escapeHtml(a.name)}</button>`).join("")}
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="mi-amt">投入本金（萬元）</label>
+        <input id="mi-amt" type="number" class="input num" min="1" max="100000" value="${ms.invest.amount || 30}" />
+      </div>
+
+      <button type="button" class="btn btn-gold btn-block" id="btn-mi-add">＋ 加入 ${buyYear} 年 ${escapeHtml(active.name)}</button>
+
+      ${ms.invest.items.length > 0 ? `
+        <div class="record-list" style="margin-top:4px;">
+          ${ms.invest.items.map((it, i) => `
+            <div class="record-row">
+              <div class="record-left">
+                <div class="record-name">${escapeHtml(it.name)}</div>
+                <div class="record-meta">${it.buyYear} 年買進・本金 ${fmtMoney(it.amount)}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;padding:4px 10px;" data-mi-del="${i}">移除</button>
+            </div>
+          `).join("")}
+        </div>
+      ` : `<div class="empty">也可以直接按下方按鈕，用目前選擇的「${buyYear} 年 ${escapeHtml(active.name)} ${fmtMoney(ms.invest.amount || 30)}」計算</div>`}
+    </div>
+  `;
+
+  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
+  document.getElementById("mi-year").addEventListener("change", (e) => { Sound.click(); ms.invest.buyYear = Number(e.target.value); renderModeInvest(root); });
+  document.getElementById("mi-amt").addEventListener("input", (e) => { ms.invest.amount = Math.max(1, Number(e.target.value) || 1); });
+  root.querySelectorAll("[data-mi-asset]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.invest.assetId = b.dataset.miAsset; renderModeInvest(root); }));
+  root.querySelectorAll("[data-inv-preset]").forEach(b => b.addEventListener("click", () => {
+    const [aid, yr, amt] = b.dataset.invPreset.split(",");
+    ms.invest.assetId = aid; ms.invest.buyYear = Number(yr); ms.invest.amount = Number(amt);
+    Sound.click(); renderModeInvest(root);
+  }));
+  document.getElementById("btn-mi-add").addEventListener("click", () => {
+    const amt = Math.max(1, Math.round(Number(document.getElementById("mi-amt").value) || 30));
+    ms.invest.items.push({ id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 999), assetId: active.id, name: active.name, buyYear, amount: amt, leverage: 1 });
+    Sound.confirm(); saveModeState(); showToast(`已加入 ${buyYear} 年 ${active.name}`); renderModeInvest(root);
+  });
+  root.querySelectorAll("[data-mi-del]").forEach(b => b.addEventListener("click", () => {
+    ms.invest.items.splice(Number(b.dataset.miDel), 1); Sound.click(); saveModeState(); renderModeInvest(root);
+  }));
+
+  setModeBottomBar(
+    ms.invest.items.length > 0 ? `已選 ${ms.invest.items.length} 筆投資` : `${buyYear} ${active.name}`,
+    "跳到 2027 看財富結果 →",
+    () => {
+      if (ms.invest.items.length === 0) {
+        const amt = Math.max(1, Math.round(Number(document.getElementById("mi-amt").value) || 30));
+        ms.invest.items.push({ id: "inv_" + Date.now(), assetId: active.id, name: active.name, buyYear, amount: amt, leverage: 1 });
+      }
+      const res = buildInvestResult();
+      const firstYr = Math.min(...ms.invest.items.map(x => x.buyYear));
+      Sound.confirm();
+      runModeMontage("資產時間線", firstYr, 2027, [
+        { at: 0.00, pill: "買進", title: `按下買進的那一天`, sub: `${firstYr} 年，命運悄悄分岔` },
+        { at: 0.45, pill: "波動", title: "牛市與崩盤之間", sub: "有多少人撐得住沒有賣飛？" },
+        { at: 0.86, pill: "2027", title: "帳單揭曉的時刻", sub: "看看時間給了你多少倍" }
+      ], "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+    }
+  );
+}
+
+function buildInvestResult() {
+  const items = ms.invest.items.map(inv => {
+    const v27 = getInvestmentValueAt(inv, 2027);
+    const gain = v27 - inv.amount;
+    const mult = inv.amount > 0 ? v27 / inv.amount : 1;
+    const pct = (mult - 1) * 100;
+    return { ...inv, v27, gain, mult, pct };
+  }).sort((a, b) => b.gain - a.gain);
+
+  const totalCost = items.reduce((s, x) => s + x.amount, 0);
+  const totalVal = items.reduce((s, x) => s + x.v27, 0);
+  const totalGain = totalVal - totalCost;
+  const totalPct = totalCost > 0 ? (totalGain / totalCost) * 100 : 0;
+  const best = items[0];
+
+  // 惋惜對比：如果早 2 年買 or 改投同年最強歷史級標的
+  const earlierYear = Math.max(GAME_DATA.investments.find(a => a.id === best.assetId)?.startYear || 2000, best.buyYear - 2);
+  const earlierVal = earlierYear < best.buyYear ? getInvestmentValueAt({ ...best, buyYear: earlierYear }, 2027) : totalVal;
+  const earlierDiff = earlierVal - best.v27;
+
+  const altCandidates = GAME_DATA.investments.filter(a => a.category === "歷史級" && a.startYear <= best.buyYear && a.id !== best.assetId);
+  let bestAlt = null;
+  altCandidates.forEach(a => {
+    const v = getInvestmentValueAt({ assetId: a.id, buyYear: best.buyYear, amount: best.amount, leverage: 1 }, 2027);
+    if (!bestAlt || v > bestAlt.v27) bestAlt = { name: a.name, v27: v, buyYear: best.buyYear };
+  });
+
+  let headline = "";
+  if (totalVal >= 10000000) headline = "早知道當年，把壓歲錢也全押下去";
+  else if (totalVal >= 100000) headline = "那一筆勇敢，原本可以讓你提早退休";
+  else if (totalGain > totalCost) headline = "時間真的給了回報，只是你當年沒按下去";
+  else if (totalGain >= 0) headline = "穩穩賺到了市場平均，卻錯過了暴富列車";
+  else headline = "不是每次重來都能贏，但這次痛得很清醒";
+
+  const summary = `你在 ${best.buyYear} 年投入「${best.name}」等共 ${items.length} 筆（總本金 ${fmtMoney(totalCost)}），抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`;
+
+  let regretTitle = "最痛的從來不是沒賺到，而是你曾經離它那麼近。";
+  let regretText = "";
+  let regretDiff = "";
+  if (bestAlt && bestAlt.v27 > best.v27 * 1.4) {
+    regretTitle = `如果 ${best.buyYear} 年把錢改放「${bestAlt.name}」⋯`;
+    regretText = `你買了 ${best.name} 已經很不錯，但同一年另一個分頁裡的 ${bestAlt.name} 正在悄悄起飛。當年一個隨手的點擊，到 2027 年差出了一個世代的距離。`;
+    regretDiff = `同本金 ${fmtMoney(best.amount)}：${fmtMoney(best.v27)} → ${fmtMoney(bestAlt.v27)}（相差 ${fmtMoney(bestAlt.v27 - best.v27)}）`;
+  } else if (earlierDiff > best.amount * 2) {
+    regretTitle = `如果當年不要觀望，早 ${best.buyYear - earlierYear} 年進場⋯`;
+    regretText = `你已經押中了時代級標的，但猶豫的這 ${best.buyYear - earlierYear} 年，恰恰是複利最兇猛的起漲段。我們總想等更確定一點，卻常等到最便宜的日子過去。`;
+    regretDiff = `${earlierYear} 年買進價值：${fmtMoney(earlierVal)}（少賺 ${fmtMoney(earlierDiff)}）`;
+  } else {
+    regretTitle = "就算重來一次，最難的還是「抱到最後」。";
+    regretText = `帳面數字算起來很輕鬆，但在真實的 2018、2022 崩盤夜裡，大多數人都在黎明前賣光了。這份報告算得出倍率，算不出當年顫抖的手。`;
+    regretDiff = `2027 帳面總報酬：${fmtSigned(totalPct, 0)}%`;
+  }
+
+  return {
+    mode: "invest", theme: "invest", badge: "投資篇",
+    heroLabel: "2027 投資總市值",
+    heroValue: fmtMoney(totalVal),
+    heroSub: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）`,
+    heroPositive: totalGain >= 0,
+    headline, summary,
+    kpis: [
+      { label: "投入本金", val: fmtMoney(totalCost), sub: `${items.length} 筆交易` },
+      { label: "總損益", val: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}`, sub: `${fmtSigned(totalPct, 0)}%`, cls: totalGain >= 0 ? "text-green" : "text-red" },
+      { label: "最強標的", val: best.name.replace(/ \(.*\)/, ""), sub: `${best.mult.toFixed(1)} 倍` },
+      { label: "進場年份", val: `${best.buyYear} 年`, sub: `持有 ${2027 - best.buyYear} 年` }
+    ],
+    listTitle: "各筆投資成績單（2027）",
+    listRows: items.map((it, idx) => ({
+      name: `${idx === 0 && it.gain > 0 ? "★ " : ""}${it.name}`,
+      meta: `${it.buyYear} 年買進・本金 ${fmtMoney(it.amount)} → ${fmtMoney(it.v27)}`,
+      rightTop: `${it.gain >= 0 ? "+" : ""}${fmtMoney(it.gain)}`,
+      rightSub: `${fmtSigned(it.pct, 0)}%`,
+      cls: it.gain >= 0 ? "text-green" : "text-red"
+    })),
+    regret: { title: regretTitle, text: regretText, diff: regretDiff },
+    shareTag: `${best.buyYear} ${best.name} → ${fmtMoney(totalVal)}`
+  };
+}
+
+/* ==========================================================================
+   模式 2：買房（豐富台灣區域選項＋自由輸入 → 2027 房價報告）
+   ========================================================================== */
+function renderModeHouse(root) {
+  const minY = 2000;
+  const maxY = 2026;
+  const buyYear = clamp(ms.house.buyYear || 2018, minY, maxY);
+  ms.house.buyYear = buyYear;
+  const groups = GAME_DATA.housing.districtGroups || [];
+  const activeGrp = groups.find(g => g.id === ms.house.group) || groups[0];
+  const resolved = resolveDistrictRate(ms.house.district);
+  const hType = findHouseType(ms.house.typeId);
+  const hIdxNow = getHousingIndex(buyYear);
+  const unitPrice = Math.round(resolved.rate2024 * hIdxNow * hType.unitFactor * 10) / 10;
+  const totalPrice = Math.round(unitPrice * hType.ping);
+  const downPay = Math.round(totalPrice * 0.2);
+  const loanAmt = totalPrice - downPay;
+  const monthly = calcMortgagePaymentMonthly(loanAmt, GAME_DATA.housing.mortgageRate, GAME_DATA.housing.mortgageYears);
+  const years = [];
+  for (let y = minY; y <= maxY; y++) years.push(y);
+
+  root.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
+      <span class="tag tag-gold" style="color:#9A4E36;border-color:rgba(152,82,58,0.35);background:rgba(168,92,66,0.12);">買房篇</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <h2 class="stage-title">如果當年買在那裡⋯</h2>
+        <p class="stage-desc">可從全台北中南東熱門區域挑選，也能直接輸入任何重劃區或縣市。</p>
+      </div>
+
+      <div class="field">
+        <label for="mh-year">購屋年份</label>
+        <select id="mh-year" class="select num">
+          ${years.map(y => `<option value="${y}" ${y === buyYear ? "selected" : ""}>${y} 年（當年 ${Math.max(0, y - ms.player.birthYear)} 歲）</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="mh-dist">買房地點（可自己輸入）</label>
+        <input id="mh-dist" type="text" class="input" maxlength="20" placeholder="例如：竹北高鐵、林口A9、高雄美術館" value="${escapeHtml(ms.house.district)}" />
+      </div>
+
+      <div class="dist-tabs">
+        ${groups.map(g => `<button type="button" class="dist-tab ${g.id === activeGrp.id ? "active" : ""}" data-mh-grp="${g.id}">${g.label}</button>`).join("")}
+      </div>
+      <div class="dist-chips">
+        ${activeGrp.items.map(d => `<button type="button" class="dist-chip ${ms.house.district === d ? "active" : ""}" data-mh-dist="${d}">${d}</button>`).join("")}
+      </div>
+
+      <div class="field">
+        <label for="mh-type">房型</label>
+        <select id="mh-type" class="select">
+          ${GAME_DATA.housing.houseTypes.map(t => `<option value="${t.id}" ${t.id === ms.house.typeId ? "selected" : ""}>${t.name}（約 ${t.ping} 坪）</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="section-box" style="background:rgba(168,92,66,0.06);border-color:rgba(152,82,58,0.20);">
+        <div class="kv-2" style="gap:8px;">
+          <div class="kv-box"><div class="kv-label">${buyYear} 預估總價</div><div class="kv-val">${fmtMoney(totalPrice)}</div></div>
+          <div class="kv-box"><div class="kv-label">2 成頭期款</div><div class="kv-val text-gold">${fmtMoney(downPay)}</div></div>
+          <div class="kv-box"><div class="kv-label">估算單價</div><div class="kv-val">${unitPrice} 萬/坪</div></div>
+          <div class="kv-box"><div class="kv-label">預估月繳房貸</div><div class="kv-val">${monthly.toFixed(1)} 萬</div></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-gold btn-block" id="btn-mh-add">＋ 加入這間房（${escapeHtml(resolved.label)}）</button>
+
+      ${ms.house.items.length > 0 ? `
+        <div class="record-list">
+          ${ms.house.items.map((p, i) => `
+            <div class="record-row">
+              <div class="record-left">
+                <div class="record-name">${escapeHtml(p.district)} ${escapeHtml(p.typeName)}</div>
+                <div class="record-meta">${p.buyYear} 年購入・總價 ${fmtMoney(p.totalPrice)}</div>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;padding:4px 10px;" data-mh-del="${i}">移除</button>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+    </div>
+  `;
+
+  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
+  document.getElementById("mh-year").addEventListener("change", (e) => { Sound.click(); ms.house.buyYear = Number(e.target.value); renderModeHouse(root); });
+  document.getElementById("mh-dist").addEventListener("input", (e) => { ms.house.district = e.target.value; });
+  document.getElementById("mh-type").addEventListener("change", (e) => { Sound.click(); ms.house.typeId = e.target.value; renderModeHouse(root); });
+  root.querySelectorAll("[data-mh-grp]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.house.group = b.dataset.mhGrp; renderModeHouse(root); }));
+  root.querySelectorAll("[data-mh-dist]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.house.district = b.dataset.mhDist; renderModeHouse(root); }));
+  document.getElementById("btn-mh-add").addEventListener("click", () => {
+    const r = resolveDistrictRate(ms.house.district);
+    ms.house.items.push({
+      id: "h_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      district: r.label, buyYear, typeId: hType.id, typeName: hType.name,
+      ping: hType.ping, unitPrice, totalPrice, downPayment: downPay, loanAmount: loanAmt,
+      rate2024: r.rate2024, unitFactor: hType.unitFactor, buyIndex: hIdxNow
+    });
+    Sound.confirm(); saveModeState(); showToast(`已加入 ${buyYear} 年 ${r.label}`); renderModeHouse(root);
+  });
+  root.querySelectorAll("[data-mh-del]").forEach(b => b.addEventListener("click", () => {
+    ms.house.items.splice(Number(b.dataset.mhDel), 1); Sound.click(); saveModeState(); renderModeHouse(root);
+  }));
+
+  setModeBottomBar(
+    ms.house.items.length > 0 ? `已選 ${ms.house.items.length} 間房產` : `${resolved.label} ${hType.name}`,
+    "跳到 2027 看房價報告 →",
+    () => {
+      if (ms.house.items.length === 0) {
+        const r = resolveDistrictRate(ms.house.district);
+        ms.house.items.push({
+          id: "h_" + Date.now(), district: r.label, buyYear, typeId: hType.id, typeName: hType.name,
+          ping: hType.ping, unitPrice, totalPrice, downPayment: downPay, loanAmount: loanAmt,
+          rate2024: r.rate2024, unitFactor: hType.unitFactor, buyIndex: hIdxNow
+        });
+      }
+      const res = buildHouseResult();
+      const firstYr = Math.min(...ms.house.items.map(x => x.buyYear));
+      Sound.confirm();
+      runModeMontage("城市與家", firstYr, 2027, [
+        { at: 0.00, pill: "看屋", title: `拿到 ${ms.house.items[0].district} 的鑰匙`, sub: `${firstYr} 年，咬牙簽下這張合約` },
+        { at: 0.48, pill: "翻轉", title: "重劃區一間間蓋起來", sub: "捷運、園區與咖啡廳改變了風景" },
+        { at: 0.86, pill: "2027", title: "打開 2027 實價登錄", sub: "看看這間房子陪你漲了多少" }
+      ], "nostalgia", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+    }
+  );
+}
+
+function getDistrictGrowthBoost(district) {
+  if (/竹北|關埔|善化|南科|新市|楠梓|橋頭/.test(district)) return 1.24;
+  if (/青埔|林口|龜山|A7|水湳|七期|南港|亞灣/.test(district)) return 1.16;
+  if (/大安|信義|大直|板橋|新店|永和|鼓山|左營/.test(district)) return 1.08;
+  return 1.00;
+}
+
+function buildHouseResult() {
+  const items = ms.house.items.map(p => {
+    const boost = getDistrictGrowthBoost(p.district);
+    const baseVal = calcHousingValueAt(p, 2027);
+    const v27 = Math.round(p.totalPrice + (baseVal - p.totalPrice) * boost);
+    const gain = v27 - p.totalPrice;
+    const pct = p.totalPrice > 0 ? (gain / p.totalPrice) * 100 : 0;
+    const remLoan = calcRemainingLoan(p.loanAmount, GAME_DATA.housing.mortgageRate, GAME_DATA.housing.mortgageYears, Math.max(0, 2027 - p.buyYear));
+    const equity = v27 - remLoan;
+    return { ...p, v27, gain, pct, remLoan, equity, boost };
+  }).sort((a, b) => b.gain - a.gain);
+
+  const totalBuy = items.reduce((s, x) => s + x.totalPrice, 0);
+  const totalV27 = items.reduce((s, x) => s + x.v27, 0);
+  const totalGain = totalV27 - totalBuy;
+  const totalPct = totalBuy > 0 ? (totalGain / totalBuy) * 100 : 0;
+  const totalDebt = items.reduce((s, x) => s + x.remLoan, 0);
+  const totalEquity = totalV27 - totalDebt;
+  const best = items[0];
+
+  // 惋惜對比：早 3 年買或改買竹北/南科
+  const earlierYr = Math.max(2000, best.buyYear - 3);
+  const earlierPrice = Math.round(best.rate2024 * getHousingIndex(earlierYr) * best.unitFactor * best.ping);
+  const saveDiff = best.totalPrice - earlierPrice;
+
+  let headline = "";
+  if (totalGain >= 1500) headline = "當年咬牙簽下的那一筆，後來成了你最強的靠山";
+  else if (totalGain >= 600) headline = "一間房子，默默替你多賺了十年年薪";
+  else if (totalGain > 0) headline = "就算漲幅不算最誇張，你至少擁有一盞等你的燈";
+  else headline = "房價有高有低，只是當年進場的時機太靠近山頂";
+
+  const summary = `你在 ${best.buyYear} 年以 ${fmtMoney(best.totalPrice)} 購入「${best.district} ${best.typeName}」${items.length > 1 ? `等共 ${items.length} 戶` : ""}，來到 2027 年預估總市值 ${fmtMoney(totalV27)}，帳面 ${totalGain >= 0 ? "增值 +" : "差額 "}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`;
+
+  let regretTitle = `如果當年不要嫌貴，早 ${best.buyYear - earlierYr} 年簽約⋯`;
+  let regretText = `房地產最殘酷的從來不是利率，而是每次你覺得「太貴了再等等」，三年後回頭看都是當年的地板價。`;
+  let regretDiff = saveDiff > 0 ? `${earlierYr} 年同區總價約 ${fmtMoney(earlierPrice)}（多付了 ${fmtMoney(saveDiff)}）` : `2027 房屋淨值（扣剩餘房貸）：${fmtMoney(totalEquity)}`;
+
+  if (/竹北|善化|楠梓|青埔/.test(best.district) === false && best.buyYear <= 2020) {
+    regretTitle = "如果當年同一筆頭期款，改買在園區旁⋯";
+    regretText = `你買在 ${best.district} 已經贏過不少租屋族，但同時期竹北、南科善化與青埔跟著半導體與高鐵一路噴出。當年只差半小時車程的選擇，在 2027 年差出了一台保時捷，甚至一整間公寓。`;
+  }
+
+  return {
+    mode: "house", theme: "house", badge: "買房篇",
+    heroLabel: "2027 房產預估總市值",
+    heroValue: fmtMoney(totalV27),
+    heroSub: `${totalGain >= 0 ? "增值 +" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）`,
+    heroPositive: totalGain >= 0,
+    headline, summary,
+    kpis: [
+      { label: "購入總價", val: fmtMoney(totalBuy), sub: `${items.length} 戶` },
+      { label: "帳面增值", val: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}`, sub: `${fmtSigned(totalPct, 0)}%`, cls: totalGain >= 0 ? "text-green" : "text-red" },
+      { label: "房屋淨值", val: fmtMoney(totalEquity), sub: "扣除剩餘房貸" },
+      { label: "剩餘房貸", val: fmtMoney(totalDebt), sub: "30 年期推算", cls: totalDebt > 0 ? "text-red" : "" }
+    ],
+    listTitle: "各戶 2027 房價明細",
+    listRows: items.map(p => ({
+      name: `${p.district} ${p.typeName}`,
+      meta: `${p.buyYear} 年 ${fmtMoney(p.totalPrice)} → 2027 ${fmtMoney(p.v27)}（淨值 ${fmtMoney(p.equity)}）`,
+      rightTop: `${p.gain >= 0 ? "+" : ""}${fmtMoney(p.gain)}`,
+      rightSub: `${fmtSigned(p.pct, 0)}%`,
+      cls: p.gain >= 0 ? "text-green" : "text-red"
+    })),
+    regret: { title: regretTitle, text: regretText, diff: regretDiff },
+    shareTag: `${best.buyYear} ${best.district} → ${fmtMoney(totalV27)}`
+  };
+}
+
+/* ==========================================================================
+   模式 3：科系（大學/研究所年份與科系 → 真實 2027 公司、職位、年薪）
+   ========================================================================== */
+function renderModeMajor(root) {
+  const allMajors = getAllMajors();
+  const uniYears = [];
+  for (let y = 1993; y <= 2025; y++) uniYears.push(y);
+  const gradYears = [];
+  for (let y = Math.min(2026, ms.major.uniYear + 3); y <= 2026; y++) gradYears.push(y);
+  if (!gradYears.includes(ms.major.gradYear)) ms.major.gradYear = gradYears[0] || 2026;
+
+  const groupedOpts = (selectedId) => GAME_DATA.majorClusters.map(c =>
+    `<optgroup label="${escapeHtml(c.name)}">${c.majors.map(m => `<option value="${m.id}" ${m.id === selectedId ? "selected" : ""}>${escapeHtml(m.name.replace(/（\d+年）/, ""))}</option>`).join("")}</optgroup>`
+  ).join("");
+
+  root.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
+      <span class="tag tag-blue">科系篇</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <h2 class="stage-title">如果當年念了別的科系⋯</h2>
+        <p class="stage-desc">依據真實世界 2000–2027 產業消長，推算你在 2027 年的公司、職位與年薪。</p>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title"><span>大學</span><span class="tag">學士</span></div>
+        <div class="kv-2" style="grid-template-columns:1fr 1.4fr;gap:8px;">
+          <div class="field">
+            <label for="mm-uyr">入學年份</label>
+            <select id="mm-uyr" class="select num">${uniYears.map(y => `<option value="${y}" ${y === ms.major.uniYear ? "selected" : ""}>${y} 年</option>`).join("")}</select>
+          </div>
+          <div class="field">
+            <label for="mm-umaj">大學科系</label>
+            <select id="mm-umaj" class="select">${groupedOpts(ms.major.uMajorId)}</select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title"><span>研究所</span><span class="tag ${ms.major.gradPath === "none" ? "" : "tag-blue"}">${ms.major.gradPath === "none" ? "直接就業" : (ms.major.gradPath === "abroad" ? "出國留學" : "國內碩士")}</span></div>
+        <div class="dist-chips">
+          <button type="button" class="dist-chip ${ms.major.gradPath === "none" ? "active" : ""}" data-mm-gp="none">不讀研究所，直接就業</button>
+          <button type="button" class="dist-chip ${ms.major.gradPath === "domestic" ? "active" : ""}" data-mm-gp="domestic">國內碩士</button>
+          <button type="button" class="dist-chip ${ms.major.gradPath === "abroad" ? "active" : ""}" data-mm-gp="abroad">出國留學</button>
+        </div>
+        ${ms.major.gradPath !== "none" ? `
+          <div class="kv-2" style="grid-template-columns:1fr 1.4fr;gap:8px;margin-top:4px;">
+            <div class="field">
+              <label for="mm-gyr">入學年份</label>
+              <select id="mm-gyr" class="select num">${gradYears.map(y => `<option value="${y}" ${y === ms.major.gradYear ? "selected" : ""}>${y} 年</option>`).join("")}</select>
+            </div>
+            <div class="field">
+              <label for="mm-gmaj">研究所科系</label>
+              <select id="mm-gmaj" class="select">${groupedOpts(ms.major.gMajorId)}</select>
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
+  document.getElementById("mm-uyr").addEventListener("change", (e) => {
+    ms.major.uniYear = Number(e.target.value);
+    ms.major.gradYear = clamp(ms.major.uniYear + 4, ms.major.uniYear + 3, 2026);
+    Sound.click(); renderModeMajor(root);
+  });
+  document.getElementById("mm-umaj").addEventListener("change", (e) => { ms.major.uMajorId = e.target.value; Sound.click(); });
+  root.querySelectorAll("[data-mm-gp]").forEach(b => b.addEventListener("click", () => {
+    ms.major.gradPath = b.dataset.mmGp;
+    Sound.click(); renderModeMajor(root);
+  }));
+  const gyrEl = document.getElementById("mm-gyr");
+  if (gyrEl) gyrEl.addEventListener("change", (e) => { ms.major.gradYear = Number(e.target.value); Sound.click(); });
+  const gmajEl = document.getElementById("mm-gmaj");
+  if (gmajEl) gmajEl.addEventListener("change", (e) => { ms.major.gMajorId = e.target.value; Sound.click(); });
+
+  const uObj = allMajors.find(m => m.id === ms.major.uMajorId) || allMajors[0];
+  setModeBottomBar(
+    `${ms.major.uniYear} ${uObj.name.replace(/（\d+年）/, "")}`,
+    "跳到 2027 看職涯結果 →",
+    () => {
+      const res = buildMajorResult();
+      Sound.confirm();
+      runModeMontage("時代與職涯", ms.major.uniYear, 2027, [
+        { at: 0.00, pill: "入學", title: `走進 ${uObj.name.replace(/（\d+年）/, "")}`, sub: `${ms.major.uniYear} 年，寫下你的青春` },
+        { at: 0.45, pill: "浪潮", title: "真實世界正在劇烈洗牌", sub: "AI、半導體、少子化改寫了每一個系" },
+        { at: 0.86, pill: "2027", title: "打開 2027 年的名片", sub: "看看此刻的你在哪裡" }
+      ], "youth", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+    }
+  );
+}
+
+function buildMajorResult() {
+  const uMajor = findMajorById(ms.major.uMajorId) || getAllMajors()[0];
+  const hasGrad = ms.major.gradPath !== "none";
+  const isAbroad = ms.major.gradPath === "abroad";
+  const gMajor = hasGrad ? (findMajorById(ms.major.gMajorId) || uMajor) : null;
+  const finalMajor = gMajor || uMajor;
+  const switched = hasGrad && gMajor.id !== uMajor.id;
+  const isMed = finalMajor.id === "med" || uMajor.id === "med";
+  const gradEndYear = hasGrad ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (isMed ? 6 : 4));
+  const workYears = Math.max(1, 2027 - gradEndYear);
+  const cluster = finalMajor.cluster || "人文與社會";
+
+  // 依據真實 2000–2027 產業趨勢決定公司與年薪曲線
+  let company = "一般大型企業";
+  let sector = "一般企業基準";
+  let roleBase = ["專員", "資深專員", "副理", "經理", "協理 / 處長", "副總經理"];
+  let salTable = [58, 78, 108, 150, 220, 320];
+  let waveNote = "";
+  let regretAlt = "";
+
+  if (["cs", "ee", "el"].includes(finalMajor.id)) {
+    company = isAbroad ? "NVIDIA / Google（矽谷或台灣核心研發）" : (gradEndYear >= 2018 && workYears >= 3 ? "輝達 (NVIDIA) / 聯發科" : "台積電 / 聯發科");
+    sector = "半導體與科技";
+    roleBase = ["工程師", "資深工程師", "主任工程師 / Tech Lead", "技術經理", "資深經理 / 處長", "研發副總 / VP"];
+    salTable = isAbroad ? [280, 420, 620, 920, 1400, 2200] : [165, 245, 345, 490, 720, 1100];
+    waveNote = "2020–2027 剛好撞上台灣史上最強的半導體與 AI 爆發週期，電資與系統晶片人才被全球瘋搶，分紅與股票把同屆其他科系的收入差距越拉越大。";
+    regretAlt = isAbroad
+      ? "你站上了最會賺錢的浪頭，但高壓與長工時也讓你常在深夜問自己：如果當年選一個沒這麼累的系，現在是不是會快樂一點？"
+      : "如果當年咬牙出國念碩士、進到美國 AI 核心團隊，同樣的年資與肝指數，2027 年的總年薪可能會直接翻倍。";
+  } else if (finalMajor.id === "med" || finalMajor.id === "dent") {
+    company = finalMajor.id === "dent" ? "大型連鎖牙醫 / 自營診所" : "台大 / 長庚醫療體系";
+    sector = "醫療與生技";
+    roleBase = ["住院醫師 (R)", "總醫師 / CR", "主治醫師", "資深主治醫師", "科主任 / 合夥院長", "醫學院副院長"];
+    salTable = finalMajor.id === "dent" ? [150, 240, 380, 560, 820, 1100] : [135, 195, 310, 460, 650, 900];
+    waveNote = "醫療是最抗景氣循環的護城河。雖然前幾年值班與訓練強度極高，但熬過專科後，社會地位與現金流穩定度無人能敵。";
+    regretAlt = "你守住了最穩的鐵飯碗，卻也在醫院值班室錯過了二十幾歲的週末與 2020–2026 最瘋狂的科技股紅利。";
+  } else if (cluster.includes("工程") || ["me", "che", "mse", "im"].includes(finalMajor.id)) {
+    company = hasGrad ? "台積電 / ASML" : "廣達 / 鴻海 / 台達電";
+    sector = "半導體與科技";
+    roleBase = ["製程／機構工程師", "資深工程師", "課長 / 專案經理", "部門經理", "廠長 / 處長", "資深副總"];
+    salTable = hasGrad ? [130, 185, 255, 355, 520, 780] : [88, 122, 168, 235, 340, 500];
+    waveNote = "受惠 AI 伺服器、先進封裝與供應鏈移轉，硬體與製程工程師在 2023–2027 迎來久違的高峰，但輪班與駐廠壓力依然吃重。";
+    regretAlt = "只差在志願卡上多寫了兩個字——如果當年把機械／化工往電資再靠一步，2027 年同樣每天加班，年薪可能多出 150 萬以上。";
+  } else if (cluster.includes("商管") || ["fin", "acc", "ba", "econ"].includes(finalMajor.id)) {
+    company = isAbroad ? "外商投行 / 麥肯錫顧問" : "富邦金控 / 國泰金控 / 四大事務所";
+    sector = "金融業";
+    roleBase = ["分析師 / 儲備幹部", "資深專員 / 襄理", "副理 / 專案負責人", "經理", "協理 / 資深副總", "部門主管 / 合夥人"];
+    salTable = isAbroad ? [180, 280, 420, 620, 950, 1500] : [88, 125, 178, 260, 400, 620];
+    waveNote = "2020 後全球資金狂潮、ETF 大爆發與高利差環境讓金控獲利創高，金融業薪資穩健，但中階行政正迅速被 AI 工具取代。";
+    regretAlt = "你最懂錢的規則，卻也最常算著「如果當年大學再修一個資工雙主修」，現在就能站在 FinTech 與量化交易的最前線。";
+  } else if (cluster.includes("法") || finalMajor.id === "law") {
+    company = hasGrad ? "頂級商務法律事務所 / 科技法務" : "一般事務所 / 企業法務";
+    sector = "法政";
+    roleBase = ["受雇律師 / 法務專員", "資深律師", "專案合夥人", "主持律師 / 法務長", "資深合夥人", "執行合夥人"];
+    salTable = hasGrad ? [105, 165, 250, 380, 580, 900] : [72, 108, 158, 230, 340, 520];
+    waveNote = "跨國科技併購、智財專利與個資法規在 AI 時代反而更搶手，撐過前五年的考試與案件量後，專業門檻會越老越值錢。";
+    regretAlt = "如果你考上後轉進科技廠當專利或法務長，2027 年的生活會完全是另一種風景。";
+  } else if (cluster.includes("設計") || cluster.includes("傳播") || ["des", "mm"].includes(finalMajor.id)) {
+    company = isAbroad ? "國際品牌設計工作室 / 外商 UX" : "科技業產品設計 / 廣告代理商";
+    sector = "設計與媒體";
+    roleBase = ["設計師 / 企劃", "資深設計師", "設計組長 / Art Director", "設計總監", "創意副總", "品牌合夥人"];
+    salTable = isAbroad ? [140, 210, 310, 450, 650, 950] : [62, 86, 122, 175, 255, 380];
+    waveNote = "2023–2027 生成式 AI 徹底重洗了設計與傳播產業：只會執行的角色被快速壓縮，真正懂產品思維、品味與品牌敘事的人反而更稀缺。";
+    regretAlt = "你保留了別人沒有的美感與靈魂，但看到高中同學進科技廠領分紅時，心裡難免還是會閃過一秒：「如果當年先念電資再學設計呢？」";
+  } else {
+    company = hasGrad ? "研究機構 / 知名外商營運" : "文教產業 / 企業人資與行政";
+    sector = "人文與社會";
+    roleBase = ["行政／研究專員", "資深專員", "專案組長", "部門經理", "營運協理", "執行長"];
+    salTable = hasGrad ? [68, 92, 128, 180, 260, 380] : [52, 70, 96, 132, 185, 270];
+    waveNote = "2020 年代台灣面臨少子化與 AI 自動化雙重浪潮，純文史與傳統行政起薪承壓，必須靠跨領域能力或外語才能拉開差距。";
+    regretAlt = "這條路教會你理解世界與人心，但當房價與物價飛漲的 2027 年來臨，你也比誰都好奇：如果當年多咬牙轉一個理組研究所，現在會不會輕鬆很多？";
+  }
+
+  const levelIdx = clamp(Math.floor(workYears / 2.6), 0, roleBase.length - 1);
+  let annualSalary = salTable[levelIdx];
+  if (switched) annualSalary = Math.round(annualSalary * 1.06);
+  if (!hasGrad) annualSalary = Math.round(annualSalary * 0.92);
+  // Bonus timing for 2019-2021 boom
+  if (gradEndYear >= 2018 && gradEndYear <= 2022 && sector === "半導體與科技") {
+    annualSalary = Math.round(annualSalary * 1.12);
+  }
+
+  const eduStr = hasGrad
+    ? `${uMajor.name.replace(/（\d+年）/, "")} → ${isAbroad ? "海外" : "國內"}${gMajor.name.replace(/（\d+年）/, "")}所`
+    : `${uMajor.name.replace(/（\d+年）/, "")}（直接就業）`;
+
+  const headline = annualSalary >= 500
+    ? `當年的志願卡，幫你搭上了最猛的那班車`
+    : (annualSalary >= 200
+      ? `靠著 ${workYears} 年累積，在 2027 年站穩了位置`
+      : `念的不是最賺錢的系，但這也是你親自走過的路`);
+
+  const summary = `你於 ${ms.major.uniYear} 年進入「${eduStr}」，${gradEndYear} 年踏入職場。經過真實世界的產業洗牌與 ${workYears} 年歷練，2027 年的你在「${company}」擔任「${roleBase[levelIdx]}」，預估年薪約 ${fmtMoney(annualSalary)}。`;
+
+  return {
+    mode: "major", theme: "major", badge: "科系篇",
+    heroLabel: "2027 預估年薪",
+    heroValue: fmtMoney(annualSalary),
+    heroSub: `${company}・${roleBase[levelIdx]}`,
+    heroPositive: true,
+    headline, summary,
+    kpis: [
+      { label: "2027 公司", val: company.split(" / ")[0], sub: sector },
+      { label: "2027 職位", val: roleBase[levelIdx].split(" / ")[0], sub: `年資 ${workYears} 年` },
+      { label: "學歷路徑", val: hasGrad ? (isAbroad ? "海歸碩士" : "國內碩士") : "學士直入", sub: switched ? "跨領域轉彎" : "本科深耕" },
+      { label: "產業溫度", val: sector === "半導體與科技" ? "超強浪頭" : (sector === "醫療與生技" ? "極穩護城河" : (sector === "金融業" ? "穩健高薪" : "劇烈洗牌")), sub: `${gradEndYear} 年入職` }
+    ],
+    listTitle: "真實時代浪潮解析",
+    listRows: [
+      { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
+      { name: "產業變遷", meta: waveNote, rightTop: "2027", rightSub: "現況", cls: "" }
+    ],
+    regret: {
+      title: "如果當年志願卡重填一次⋯",
+      text: regretAlt,
+      diff: `對比：同期電資海歸 ${workYears} 年資約 ${fmtMoney([280, 420, 620, 920, 1400, 2200][levelIdx])}`
+    },
+    shareTag: `${eduStr} → ${company.split(" / ")[0]} ${fmtMoney(annualSalary)}`
+  };
+}
+
+/* ==========================================================================
+   模式 4：感情（結婚年份、生小孩年份、單身 → 誇張又戳心的 2027 劇本）
+   ========================================================================== */
+function renderModeLove(root) {
+  const minY = getModeMinYear();
+  const maxY = 2026;
+  const years = [];
+  for (let y = minY; y <= maxY; y++) years.push(y);
+  const totalKids = ms.love.children.reduce((s, c) => s + c.count, 0);
+
+  root.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
+      <span class="tag tag-red" style="color:#9B3C52;border-color:rgba(168,72,92,0.32);background:rgba(176,73,92,0.10);">感情篇</span>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <h2 class="stage-title">如果當年的感情選擇不同⋯</h2>
+        <p class="stage-desc">設定結婚與孩子年份（或持續單身），看看 2027 年會演變成哪齣戲。</p>
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">
+          <span>感情狀態</span>
+          <span class="tag ${ms.love.married ? "tag-gold" : ""}">${ms.love.married ? `${ms.love.marriageYear} 年結婚` : "持續單身"}</span>
+        </div>
+        <div class="custom-btns">
+          <button type="button" class="btn btn-sm ${!ms.love.married ? "btn-primary" : ""}" id="ml-single">持續單身到 2027</button>
+          <button type="button" class="btn btn-sm ${ms.love.married ? "btn-primary" : ""}" id="ml-married">步入婚姻</button>
+        </div>
+        ${ms.love.married ? `
+          <div class="field" style="margin-top:4px;">
+            <label for="ml-myr">結婚年份</label>
+            <select id="ml-myr" class="select num">
+              ${years.map(y => `<option value="${y}" ${y === ms.love.marriageYear ? "selected" : ""}>${y} 年（當年 ${Math.max(18, y - ms.player.birthYear)} 歲）</option>`).join("")}
+            </select>
+          </div>
+        ` : ""}
+      </div>
+
+      <div class="section-box">
+        <div class="section-title">
+          <span>孩子與家庭</span>
+          <span class="tag ${totalKids > 0 ? "tag-green" : ""} num">${totalKids > 0 ? `${totalKids} 位小孩` : "目前沒有"}</span>
+        </div>
+        <div class="kv-2" style="grid-template-columns:1.15fr 1fr;gap:8px;align-items:end;">
+          <div class="field">
+            <label for="ml-cyr">迎來年份</label>
+            <select id="ml-cyr" class="select num">
+              ${years.map(y => `<option value="${y}" ${y === ms.love.childDraftYear ? "selected" : ""}>${y} 年（${Math.max(18, y - ms.player.birthYear)} 歲）</option>`).join("")}
+            </select>
+          </div>
+          <div class="field">
+            <label for="ml-ccnt">一次幾位</label>
+            <select id="ml-ccnt" class="select">
+              <option value="1" ${ms.love.childDraftCount == 1 ? "selected" : ""}>1 位寶寶</option>
+              <option value="2" ${ms.love.childDraftCount == 2 ? "selected" : ""}>雙胞胎（2 位）</option>
+              <option value="3" ${ms.love.childDraftCount == 3 ? "selected" : ""}>三胞胎（3 位）</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold btn-block" id="btn-ml-addc">＋ 加入這個新生命</button>
+        ${ms.love.children.length > 0 ? `
+          <div class="record-list">
+            ${ms.love.children.slice().sort((a, b) => a.year - b.year).map((c, i) => `
+              <div class="record-row">
+                <div class="record-left">
+                  <div class="record-name">${c.year} 年迎來 ${c.count === 2 ? "雙胞胎（2 位）" : (c.count === 3 ? "三胞胎（3 位）" : "1 位寶寶")}</div>
+                  <div class="record-meta">當年 ${Math.max(18, c.year - ms.player.birthYear)} 歲・2027 年孩子 ${2027 - c.year} 歲</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-ghost" style="min-height:30px;padding:4px 10px;" data-ml-delc="${i}">移除</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : `<div class="empty">不生小孩也可以，看看平行宇宙有多囂張</div>`}
+      </div>
+
+      <div class="section-box">
+        <div class="section-title"><span>當年最大的轉折關鍵（選一個）</span></div>
+        <div class="dist-chips">
+          ${LOVE_REGRET_TAGS.map(t => `<button type="button" class="dist-chip ${ms.love.regretTag === t ? "active" : ""}" data-ml-tag="${t}">${t}</button>`).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
+  document.getElementById("ml-single").addEventListener("click", () => { Sound.click(); ms.love.married = false; renderModeLove(root); });
+  document.getElementById("ml-married").addEventListener("click", () => { Sound.click(); ms.love.married = true; renderModeLove(root); });
+  const myrEl = document.getElementById("ml-myr");
+  if (myrEl) myrEl.addEventListener("change", (e) => { ms.love.marriageYear = Number(e.target.value); Sound.click(); });
+  document.getElementById("ml-cyr").addEventListener("change", (e) => { ms.love.childDraftYear = Number(e.target.value); Sound.click(); });
+  document.getElementById("ml-ccnt").addEventListener("change", (e) => { ms.love.childDraftCount = Number(e.target.value); Sound.click(); });
+  document.getElementById("btn-ml-addc").addEventListener("click", () => {
+    const yr = Number(document.getElementById("ml-cyr").value);
+    const cnt = Number(document.getElementById("ml-ccnt").value);
+    ms.love.children.push({ year: yr, count: cnt });
+    Sound.confirm(); saveModeState(); showToast(`已加入 ${yr} 年新生命`); renderModeLove(root);
+  });
+  root.querySelectorAll("[data-ml-delc]").forEach(b => b.addEventListener("click", () => {
+    ms.love.children.splice(Number(b.dataset.mlDelc), 1); Sound.click(); saveModeState(); renderModeLove(root);
+  }));
+  root.querySelectorAll("[data-ml-tag]").forEach(b => b.addEventListener("click", () => {
+    ms.love.regretTag = b.dataset.mlTag; Sound.click(); renderModeLove(root);
+  }));
+
+  setModeBottomBar(
+    ms.love.married ? `${ms.love.marriageYear} 結婚・${totalKids} 子` : (totalKids > 0 ? `單身・${totalKids} 子` : "持續單身"),
+    "跳到 2027 看感情結局 →",
+    () => {
+      const res = buildLoveResult();
+      const startYr = ms.love.married ? ms.love.marriageYear : (ms.love.children[0]?.year || getModeMinYear());
+      Sound.confirm();
+      runModeMontage("心動與錯過", startYr, 2027, [
+        { at: 0.00, pill: "抉擇", title: ms.love.regretTag, sub: `${startYr} 年，劇情突然轉彎` },
+        { at: 0.45, pill: "八點檔", title: "爭吵、和解、擁抱與深夜", sub: "這幾年比連續劇還精彩" },
+        { at: 0.86, pill: "2027", title: "鏡頭拉到 2027 年", sub: "看看現在身邊是誰" }
+      ], "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+    }
+  );
+}
+
+function buildLoveResult() {
+  const age2027 = getModeAge2027();
+  const married = ms.love.married;
+  const mYear = ms.love.marriageYear;
+  const mAge = mYear - ms.player.birthYear;
+  const mYears = married ? Math.max(1, 2027 - mYear) : 0;
+  const kids = ms.love.children.reduce((s, c) => s + c.count, 0);
+  const hasTwins = ms.love.children.some(c => c.count >= 2);
+  const tag = ms.love.regretTag || "命運安排";
+
+  let headline = "", heroValue = "", heroSub = "", summary = "";
+  let chapters = [];
+  let regretTitle = "", regretText = "", regretDiff = "";
+  let meters = { free: 50, warm: 50, emo: 50, drama: 70 };
+
+  if (!married && kids === 0) {
+    heroValue = "頂級黃金單身";
+    heroSub = `${age2027} 歲・自由度 100%`;
+    headline = "一個人把日子過成電影，卻在某個下雨夜突然安靜下來";
+    summary = `關鍵轉折是「${tag}」。一路單身到 2027 年的你，存款、行程與沙發全歸自己管，身邊的人都羨慕你的瀟灑；只是偶爾刷到朋友一家四口的合照，還是會愣個三秒。`;
+    chapters = [
+      { title: "高光日常", text: "你在 2027 年住著採光極好的小窩，家裡養了兩隻傲嬌的貓當皇上。週末睡到自然醒、機票想買就買，完全不用跟任何人商量晚餐要吃什麼。" },
+      { title: "誇張插曲", text: `朋友的小孩已經會叫你乾爹乾媽，某次婚禮你一口氣包了三萬六，結果新娘悄悄問你：「欸，當年那個「${tag}」的對象，現在離婚了你要不要聯絡？」整桌瞬間安靜三秒。` },
+      { title: "2027 的深夜", text: "手機通訊錄裡依然留著那個沒改備註的名字。你其實並不後悔一個人走這麼遠，只是偶爾提著超商宵夜回家，開門那一刻會希望玄關多一雙鞋。" }
+    ];
+    regretTitle = "如果當年少一點驕傲，先低頭傳那封訊息⋯";
+    regretText = "單身給了你全世界最高級的自由，代價是所有崩潰、搬家與生病的深夜，都得自己一個人扛完。";
+    regretDiff = "2027 自由度 98% ／ 深夜 emo 指數 78%";
+    meters = { free: 98, warm: 42, emo: 78, drama: 72 };
+  } else if (!married && kids > 0) {
+    heroValue = `孤勇者・${kids} 位孩子`;
+    heroSub = "一個人活成一支軍隊";
+    headline = "沒有婚姻這張紙，你卻把日子演成了最狠的勵志大片";
+    summary = `因為「${tag}」，你選擇獨自迎接並撫養 ${kids} 位孩子。熬過無數個沒人換班的崩潰深夜，2027 年的孩子已經是你人生中最亮的光。`;
+    chapters = [
+      { title: "修羅場日常", text: "你同時兼任司機、廚師、家教、談判專家與超人。別人帶一個娃叫崩潰，你一個人把他們拉拔大，連鄰居看你的眼神都帶著敬畏。" },
+      { title: "誇張轉折", text: "2025 年某天你累到在沙發上秒睡，醒來發現孩子用蠟筆在牆上寫著：「謝謝你沒有放棄我。」那一晚你一邊擦牆壁，一邊哭到把整包衛生紙用完。" }
+    ];
+    regretTitle = "如果當年有人願意並肩站在你身邊⋯";
+    regretText = "你證明了自己一個人也能做到所有事，但夜深人靜時還是會有一點點酸：要是當初能少吃一點苦，該有多好。";
+    regretDiff = `戲劇張力 96% ／ 內心強大指數 100%`;
+    meters = { free: 35, warm: 86, emo: 68, drama: 96 };
+  } else if (married && kids === 0) {
+    heroValue = `結婚 ${mYears} 年・頂客族`;
+    heroSub = "全世界最囂張的兩人世界";
+    headline = "兩個人、沒有小孩，連吵架都像在演浪漫喜劇";
+    summary = `你們在 ${mYear} 年（${mAge} 歲）結婚，一路過著羨煞所有家長的頂客生活。關鍵轉折是「${tag}」，到了 2027 年，你們還在熱戀期跟老夫老妻之間反覆橫跳。`;
+    chapters = [
+      { title: "囂張日常", text: "每年出國三趟，連假不用搶親子飯店，永遠可以挑最安靜的溫泉旅館。最大的吵架主題只有：「今晚吃燒肉還是居酒屋？」" },
+      { title: "誇張八點檔", text: "過年回老家時，親戚第 18 次問「什麼時候生？」你老公／老婆直接把一隻剛領養的柴犬抱上餐桌說：「這是我們家老么，今年剛學會握手。」全場直接笑瘋。" }
+    ];
+    regretTitle = "如果某一年，家裡真的多了一個小聲音⋯";
+    regretText = "你們擁有了最完整的彼此與最奢侈的安靜，但偶爾在公園看到別人家小孩笑到跌倒時，還是會對看一眼，心裡閃過一秒「如果是我們的小孩，會長得像誰？」";
+    regretDiff = `自由度 88% ／ 感情甜度 92%`;
+    meters = { free: 88, warm: 84, emo: 44, drama: 66 };
+  } else if (hasTwins || kids >= 3) {
+    heroValue = `${kids} 個孩子・史詩混戰`;
+    heroSub = `結婚 ${mYears} 年・家裡像演唱會`;
+    headline = "家裡每天像剛發生過小型爆炸，卻也熱鬧到全宇宙都羨慕";
+    summary = `在 ${mYear} 年（${mAge} 歲）結婚後，你們竟然迎來了 ${kids} 位孩子（還包含多胞胎劇情！），關鍵轉折是「${tag}」。到了 2027 年，你已經是朋友圈公認的傳奇爸媽。`;
+    chapters = [
+      { title: "史詩級修羅場", text: "早上出門像帶領一個特戰小隊，光找一隻遺失的左腳襪子就要動員全家。你們曾累到在 IKEA 的展示沙發上直接睡著，被店員溫柔叫醒。" },
+      { title: "誇張八點檔", text: "某次你跟另一半為了誰洗奶瓶吵到差點打包回娘家，結果孩子同時跑過來喊「抱抱！」兩人當場破功笑出來，這就是婚姻最荒謬又最迷人的魔法。" }
+    ];
+    regretTitle = "如果當年少生一個，你們會不會輕鬆很多？";
+    regretText = "一定會。你們原本可以多睡五千個小時、多去十個國家。但看著滿屋子吵鬧的笑聲，你又會偷偷覺得：還好當年沒有退縮。";
+    regretDiff = `熱鬧度 100% ／ 戲劇張力 98%`;
+    meters = { free: 18, warm: 98, emo: 52, drama: 98 };
+  } else if (mAge <= 25) {
+    heroValue = `早婚 ${mYears} 年・${kids} 子`;
+    heroSub = "別人還在夜店，你已在包尿布";
+    headline = "青春直接跳進家庭主線，苦過、吵過，最後居然甜得不像話";
+    summary = `你在 ${mAge} 歲就因「${tag}」早早結婚，一路迎來 ${kids} 位孩子。2027 年的你，當同學剛開始相親焦慮時，你的孩子已經快要會自己背書包了！`;
+    chapters = [
+      { title: "反差劇情", text: "二十幾歲你們曾經窮到兩個人合吃一份便當、為了省冷氣費去超商吹風。如今 2027 年回頭看，那些以為撐不過去的夜晚，反而變成了感情最硬的底盤。" },
+      { title: "誇張名場面", text: "走在路上常常被誤認成孩子的哥哥姊姊！最荒謬的是某次開家長會，老師以為你是來實習的大學生。" }
+    ];
+    regretTitle = "如果當年多留給自己三年單身青春⋯";
+    regretText = "你確實錯過了說走就走的二十歲，但也提前擁有了別人找十年都找不到的篤定。";
+    regretDiff = `熱鬧度 92% ／ 青春反差指數 95%`;
+    meters = { free: 38, warm: 94, emo: 48, drama: 88 };
+  } else {
+    heroValue = `結婚 ${mYears} 年・${kids} 子`;
+    heroSub = mAge >= 35 ? "相見恨晚的黃昏奇蹟" : "剛剛好遇見你的歲月";
+    headline = mAge >= 35 ? "等了半輩子才遇見的人，連晚一點都像命運的禮物" : "柴米油鹽很吵，但轉頭有人在等你的感覺真好";
+    summary = `你在 ${mYear} 年（${mAge} 歲）因「${tag}」步入婚姻，後來迎來 ${kids} 位孩子。走到 2027 年，這段關係經歷過冷戰、崩潰與無數次重新愛上彼此。`;
+    chapters = [
+      { title: "生活切片", text: "你們學會了在彼此最狼狽的時候遞上一杯溫水。雖然浪漫從玫瑰花變成了「順便幫我買一瓶醬油」，但你知道全世界最可靠的後盾就在客廳裡。" },
+      { title: "誇張轉折", text: "某年結婚紀念日你們差點忘記，結果臨時在巷口熱炒店點了四道菜慶祝，沒想到旁邊那桌剛好是當年反對過你們的親戚，最後大家笑著乾了三杯。" }
+    ];
+    regretTitle = "如果當年沒有在那個時間點妥協或轉身⋯";
+    regretText = "感情從來沒有完美劇本，2027 年的你們能坐在一起吃晚飯，本身就是一萬次「幸好沒放手」的奇蹟。";
+    regretDiff = `溫暖指數 92% ／ 戲劇張力 82%`;
+    meters = { free: 46, warm: 92, emo: 42, drama: 82 };
+  }
+
+  return {
+    mode: "love", theme: "love", badge: "感情篇",
+    heroLabel: "2027 感情現況",
+    heroValue, heroSub,
+    heroPositive: true,
+    headline, summary,
+    meters,
+    kpis: [
+      { label: "感情狀態", val: married ? `已婚 ${mYears} 年` : "單身自由", sub: married ? `${mAge} 歲步入婚姻` : `${age2027} 歲` },
+      { label: "孩子數量", val: kids > 0 ? `${kids} 位` : "沒有小孩", sub: hasTwins ? "含多胞胎奇蹟" : (kids > 0 ? "家裡超熱鬧" : "安靜自在") },
+      { label: "戲劇張力", val: `${meters.drama} 分`, sub: meters.drama >= 90 ? "八點檔級" : "電影感十足" },
+      { label: "關鍵轉折", val: tag.slice(0, 6), sub: "當年那一句話" }
+    ],
+    listTitle: "2027 感情劇本（專屬故事）",
+    listRows: chapters.map(ch => ({ name: ch.title, meta: ch.text, rightTop: "", rightSub: "", cls: "" })),
+    regret: { title: regretTitle, text: regretText, diff: regretDiff },
+    shareTag: `${heroValue}｜${tag}`
+  };
+}
+
+/* ==========================================================================
+   共用 2027 結果報告頁（含浮水印、惋惜區、分享圖卡 PNG 產生器）
+   ========================================================================== */
+function renderModeResult(root, res) {
+  if (!res) { ms.screen = "hub"; renderApp(); return; }
+  const age = getModeAge2027();
+  const regDisp = getModeRegionDisplay();
+
+  const metersHtml = res.meters ? `
+    <div class="card stagger-3">
+      <div class="chart-label" style="margin-bottom:10px;"><span>2027 感情劇本指數</span><span class="num">滿分 100</span></div>
+      <div class="dramatic-meter">
+        ${[
+          ["自由度", res.meters.free],
+          ["熱鬧溫暖", res.meters.warm],
+          ["深夜 emo", res.meters.emo],
+          ["戲劇張力", res.meters.drama]
+        ].map(([lbl, val]) => `
+          <div class="dm-row">
+            <span style="font-weight:700;color:#27211C;">${lbl}</span>
+            <div class="dm-track"><div class="dm-fill" style="width:${val}%;"></div></div>
+            <span class="num" style="text-align:right;font-weight:700;color:#7E511E;">${val}</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  ` : "";
+
+  root.innerHTML = `
+    <div class="share-card-frame theme-${res.theme} stagger-1">
+      <div class="share-watermark-bg" aria-hidden="true"></div>
+      <div class="share-watermark-seal">人生如果有如果</div>
+      <div class="share-card-inner">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="archetype-stamp">${escapeHtml(res.badge)} · 2027</span>
+          <span class="text-dim" style="font-size:11.5px;font-weight:600;">${escapeHtml(ms.player.name)} · ${age} 歲 · ${escapeHtml(regDisp)}</span>
+        </div>
+
+        <div class="hero-networth-strip" style="margin-top:14px;">
+          <div style="min-width:0;">
+            <div class="hero-networth-label">${escapeHtml(res.heroLabel)}</div>
+            <div class="hero-networth-val ${res.heroPositive ? "" : "is-neg"}" style="font-size:${res.heroValue.length > 7 ? "25px" : "33px"};">${escapeHtml(res.heroValue)}</div>
+            <div style="font-size:12.5px;font-weight:700;color:${res.heroPositive ? "var(--green)" : "var(--red)"};margin-top:4px;">${escapeHtml(res.heroSub)}</div>
+          </div>
+        </div>
+
+        <div class="hero-quote" style="margin-top:12px;">
+          <div style="font-size:17.5px;font-weight:800;color:#27211C;line-height:1.38;margin-bottom:6px;">${escapeHtml(res.headline)}</div>
+          <div style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','PingFang TC','Noto Sans TC',sans-serif;font-size:13.5px;font-weight:400;line-height:1.72;color:#463C33;">${escapeHtml(res.summary)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid-4 stagger-2">
+      ${res.kpis.map(k => `
+        <div class="kpi-tile">
+          <span class="kpi-tile-label">${escapeHtml(k.label)}</span>
+          <span class="kpi-tile-val ${k.cls || ""}" style="font-size:19px;">${escapeHtml(k.val)}</span>
+          <span class="kpi-tile-sub">${escapeHtml(k.sub)}</span>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="regret-box stagger-2">
+      <div class="regret-kicker">另一個如果⋯</div>
+      <div class="regret-title">${escapeHtml(res.regret.title)}</div>
+      <div class="regret-text">${escapeHtml(res.regret.text)}</div>
+      <div class="regret-diff">${escapeHtml(res.regret.diff)}</div>
+    </div>
+
+    ${metersHtml}
+
+    <div class="card stagger-3">
+      <div class="section-title" style="margin-bottom:10px;"><span>${escapeHtml(res.listTitle)}</span></div>
+      <div class="record-list" style="gap:8px;">
+        ${res.listRows.map(r => `
+          <div class="record-row" style="align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(68,56,44,0.035);border:1px solid rgba(68,56,44,0.07);">
+            <div class="record-left">
+              <div class="record-name" style="margin-bottom:3px;">${escapeHtml(r.name)}</div>
+              <div class="record-meta" style="line-height:1.68;font-size:12.5px;color:#4A4037;">${escapeHtml(r.meta)}</div>
+            </div>
+            ${r.rightTop ? `
+              <div class="record-right num" style="text-align:right;flex-shrink:0;">
+                <div style="font-weight:800;font-size:14px;" class="${r.cls}">${escapeHtml(r.rightTop)}</div>
+                <div style="font-size:11px;font-weight:700;" class="${r.cls}">${escapeHtml(r.rightSub)}</div>
+              </div>
+            ` : ""}
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="report-epitaph stagger-4">
+      人生沒有存檔，也沒有重來鍵；<br/>正因為如此，每一次「如果」才格外令人惋惜。
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:2px;">
+      <button type="button" class="story-cta-btn" id="btn-gen-share-img">
+        <div>
+          <div class="story-cta-title">產生分享圖卡（含浮水印）</div>
+          <div class="story-cta-sub">下載 PNG 或直接分享給朋友一起後悔</div>
+        </div>
+        <span class="story-cta-arrow">↗</span>
+      </button>
+      <button type="button" class="btn btn-gold btn-block" id="btn-copy-share-txt">複製分享文字</button>
+      <button type="button" class="btn btn-primary btn-block" id="btn-replay-mode">再玩一次「${escapeHtml(MODE_META[res.mode].label)}」</button>
+      <button type="button" class="btn btn-ghost btn-block" id="btn-back-to-hub">回到首頁，試試其他「如果」</button>
+    </div>
+  `;
+
+  document.getElementById("btn-gen-share-img").addEventListener("click", () => openShareCardModal(res));
+  document.getElementById("btn-copy-share-txt").addEventListener("click", () => {
+    const txt = [
+      `《人生如果有如果｜${res.badge}》`,
+      `${ms.player.name}（2027 年 ${age} 歲・${regDisp}）`,
+      `${res.heroLabel}：${res.heroValue}（${res.heroSub}）`,
+      `「${res.headline}」`,
+      `${res.regret.title}`,
+      `${res.regret.diff}`,
+      `👉 來玩你的如果：https://lo33.github.io/life-what-if/ #人生如果有如果`
+    ].join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => { Sound.confirm(); showToast("已複製分享文字！"); }).catch(() => showToast("請手動截圖這張帶浮水印的卡片"));
+    } else {
+      showToast("請直接截圖保存這張卡片");
+    }
+  });
+  document.getElementById("btn-replay-mode").addEventListener("click", () => {
+    Sound.confirm();
+    ms.screen = "play";
+    renderApp();
+    window.scrollTo({ top: 0 });
+  });
+  document.getElementById("btn-back-to-hub").addEventListener("click", () => {
+    Sound.click();
+    ms.screen = "hub";
+    renderApp();
+    window.scrollTo({ top: 0 });
+  });
+}
+
+/* ---------- Canvas 2D 高畫質分享圖卡（1080×1350，含浮水印） ---------- */
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 4) {
+  const chars = Array.from(String(text || ""));
+  let line = "", lineIdx = 0;
+  for (let i = 0; i < chars.length; i++) {
+    const test = line + chars[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y + lineIdx * lineHeight);
+      line = chars[i];
+      lineIdx++;
+      if (lineIdx >= maxLines - 1) {
+        const rest = chars.slice(i).join("");
+        let trimmed = rest;
+        while (ctx.measureText(trimmed + "⋯").width > maxWidth && trimmed.length > 0) trimmed = trimmed.slice(0, -1);
+        ctx.fillText(trimmed.length < rest.length ? trimmed + "⋯" : trimmed, x, y + lineIdx * lineHeight);
+        return (lineIdx + 1) * lineHeight;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, y + lineIdx * lineHeight);
+    lineIdx++;
+  }
+  return lineIdx * lineHeight;
+}
+
+function generateShareCanvasDataUrl(res) {
+  const W = 1080, H = 1350;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d");
+
+  const palettes = {
+    invest: ["#FFFDF7", "#F2E6CE", "#A67235", "#27211C"],
+    house:  ["#FFFCFA", "#EEDDD2", "#9A4E36", "#27211C"],
+    major:  ["#F9FBFD", "#DCE4EE", "#374F63", "#1F2A33"],
+    love:   ["#FFF9FB", "#F0DCE2", "#9B3C52", "#2D1E22"]
+  };
+  const [bg1, bg2, accent, ink] = palettes[res.theme] || palettes.invest;
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, bg1);
+  grad.addColorStop(1, bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle diagonal repeating watermark: 人生如果有如果
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate(-Math.PI / 8);
+  ctx.fillStyle = "rgba(45, 36, 28, 0.045)";
+  ctx.font = "700 42px Georgia, serif";
+  ctx.textAlign = "center";
+  for (let gx = -900; gx <= 900; gx += 380) {
+    for (let gy = -1100; gy <= 1100; gy += 190) {
+      ctx.fillText("人生如果有如果", gx, gy);
+    }
+  }
+  ctx.restore();
+
+  // Inner editorial frame
+  ctx.strokeStyle = "rgba(166, 114, 53, 0.36)";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  // Top badge & title
+  ctx.fillStyle = ink;
+  ctx.fillRect(96, 102, 230, 56);
+  ctx.fillStyle = "#F6DFB7";
+  ctx.font = "700 28px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`${res.badge} · 2027`, 211, 140);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgba(45, 36, 28, 0.62)";
+  ctx.font = "600 28px sans-serif";
+  ctx.fillText(`${ms.player.name}・${getModeAge2027()} 歲`, W - 96, 140);
+
+  // Hero metric box
+  ctx.fillStyle = "rgba(255, 253, 249, 0.86)";
+  ctx.fillRect(96, 210, W - 192, 250);
+  ctx.strokeStyle = "rgba(166, 114, 53, 0.28)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(96, 210, W - 192, 250);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(70, 60, 51, 0.72)";
+  ctx.font = "700 28px sans-serif";
+  ctx.fillText(res.heroLabel, 138, 272);
+
+  ctx.fillStyle = accent;
+  ctx.font = "800 84px Georgia, serif";
+  ctx.fillText(res.heroValue, 138, 368);
+
+  ctx.fillStyle = res.heroPositive ? "#2B785C" : "#B04942";
+  ctx.font = "700 32px sans-serif";
+  ctx.fillText(res.heroSub, 138, 424);
+
+  // Headline + summary
+  ctx.fillStyle = ink;
+  ctx.font = "800 44px Georgia, serif";
+  const usedH = wrapCanvasText(ctx, res.headline, 96, 540, W - 192, 62, 2);
+
+  ctx.fillStyle = "rgba(45, 36, 28, 0.82)";
+  ctx.font = "400 32px sans-serif";
+  wrapCanvasText(ctx, res.summary, 96, 565 + usedH + 22, W - 192, 52, 4);
+
+  // Dark regret card
+  ctx.fillStyle = "#26201B";
+  ctx.fillRect(96, 860, W - 192, 310);
+  ctx.strokeStyle = "rgba(201, 148, 79, 0.55)";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(96, 860, W - 192, 310);
+
+  ctx.fillStyle = "#E2B86F";
+  ctx.font = "700 26px sans-serif";
+  ctx.fillText("另一個如果⋯", 136, 918);
+
+  ctx.fillStyle = "#FFF4DF";
+  ctx.font = "700 36px Georgia, serif";
+  const rh = wrapCanvasText(ctx, res.regret.title, 136, 974, W - 272, 50, 2);
+
+  ctx.fillStyle = "rgba(244, 233, 216, 0.86)";
+  ctx.font = "400 28px sans-serif";
+  wrapCanvasText(ctx, res.regret.diff, 136, 992 + rh + 24, W - 272, 44, 2);
+
+  // Footer watermark brand
+  ctx.fillStyle = ink;
+  ctx.font = "700 34px Georgia, serif";
+  ctx.textAlign = "left";
+  ctx.fillText("人生如果有如果", 96, 1255);
+
+  ctx.fillStyle = "rgba(45, 36, 28, 0.58)";
+  ctx.font = "500 24px sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("lo33.github.io/life-what-if", W - 96, 1255);
+
+  return { dataUrl: c.toDataURL("image/png"), canvas: c };
+}
+
+function openShareCardModal(res) {
+  Sound.click();
+  const { dataUrl, canvas } = generateShareCanvasDataUrl(res);
+  document.getElementById("detail-modal-title").textContent = "分享你的人生如果";
+  document.getElementById("detail-modal-sub").textContent = "已嵌入「人生如果有如果」浮水印";
+  document.getElementById("detail-modal-body").innerHTML = `
+    <img src="${dataUrl}" alt="人生如果有如果分享圖卡" class="share-preview-img" />
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+      <button type="button" class="btn btn-primary btn-block" id="btn-share-native">分享給朋友（IG / LINE）</button>
+      <a href="${dataUrl}" download="life-what-if-${res.mode}-2027.png" class="btn btn-gold btn-block" style="text-decoration:none;">下載分享圖卡（PNG）</a>
+      <div class="text-dim" style="font-size:11.5px;text-align:center;">手機也可直接長按圖片儲存相簿</div>
+    </div>
+  `;
+  const nativeBtn = document.getElementById("btn-share-native");
+  if (nativeBtn) {
+    nativeBtn.addEventListener("click", () => {
+      if (canvas.toBlob && navigator.share && navigator.canShare) {
+        canvas.toBlob(blob => {
+          const file = new File([blob], `life-what-if-${res.mode}.png`, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            navigator.share({ title: "人生如果有如果", text: `${res.headline} #人生如果有如果`, files: [file] }).catch(() => {});
+          } else {
+            navigator.share({ title: "人生如果有如果", text: `${res.headline}\nhttps://lo33.github.io/life-what-if/ #人生如果有如果` }).catch(() => {});
+          }
+        }, "image/png");
+      } else {
+        showToast("請點「下載分享圖卡」或長按圖片分享");
+      }
+    });
+  }
+  openModal("modal-detail");
+}
+
+/* ==========================================================================
+   啟動（新四大主題入口）
    ========================================================================== */
 function init() {
-  const bInv = document.getElementById("btn-open-invest");
-  if (bInv) bInv.addEventListener("click", () => openModal("modal-invest"));
-  const bHou = document.getElementById("btn-open-house");
-  if (bHou) bHou.addEventListener("click", () => openModal("modal-house"));
-  const bFam = document.getElementById("btn-open-family");
-  if (bFam) bFam.addEventListener("click", () => openModal("modal-family"));
+  const saved = loadModeState();
+  if (saved) {
+    ms.player = saved.player || ms.player;
+  }
   document.getElementById("btn-audio-toggle").addEventListener("click", () => {
     Sound.enabled = !Sound.enabled;
     if (Sound.enabled) {
@@ -6794,14 +8641,11 @@ function init() {
     } else {
       Sound.stopBGM();
     }
-    updateTopbar();
+    updateModeTopbar();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      Sound.stopBGM();
-    } else if (Sound.enabled && state.stage >= 1) {
-      Sound.startBGM();
-    }
+    if (document.hidden) Sound.stopBGM();
+    else if (Sound.enabled && ms.screen !== "hub") Sound.startBGM();
   });
   document.querySelectorAll("[data-close-modal]").forEach(b => {
     b.addEventListener("click", () => closeModal(b.dataset.closeModal));
@@ -6812,7 +8656,7 @@ function init() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach(bd => closeModal(bd.id));
   });
-  render();
+  renderApp();
 }
 init();
 </script>
