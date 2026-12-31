@@ -2564,21 +2564,21 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: calc(100svh - 166px);
-  padding: 20px 18px 16px;
-  border-radius: 24px;
+  min-height: calc(100svh - 210px);
+  padding: 15px 15px 13px;
+  border-radius: 22px;
   overflow: hidden;
   border: 1px solid rgba(166, 114, 53, 0.30);
-  box-shadow: 0 20px 46px rgba(32, 24, 16, 0.16), inset 0 0 0 6px rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 46px rgba(32, 24, 16, 0.16), inset 0 0 0 5px rgba(255, 255, 255, 0.06);
   background: linear-gradient(162deg, #FFFDF7 0%, #F2E6D2 100%);
   color: #27211C;
-  gap: 12px;
+  gap: 8px;
 }
 .poster-full::before {
   content: "";
   position: absolute;
-  inset: 9px;
-  border-radius: 17px;
+  inset: 8px;
+  border-radius: 16px;
   border: 1px solid rgba(166, 114, 53, 0.24);
   pointer-events: none;
   z-index: 1;
@@ -2590,7 +2590,7 @@
   flex-direction: column;
   flex: 1;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 .poster-masthead {
   display: flex;
@@ -2773,7 +2773,13 @@
 }
 .poster-full.poster-melancholy .poster-story-btn { border-left-color: #9AB2CC; }
 .poster-full.poster-melancholy .poster-hero-num { color: #DCE7F5; }
-.poster-full.poster-melancholy .poster-hero-sub { color: #BBD0E6; }
+.poster-full.poster-melancholy .poster-hero-sub { color: #C6D8EC; }
+.poster-full.poster-melancholy .poster-kpi-lbl,
+.poster-full.poster-melancholy .poster-kpi-sub { color: #CFDDF0; opacity: 0.86; }
+.poster-full.poster-tycoon .poster-kpi-lbl,
+.poster-full.poster-tycoon .poster-kpi-sub { color: #F5E0B2; opacity: 0.84; }
+.poster-full.poster-elite .poster-kpi-lbl,
+.poster-full.poster-elite .poster-kpi-sub { color: #E4D7C0; opacity: 0.84; }
 
 .poster-full.poster-elite {
   background: radial-gradient(circle at 84% 12%, rgba(212, 178, 118, 0.28) 0%, transparent 48%), linear-gradient(162deg, #1E2938 0%, #101620 100%);
@@ -8238,13 +8244,17 @@ function renderModeInvest(root) {
             </div>
           `).join("")}
         </div>
-      ` : `<div class="empty">也可以直接按下方按鈕，用目前選擇的「${buyYear} 年 ${escapeHtml(active.name)} ${fmtMoney(ms.invest.amount || 30)}」計算</div>`}
+      ` : `<div class="empty" id="mi-quick-hint">也可以直接按下方按鈕，用目前選擇的「${buyYear} 年 ${escapeHtml(active.name)} ${fmtMoney(ms.invest.amount || 30)}」計算</div>`}
     </div>
   `;
 
   document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
   document.getElementById("mi-year").addEventListener("change", (e) => { Sound.click(); ms.invest.buyYear = Number(e.target.value); renderModeInvest(root); });
-  document.getElementById("mi-amt").addEventListener("input", (e) => { ms.invest.amount = Math.max(1, Number(e.target.value) || 1); });
+  document.getElementById("mi-amt").addEventListener("input", (e) => {
+    ms.invest.amount = Math.max(1, Number(e.target.value) || 1);
+    const hint = document.getElementById("mi-quick-hint");
+    if (hint) hint.textContent = `也可以直接按下方按鈕，用目前選擇的「${buyYear} 年 ${active.name} ${fmtMoney(ms.invest.amount)}」計算`;
+  });
   root.querySelectorAll("[data-mi-asset]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.invest.assetId = b.dataset.miAsset; renderModeInvest(root); }));
   root.querySelectorAll("[data-inv-preset]").forEach(b => b.addEventListener("click", () => {
     const [aid, yr, amt] = b.dataset.invPreset.split(",");
@@ -9518,7 +9528,7 @@ function renderModeLove(root) {
           </div>
           <div class="field">
             <label for="ml-note">對象（選填）</label>
-            <input id="ml-note" type="text" class="input" maxlength="14" placeholder="例如：初戀、班對" value="${escapeHtml(l.partnerNote || "")}" />
+            <input id="ml-note" type="text" class="input" maxlength="14" placeholder="初戀、班對⋯" value="${escapeHtml(l.partnerNote || "")}" />
           </div>
         </div>
 
@@ -9790,7 +9800,7 @@ function buildLoveResult() {
     headline = mAge <= 25
       ? `${scen.short}後直接跳進家庭主線，居然甜得不像話`
       : `${scen.short}，成了你這輩子最不後悔的衝動`;
-    summary = `${l.eventYear} 年的「${scen.label}」讓你們跟 ${partnerName} 緊緊扣在一起。${mYear} 年（${mAge} 歲）結婚、迎來 ${kids} 位孩子，2027 年轉頭就有人在客廳等你回家。`;
+    summary = `${l.eventYear} 年的「${scen.label}」讓你們跟${partnerName}緊緊扣在一起。${mYear} 年（${mAge} 歲）結婚、迎來 ${kids} 位孩子，2027 年轉頭就有人在客廳等你回家。`;
     chapters = [
       { title: "改變命運的一秒", text: scen.hook },
       { title: "2027 專屬彩蛋", text: `${scenTwist} 浪漫從玫瑰花變成了「下班順便買一瓶醬油」，但你知道全世界最安心的擁抱就在家裡。` },
@@ -10161,32 +10171,32 @@ function generateShareCanvasDataUrl(res) {
 
   ctx.fillStyle = res.heroPositive ? T.accent : "#E07A72";
   const hvLen = Array.from(String(res.heroValue || "")).length;
-  ctx.font = `800 ${hvLen > 10 ? 58 : (hvLen > 7 ? 68 : 86)}px Georgia, serif`;
-  ctx.fillText(res.heroValue, 138, 366);
+  ctx.font = `800 ${hvLen > 10 ? 54 : (hvLen > 7 ? 66 : 82)}px Georgia, serif`;
+  ctx.fillText(res.heroValue, 138, 364, W - 268);
 
   ctx.fillStyle = res.heroPositive ? T.sub : "#E58B83";
-  ctx.font = "700 31px sans-serif";
-  ctx.fillText(res.heroSub, 138, 424);
+  ctx.font = "700 29px sans-serif";
+  ctx.fillText(res.heroSub, 138, 422, W - 268);
 
-  // Headline + summary
+  // Headline + summary (safe clearance above regret box even at 2+4 lines)
   ctx.fillStyle = T.ink;
-  ctx.font = "800 44px Georgia, serif";
-  const usedH = wrapCanvasText(ctx, res.headline, 96, 540, W - 192, 62, 2);
+  ctx.font = "800 40px Georgia, serif";
+  const usedH = wrapCanvasText(ctx, res.headline, 96, 530, W - 192, 54, 2);
 
   ctx.fillStyle = T.muted;
-  ctx.font = "400 31px sans-serif";
-  wrapCanvasText(ctx, res.summary, 96, 565 + usedH + 22, W - 192, 52, 4);
+  ctx.font = "400 28px sans-serif";
+  wrapCanvasText(ctx, res.summary, 96, 538 + usedH + 22, W - 192, 46, 4);
 
   // Regret highlight card
   ctx.fillStyle = T.regBg;
-  ctx.fillRect(96, 860, W - 192, 305);
+  ctx.fillRect(96, 870, W - 192, 295);
   ctx.strokeStyle = T.regBorder;
   ctx.lineWidth = 2.5;
-  ctx.strokeRect(96, 860, W - 192, 305);
+  ctx.strokeRect(96, 870, W - 192, 295);
 
   ctx.fillStyle = "#E2B86F";
   ctx.font = "700 26px sans-serif";
-  ctx.fillText("另一個如果⋯", 136, 918);
+  ctx.fillText("另一個如果⋯", 136, 926);
 
   ctx.fillStyle = "#FFF4DF";
   ctx.font = "700 36px Georgia, serif";
