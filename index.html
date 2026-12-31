@@ -7969,14 +7969,40 @@ function buildInvestResult() {
     if (!bestAlt || v > bestAlt.v27) bestAlt = { name: a.name, v27: v, buyYear: best.buyYear };
   });
 
+  const age2027 = getModeAge2027();
+  const regDisp = (ms.player.region === "其他地區" && ms.player.customRegion) ? ms.player.customRegion : ms.player.region;
+  const bestId = best.assetId || "";
+  const isCrypto = ["btc", "eth", "doge", "sol"].includes(bestId) || /比特|以太|幣|crypto/i.test(best.name);
+  const isAiChip = ["nvda", "tsmc", "amd", "avgo", "msft", "googl", "meta"].includes(bestId) || /輝達|台積|微軟|AI/i.test(best.name);
+  const isEtf = ["0050", "etf0050", "spy", "qqq", "vt", "vti", "0056", "00878"].includes(bestId) || /0050|ETF|指數|S&P|QQQ/i.test(best.name);
+  const holdYrs = Math.max(1, 2027 - best.buyYear);
+
   let headline = "";
-  if (totalVal >= 10000000) headline = "早知道當年，把壓歲錢也全押下去";
-  else if (totalVal >= 500000) headline = "一念之間，原本你可以直接財富自由";
+  if (totalVal >= 10000000) headline = isCrypto ? "当年那把私鑰，讓你直接從地球登出社畜模式" : "早知道當年，把壓歲錢也全押下去";
+  else if (totalVal >= 500000) headline = isAiChip ? "一張時代門票，替你省下了三輩子的上班時間" : "一念之間，原本你可以直接財富自由";
   else if (totalVal >= 10000) headline = "那筆本金，後來成了這輩子最遠的距離";
-  else if (totalGain > totalCost * 3) headline = "這一筆押注，差一點改寫你的人生階級";
-  else if (totalGain > totalCost) headline = "時間給了回報，可惜當年我們都沒敢押大";
+  else if (totalGain > totalCost * 3) headline = isCrypto ? "熬過三次腰斬不賣的人，2027 年終於輪到你笑" : "這一筆押注，差一點改寫你的人生階級";
+  else if (totalGain > totalCost) headline = isEtf ? "你沒有賭贏運氣，但你穩穩贏過了九成焦慮" : "時間給了回報，可惜當年我們都沒敢押大";
   else if (totalGain >= 0) headline = "穩穩賺到了平均，卻錯過了暴富的那班車";
-  else headline = "不是每次重來都能贏，但這次痛得很清醒";
+  else headline = holdYrs <= 2 ? "剛進場就撞上震盪，這堂學費付得夠真實" : "不是每次重來都能贏，但這次痛得很清醒";
+  // fix any simplified char typo safety
+  headline = headline.replace("当年", "當年");
+
+  const sceneText = totalGain < 0
+    ? (isCrypto
+      ? `2027 年的手機裡還留著那個跌了又跌的錢包，你在 ${regDisp} 喝著超商美式苦笑：原來最貴的不是買高，而是以為「這次不一樣」。`
+      : `到了 2027 年，你偶爾還是會點開「${best.name}」的 K 線圖，像看一段沒走好的舊戀情——帳面少掉的 ${fmtMoney(Math.abs(totalGain))}，教會你敬畏市場。`)
+    : (totalVal >= 10000
+      ? (isCrypto
+        ? `${age2027} 歲的你把硬體錢包鎖進保險箱，早上在咖啡廳不用看鬧鐘；偶爾回 ${regDisp} 吃飯，朋友總愛問：「當年你怎麼真的抱得住？」`
+        : `${age2027} 歲的你已經不太需要為了調薪兩千元生氣。${holdYrs} 年的耐心換來的不是炫耀，而是 2027 年隨時能對老闆說「不」的底氣。`)
+      : (isAiChip
+        ? `每次新聞播報 AI 與晶片創高，你在 ${regDisp} 的手機就會安靜跳出綠字。雖然還沒退休，但你知道自己早就站在了這十年的主浪上。`
+        : (isEtf
+          ? `你沒天天盯盤、也沒熬夜猜明牌。${holdYrs} 年下來，這筆「${best.name}」安安靜靜替你在 ${regDisp} 存下了一筆讓人睡得著的底氣。`
+          : (items.length >= 2
+            ? `同時布局 ${items.length} 筆標的，讓你在 2022 崩盤夜與 2025 震盪中都還站得穩。2027 年的你，比起暴富更懂得怎麼留在場上。`
+            : `${best.buyYear} 年隨手押下的「${best.name}」，在 2027 年變成了一段每次聚餐都能講五分鐘的傳奇——唯一可惜的是，當年怎麼只買了 ${fmtMoney(best.amount)}。`))));
 
   const summary = items.length > 1
     ? `你在 ${best.buyYear} 年起布局「${best.name}」等共 ${items.length} 筆（總本金 ${fmtMoney(totalCost)}），抱到 2027 年變成 ${fmtMoney(totalVal)}，總損益 ${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%）。`
@@ -8016,16 +8042,19 @@ function buildInvestResult() {
       { label: "投入本金", val: fmtMoney(totalCost), sub: `${items.length} 筆交易` },
       { label: "總損益", val: `${totalGain >= 0 ? "+" : ""}${fmtMoney(totalGain)}`, sub: `${fmtSigned(totalPct, 0)}%`, cls: totalGain >= 0 ? "text-green" : "text-red" },
       { label: "最強標的", val: best.name.replace(/ \(.*\)/, ""), sub: `${best.mult.toFixed(1)} 倍` },
-      { label: "進場年份", val: `${best.buyYear} 年`, sub: `持有 ${2027 - best.buyYear} 年` }
+      { label: "進場年份", val: `${best.buyYear} 年`, sub: `持有 ${holdYrs} 年` }
     ],
-    listTitle: "各筆投資成績單（2027）",
-    listRows: items.map((it, idx) => ({
-      name: `${idx === 0 && it.gain > 0 ? "★ " : ""}${it.name}`,
-      meta: `${it.buyYear} 年買進・本金 ${fmtMoney(it.amount)} → ${fmtMoney(it.v27)}`,
-      rightTop: `${it.gain >= 0 ? "+" : ""}${fmtMoney(it.gain)}`,
-      rightSub: `${fmtSigned(it.pct, 0)}%`,
-      cls: it.gain >= 0 ? "text-green" : "text-red"
-    })),
+    listTitle: "各筆投資成績單與 2027 切片",
+    listRows: [
+      ...items.map((it, idx) => ({
+        name: `${idx === 0 && it.gain > 0 ? "★ " : ""}${it.name}`,
+        meta: `${it.buyYear} 年買進・本金 ${fmtMoney(it.amount)} → ${fmtMoney(it.v27)}`,
+        rightTop: `${it.gain >= 0 ? "+" : ""}${fmtMoney(it.gain)}`,
+        rightSub: `${fmtSigned(it.pct, 0)}%`,
+        cls: it.gain >= 0 ? "text-green" : "text-red"
+      })),
+      { name: "2027 生活切片", meta: sceneText, rightTop: `${age2027} 歲`, rightSub: "平行人生", cls: "" }
+    ],
     regret: { title: regretTitle, text: regretText, diff: regretDiff },
     shareTag: `${best.buyYear} ${best.name} → ${fmtMoney(totalVal)}`
   };
@@ -8257,10 +8286,29 @@ function buildHouseResult() {
   else if (totalGain >= 800 || items.length >= 2) { posterTheme = "poster-estate"; posterRank = "置產贏家"; }
   else if (totalGain < 0) { posterTheme = "poster-melancholy"; posterRank = "追高嘆息"; }
 
+  const regDisp = (ms.player.region === "其他地區" && ms.player.customRegion) ? ms.player.customRegion : ms.player.region;
+  const inHometown = best.district && regDisp && best.district.includes(regDisp.slice(0, 2));
+  const profileScenes = {
+    tech_park: `2027 年的上班尖峰依然塞車，但每次經過科學園區交流道，看著窗外新蓋好的總部與高樓，你會慶幸自己在房價起飛前先拿了「${best.district}」的門牌。`,
+    core_tp: `下樓轉角就是捷運、咖啡店與老字號餐廳。2027 年管理費跟裝潢費都不便宜，但當朋友羨慕你住在「${best.district}」，你知道這份地段稀缺性無可取代。`,
+    redevelop: `當年只有工地圍籬和空地的重劃區，到了 2027 年已經開滿連鎖超市與雙語幼兒園。每次晚上散步回「${best.district}」，都像見證一座城市親手長大。`,
+    metro_ring: `沒有最誇張的題材炒作，卻有每天少通勤四十分鐘的實感。2027 年住在「${best.district}」，你把時間省給了早餐、運動與準時回家。`,
+    south_core: `同樣的預算換到了寬敞客廳與好採光。2027 年的週末在「${best.district}」慢悠悠喝茶曬太陽，生活質感比數字更讓人捨不得搬走。`,
+    east_resort: `窗外就是海風與山色，連加班都少了幾分壓迫感。2027 年的「${best.district}」也許沒讓你暴富，卻把多數人退休才敢奢望的日子提前兌現了。`,
+    steady_town: `早餐店阿姨還記得你愛喝微糖，巷口鄰居見面會點頭。2027 年的「${best.district}」漲幅也許溫和，但那份踏實的人情味沒有開價。`
+  };
+  let houseScene = profileScenes[best.profile] || profileScenes.steady_town;
+  if (items.length >= 2) {
+    houseScene += ` 手上握有 ${items.length} 戶的你，每月除了繳房貸，還多了「看租客訊息」這項甜蜜的煩惱。`;
+  } else if (inHometown) {
+    houseScene += ` 更難得的是，這間房子就在你出生的 ${regDisp}——長大後終於在熟悉的土地上擁有自己的座標。`;
+  }
+
   let headline = "";
-  if (totalGain >= 2000) headline = "當年咬牙簽下的那一筆，後來替你贏了一整個世代";
-  else if (totalGain >= 800) headline = "一間房子，默默替你多賺了十年年薪";
-  else if (totalGain > 0) headline = "漲幅也許不是最狂，但你至少擁有一盞等你的燈";
+  if (items.length >= 2 && totalGain >= 1000) headline = `當年以為只買一間自住，結果 2027 年你成了親友眼中的包租公`;
+  else if (totalGain >= 2000) headline = best.profile === "tech_park" ? "踩中科技園區爆發浪頭，一間房子贏了一整個世代" : "當年咬牙簽下的那一筆，後來替你贏了一整個世代";
+  else if (totalGain >= 800) headline = inHometown ? `回到 ${regDisp} 買下那盞燈，還默默替你多賺了十年年薪` : "一間房子，默默替你多賺了十年年薪";
+  else if (totalGain > 0) headline = best.profile === "east_resort" ? "賺的不只是房價差額，還有把風景住進日常的勇氣" : "漲幅也許不是最狂，但你至少擁有一盞等你的燈";
   else headline = "房價有高有低，只是進場的時機太靠近山頂";
 
   const summary = `你在 ${best.buyYear} 年以 ${fmtMoney(best.totalPrice)}（約 ${best.unitPrice} 萬/坪）購入「${best.district} ${best.typeName}」${items.length > 1 ? `等共 ${items.length} 戶` : ""}，到了 2027 年預估總市值 ${fmtMoney(totalV27)}（單價約 ${best.unit27} 萬/坪），帳面 ${totalGain >= 0 ? "增值 +" : "差額 "}${fmtMoney(totalGain)}（${fmtSigned(totalPct, 0)}%・年化 ${best.cagr.toFixed(1)}%）。`;
@@ -8300,14 +8348,17 @@ function buildHouseResult() {
       { label: "房屋淨值", val: fmtMoney(totalEquity), sub: "扣除剩餘房貸" },
       { label: "2027 單價", val: `${best.unit27} 萬`, sub: `年化 ${best.cagr.toFixed(1)}%` }
     ],
-    listTitle: "各戶 2027 房價明細（含區域週期）",
-    listRows: items.map(p => ({
-      name: `${p.district} ${p.typeName}`,
-      meta: `${p.buyYear} 年 ${p.unitPrice} 萬/坪（${fmtMoney(p.totalPrice)}）→ 2027 ${p.unit27} 萬/坪（${fmtMoney(p.v27)}），剩餘房貸 ${fmtMoney(p.remLoan)}，淨值 ${fmtMoney(p.equity)}（未扣交易/裝潢約 ${fmtMoney(p.txCost)}）`,
-      rightTop: `${p.gain >= 0 ? "+" : ""}${fmtMoney(p.gain)}`,
-      rightSub: `${fmtSigned(p.pct, 0)}%`,
-      cls: p.gain >= 0 ? "text-green" : "text-red"
-    })),
+    listTitle: "各戶 2027 房價與居住切片",
+    listRows: [
+      ...items.map(p => ({
+        name: `${p.district} ${p.typeName}`,
+        meta: `${p.buyYear} 年 ${p.unitPrice} 萬/坪（${fmtMoney(p.totalPrice)}）→ 2027 ${p.unit27} 萬/坪（${fmtMoney(p.v27)}），剩餘房貸 ${fmtMoney(p.remLoan)}，淨值 ${fmtMoney(p.equity)}（未扣交易/裝潢約 ${fmtMoney(p.txCost)}）`,
+        rightTop: `${p.gain >= 0 ? "+" : ""}${fmtMoney(p.gain)}`,
+        rightSub: `${fmtSigned(p.pct, 0)}%`,
+        cls: p.gain >= 0 ? "text-green" : "text-red"
+      })),
+      { name: "2027 居住日常", meta: houseScene, rightTop: inHometown ? "返鄉" : `${items.length} 戶`, rightSub: "生活感", cls: "" }
+    ],
     regret: { title: regretTitle, text: regretText, diff: regretDiff },
     shareTag: `${best.buyYear} ${best.district} → ${fmtMoney(totalV27)}`
   };
@@ -8597,6 +8648,45 @@ function buildMajorResult() {
               : (sector === "營建與工程" ? "缺工但辛苦"
                 : (sector === "生技與農食" ? "穩定偏勞" : "劇烈洗牌")))))));
 
+  const regDisp = (ms.player.region === "其他地區" && ms.player.customRegion) ? ms.player.customRegion : ms.player.region;
+  const age2027 = getModeAge2027();
+  const stageWord = workYears <= 3 ? "還在摸索節奏的新手期" : (workYears <= 8 ? "扛著關鍵專案的中堅期" : "已經開始帶人、也更懂取捨的資深期");
+  let dailyScene = "";
+  if (["cs", "ee", "el"].includes(fid)) {
+    dailyScene = isAbroad
+      ? `清晨被美西與台灣跨時區的訊息叫醒，桌上放著第二杯冰美式。${age2027} 歲的你已經領到令人羨慕的股權，但每次回 ${regDisp}，爸媽最先問的還是「最近有睡飽嗎？」`
+      : `早上十點進公司開站會，晚上九點順手看了一眼股票和分紅試算。身處 ${stageWord} 的你，錢包越來越厚，髮際線與肩頸也替你記下了這 ${workYears} 年。`;
+  } else if (fid === "bio") {
+    dailyScene = `星期六下午，同學在 IG 發出國打卡照，你卻戴著實驗手套回實驗室換培養基、確認細胞狀態。${stageWord}裡，那份耐心沒能換成爆賺，卻是外行人永遠不懂的堅持。`;
+  } else if (fid === "nurs") {
+    dailyScene = `凌晨三點大夜交班完，你在醫院樓下買了杯溫拿鐵，看著還沒亮的天空喘口氣。${stageWord}的你扛著病房裡最真實的生老病死，只希望下個月能多排到兩天連休。`;
+  } else if (fid === "pharm") {
+    dailyScene = `櫃檯前排滿了領處方箋的人，你熟練核對完每一張藥袋，偶爾也想著「要不要存夠錢自己開一間社區藥局？」日子穩定，只是少了點大起大落的驚喜。`;
+  } else if (fid === "med" || fid === "dent") {
+    dailyScene = fid === "dent"
+      ? `最後一位病患離開診療室已經晚上九點半。你卸下放大鏡，看著預約表一路排到下個月，手腕隱隱作痛，但戶頭數字也讓人無比踏實。`
+      : `值班室的鬧鐘響了第三遍，你瞇了兩小時又披上白袍走向急診。${age2027} 歲的你早就習慣扛住全家的期待，只是很少有人問你累不累。`;
+  } else if (fid === "law") {
+    dailyScene = `合約紅線改到第十七版，窗外城市已經安靜下來。撐過當年國考與案量地獄後，2027 年的你說話很有份量，連親友簽租約都要先拍照問你意見。`;
+  } else if (fid === "comm") {
+    dailyScene = `截稿倒數十分鐘，你盯著後台跳動的點閱數，一邊用 AI 順稿、一邊煩惱演算法又改規則。${stageWord}的你依然對故事有熱情，只是學會了不再把全部睡眠交給熱點。`;
+  } else if (fid === "edu") {
+    dailyScene = `晚上九點半家長群組又跳出一則長訊息，你先深呼吸十秒再打完溫柔回覆。粉筆灰換成了電子白板，教室裡偶爾一句「老師謝謝」，仍是你撐下來的理由。`;
+  } else if (["fin", "acc", "ba", "eco", "im"].includes(fid)) {
+    dailyScene = `會議室的白板寫滿 KPI 與營收預估，你比誰都看得懂景氣循環與資產配置。2027 年的你一邊幫公司算利潤，一邊也默默替自己存下一張退休門票。`;
+  } else if (["me", "che", "mse", "ce"].includes(fid)) {
+    dailyScene = fid === "ce"
+      ? `安全帽戴了一整天，鞋邊沾著工地的灰。看著原本的空地一層層長成大樓，你對這份辛苦有點怨言，也有點藏不住的驕傲。`
+      : `產線一響，電話就來了。你穿著無塵衣或駐廠夾克撐過了 ${workYears} 年的良率與交期，每次看到成品上市，心裡還是會默默說一句「那是我調出來的」。`;
+  } else if (["des", "mm", "arch"].includes(fid)) {
+    dailyScene = `螢幕開著第六個修改檔，客戶說「再更有質感一點、預算先不加」。但當你走過街角看見自己做的空間或作品，心裡還是會偷偷亮起來。`;
+  } else {
+    dailyScene = `通勤捷運上你默默讀完兩章書，下班前又滑了一下 ${regDisp} 與台北的租屋行情。這 ${workYears} 年教會你柔軟與共感，雖然薪水漲得慢，但你看世界的角度比誰都深。`;
+  }
+  if (switched) {
+    dailyScene += ` 當初跨出本科轉念「${gMajor.name.replace(/（\d+年）/, "")}所」的那個大膽轉彎，成了你 2027 年履歷上最關鍵的轉折點。`;
+  }
+
   return {
     mode: "major", theme: "major", posterTheme, posterRank, badge: "科系篇",
     heroLabel: "2027 預估年薪",
@@ -8610,10 +8700,11 @@ function buildMajorResult() {
       { label: "學歷路徑", val: hasGrad ? (isAbroad ? "海歸碩士" : "國內碩士") : "學士直入", sub: switched ? "跨領域轉彎" : "本科深耕" },
       { label: "產業溫度", val: sectorTemp, sub: `${gradEndYear} 年入職` }
     ],
-    listTitle: "真實時代浪潮解析",
+    listTitle: "真實時代浪潮與 2027 日常",
     listRows: [
       { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
-      { name: "產業變遷", meta: waveNote, rightTop: "2027", rightSub: "現況", cls: "" }
+      { name: "產業變遷", meta: waveNote, rightTop: "2027", rightSub: "現況", cls: "" },
+      { name: "2027 一天日常", meta: dailyScene, rightTop: `${age2027} 歲`, rightSub: switched ? "跨界" : "本科", cls: "" }
     ],
     regret: {
       title: "如果當年志願卡重填一次⋯",
@@ -8836,6 +8927,23 @@ function buildLoveResult() {
   let regretTitle = "", regretText = "", regretDiff = "";
   let meters = { free: 50, warm: 80, emo: 45, drama: 80 };
 
+  const scenTwists = {
+    confess:     "當年那封差點沒送出去的告白，到 2027 年依然是被好友拿來講到爛的傳說——原來青春最值錢的從來不是勝率，而是敢先開口。",
+    no_breakup:  "你們把當年那句「算了」吞了回去，結果換來整整多年的磨合。2027 年再吵架時，兩人只要說出那年淋雨的街口，就能笑著休戰。",
+    win_back:    "那張連夜衝出去的高鐵票，後來被你們貼在冰箱門上。每次朋友問感情怎麼走這麼久，你都笑說：「我臉皮夠厚，跑回來的。」",
+    no_miss:     "到 2027 年你們還是常開玩笑：如果那天公車沒等那三秒，現在這張餐桌對面坐著的會是誰？這就是命運最毛骨悚然的浪漫。",
+    brave_love:  "就算當初全世界都笑你傻，你還是把自己徹底交出去愛了一次。2027 年回頭看，那份笨拙的勇敢比任何體面的計較都閃亮。",
+    family_no:   "當年吵到翻桌的飯局，到了 2027 年居然變成最愛互相夾菜的團圓夜。長輩嘴上不認輸，心裡早就偷偷承認你看人的眼光。",
+    yes_propose: "戒指盒打開那一秒的「我願意」，成了往後所有人生選擇的起點。2027 年翻開婚紗相簿，連眼角的細紋都像蓋上的勳章。",
+    first_love:  "深夜三點那句「最近好嗎？」，把繞了一大圈的兩個人重新接回同一條線。2027 年的朋友都說你們根本是現實版偶像劇重播。",
+    no_situ:     "當年你狠下心封鎖那個曖昧對象，從此再也不用猜對方幾點回訊息。2027 年回頭看，那次斷捨離是對自己最溫柔的一記耳光。",
+    let_go:      "刪掉最後一張舊合照的那晚你哭了很久，但沒想到清空房間後，真的走進來一個不需要你委屈求全的人。",
+    move_city:   "拖著行李箱搬去陌生城市的第一個月，你在超商哭過兩次。到了 2027 年，你已經背得出那座城市每條捷徑，還有他愛吃的那家麵攤。",
+    no_pride:    "學會先說「我想你、我其實很害怕」以後，你們終於不再用冷戰消耗彼此。2027 年最大的奢侈，是可以放心在另一個人面前軟弱。"
+  };
+  const scenTwist = scenTwists[scen.id] || scen.hook;
+  const yearsSinceEvent = Math.max(1, 2027 - (l.eventYear || 2018));
+
   if (!married && !maybeMarry && kids === 0) {
     posterTheme = "poster-melancholy";
     posterRank = "瀟灑獨行";
@@ -8845,8 +8953,8 @@ function buildLoveResult() {
     summary = `${l.eventYear} 年那句「${scen.label}」讓你們像煙火一樣亮過一季，最後你選擇不婚也不生。2027 年的你瀟灑得讓朋友嫉妒，只有下雨的深夜，會突然想起當年沒有抓住的手。`;
     chapters = [
       { title: "轉折名場面", text: `${scen.hook} 只是故事最後沒有走進禮堂，你們各自成為更好的大人，偶爾在社群按讚，卻再也沒有私訊過。` },
-      { title: "2027 高光日常", text: "家裡兩隻貓把你當奴才，存款和週末行程全部自己說了算。今年朋友婚禮你又包了紅包，轉頭就訂了一張飛東京的機票。" },
-      { title: "午夜 emo 時刻", text: `通訊錄裡 ${partnerName} 的名字一直沒改。你不後悔自由，只是偶爾提著宵夜開門那一秒，會希望屋子裡有另一盞燈為你亮著。` }
+      { title: "2027 高光日常", text: `家裡兩隻貓把你當奴才，存款和週末行程全部自己說了算。距離那年已經過了 ${yearsSinceEvent} 年，今年朋友婚禮你又包了紅包，轉頭就訂了一張飛東京的機票。` },
+      { title: "平行線餘溫", text: `${scenTwist} 通訊錄裡 ${partnerName} 的名字一直沒改，你不後悔自由，只是偶爾提著宵夜開門那一秒，會希望屋子裡有另一盞燈為你亮著。` }
     ];
     regretTitle = "如果當年再勇敢一點，沒有停在「不婚」這一步⋯";
     regretText = "單身給了你無可取代的自由，代價是所有崩潰、搬家與生病的深夜，都得自己一個人扛。";
@@ -8857,12 +8965,12 @@ function buildLoveResult() {
     posterRank = "孤勇傳奇";
     heroValue = `不婚育兒・${kids} 位孩子`;
     heroSub = "一個人活成一支軍隊";
-    headline = "沒有那張結婚證書，你卻把日子演成了最狠的電影";
+    headline = `${scen.short}，最後你一個人把日子演成了最狠的電影`;
     summary = `${l.eventYear} 年的「${scen.label}」改變了你的命運。你選擇不走傳統婚姻，卻親手迎來 ${kids} 位孩子。2027 年回頭看，家裡吵得像戰場，卻也亮得像星星。`;
     chapters = [
       { title: "當年那一幕", text: scen.hook },
       { title: "史詩級修羅場", text: "別人帶一個娃叫崩潰，你一個人兼任司機、廚師、家教與心理師，連隔壁鄰居看到你都想敬禮。" },
-      { title: "2027 最催淚畫面", text: "某天你累到在沙發上睡著，醒來發現孩子默默幫你蓋好毯子。那一晚你哭到把衛生紙抽了半包。" }
+      { title: "2027 最催淚畫面", text: `${scenTwist} 某天你累到在沙發上睡著，醒來發現孩子默默幫你蓋好毯子，那一晚你哭到把衛生紙抽了半包。` }
     ];
     regretTitle = "如果當年有人願意並肩站在你身邊⋯";
     regretText = "你證明了自己一個人也能做到一切，但心底偶爾還是會酸一下：要是當初能少吃一點苦，該有多好。";
@@ -8873,11 +8981,11 @@ function buildLoveResult() {
     posterRank = "靈魂伴侶";
     heroValue = "順其自然・浪漫長跑";
     heroSub = "沒有婚約綁住的兩顆心";
-    headline = "不急著蓋章，但 2027 年的彼此依然是最懂對方的人";
+    headline = `${scen.short} ${yearsSinceEvent} 年後，彼此依然是最懂對方的人`;
     summary = `${l.eventYear} 年「${scen.label}」之後，你們決定不把愛鎖在婚禮儀式裡。到了 2027 年，朋友離婚又復合了好幾輪，你們卻依然牽著手去吃巷口那間宵夜。`;
     chapters = [
       { title: "故事起點", text: scen.hook },
-      { title: "誇張日常", text: "每次長輩問「什麼時候結婚？」你們就笑著說「今年還沒排進 OKR」，結果偷偷存錢去冰島追極光。" }
+      { title: "2027 專屬默契", text: `${scenTwist} 每次長輩問「什麼時候結婚？」你們就笑著說「今年還沒排進 OKR」，結果偷偷存錢去冰島追極光。` }
     ];
     regretTitle = "如果當年真的走進禮堂，現在會更踏實嗎？";
     regretText = "你們擁有最輕盈也最真誠的陪伴，只是偶爾看到別人的白紗照，心裡還是會微微一動。";
@@ -8887,12 +8995,12 @@ function buildLoveResult() {
     posterTheme = "poster-bliss";
     posterRank = "神仙眷侶";
     heroValue = `結婚 ${mYears} 年・頂客族`;
-    heroSub = "全世界最囂張的兩人世界";
-    headline = "兩個人、零個小孩，連吵架都像在演浪漫喜劇";
+    heroSub = `${yearsSinceEvent} 年長跑・最囂張兩人世界`;
+    headline = `${scen.short}，換來兩個人零小孩的浪漫喜劇`;
     summary = `${l.eventYear} 年的「${scen.label}」真的改寫了結局！你們在 ${mYear} 年（${mAge} 歲）結婚，2027 年依然像剛談戀愛一樣，把世界當成你們的後花園。`;
     chapters = [
       { title: "命運轉折", text: scen.hook },
-      { title: "囂張日常", text: "連假不用搶親子飯店，永遠可以挑最安靜的溫泉旅館。今年最大爭執只有：「跨年要去京都還是札幌？」" },
+      { title: "2027 專屬彩蛋", text: `${scenTwist} 連假不用搶親子飯店，今年最大爭執只有：「跨年要去京都還是札幌？」` },
       { title: "八點檔名場面", text: "過年親戚第 18 次催生，另一半直接把剛領養的柴犬抱上餐桌說：「這是我們家老么，剛學會握手。」全場笑翻！" }
     ];
     regretTitle = "如果某一年，家裡真的多了一個小聲音⋯";
@@ -8904,11 +9012,11 @@ function buildLoveResult() {
     posterRank = "熱鬧傳奇";
     heroValue = `${kids} 個孩子・史詩幸福`;
     heroSub = `結婚 ${mYears} 年・家裡像演唱會`;
-    headline = "家裡每天像剛發生小型爆炸，卻熱鬧到全宇宙都羨慕";
+    headline = `${scen.short}後，家裡熱鬧到像剛發生幸福爆炸`;
     summary = `${l.eventYear} 年「${scen.label}」後，你們在 ${mYear} 年步入禮堂，一路迎來 ${kids} 位孩子${hasTwins ? "（還有雙胞胎奇蹟！）" : ""}。到了 2027 年，你已經是朋友圈公認的傳奇爸媽！`;
     chapters = [
       { title: "奇蹟起點", text: scen.hook },
-      { title: "史詩級修羅場", text: "早上出門像帶領一個特戰小隊，你們曾累到在 IKEA 展示沙發上秒睡，被店員溫柔蓋上毛毯叫醒。" },
+      { title: "2027 專屬彩蛋", text: `${scenTwist} 早上出門像帶領一個特戰小隊，你們曾累到在 IKEA 展示沙發上秒睡，被店員溫柔蓋上毛毯叫醒。` },
       { title: "八點檔反轉", text: "某次為了誰洗奶瓶吵到差點翻桌，結果小孩同時跑來喊「抱抱！」兩人當場破功大笑，這就是婚姻最荒謬又最迷人的魔法。" }
     ];
     regretTitle = "如果當年少生一個，你們會不會多睡五千小時？";
@@ -8921,12 +9029,12 @@ function buildLoveResult() {
     heroValue = `結婚 ${mYears} 年・${kids} 子`;
     heroSub = mAge <= 25 ? "早婚逆襲・青春甜度爆表" : (mAge >= 35 ? "相見恨晚的奇蹟" : "剛剛好遇見你的歲月");
     headline = mAge <= 25
-      ? "青春直接跳進家庭主線，吵過苦過，最後居然甜得不像話"
+      ? `${scen.short}後直接跳進家庭主線，居然甜得不像話`
       : `${scen.short}，成了你這輩子最不後悔的衝動`;
     summary = `${l.eventYear} 年的「${scen.label}」讓你們跟 ${partnerName} 緊緊扣在一起。${mYear} 年（${mAge} 歲）結婚、迎來 ${kids} 位孩子，2027 年轉頭就有人在客廳等你回家。`;
     chapters = [
       { title: "改變命運的一秒", text: scen.hook },
-      { title: "生活切片", text: "浪漫從玫瑰花變成了「下班順便買一瓶醬油」，但你知道無論外面風雨多大，全世界最安心的擁抱就在家裡。" },
+      { title: "2027 專屬彩蛋", text: `${scenTwist} 浪漫從玫瑰花變成了「下班順便買一瓶醬油」，但你知道全世界最安心的擁抱就在家裡。` },
       { title: "誇張插曲", text: "某年紀念日差點忘記，臨時在巷口熱炒店點了四道菜慶祝，結果隔壁桌剛好是當年不看好的朋友，最後大家笑著乾了三杯。" }
     ];
     regretTitle = "如果當年沒有在那個時間點鼓起勇氣⋯";
