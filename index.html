@@ -10618,7 +10618,7 @@ function buildMajorResult() {
     sector = "半導體與科技";
     roleBase = ["工程師", "資深工程師", "主任工程師 / Tech Lead", "技術經理", "資深經理 / 處長", "研發副總 / VP"];
     salTable = isAbroad ? [260, 380, 540, 760, 1100, 1650] : [145, 210, 290, 410, 580, 860];
-    waveNote = "2020–2027 剛好撞上台灣史上最強的半導體與 AI 爆發週期，電資與系統晶片人才被全球瘋搶，分紅與股票把同屆其他科系的收入差距越拉越大。";
+    waveNote = "2020–2027 剛好撞上台灣史上最強的半導體與 AI 爆發週期，電資與系統晶片人才被全球瘋搶，分紅與股票把同屆其他科系的收入差距越拉越大；但代價是竹科與工廠端的輪班、on-call 與長工時，讓不少人用健康與感情換取高薪。";
     regretAlt = isAbroad
       ? "你站上了最會賺錢的浪頭，但高壓與長工時也讓你常在深夜問自己：如果當年選一個沒這麼累的系，現在是不是會快樂一點？"
       : "如果當年咬牙出國念碩士、進到美國 AI 核心團隊，同樣的年資與肝指數，2027 年的總年薪可能會直接翻倍。";
@@ -10672,7 +10672,7 @@ function buildMajorResult() {
     sector = fid === "im" ? "半導體與科技" : "金融業";
     roleBase = ["分析師 / 儲備幹部", "資深專員 / 襄理", "副理 / 專案負責人", "經理", "協理 / 資深副總", "部門主管 / 合夥人"];
     salTable = isAbroad ? [160, 240, 350, 500, 740, 1100] : (fid === "im" ? [82, 118, 165, 235, 335, 480] : [72, 98, 138, 195, 280, 420]);
-    waveNote = "2020 後全球資金狂潮、ETF 大爆發與高利差環境讓金控獲利創高，金融業薪資穩健，但中階行政正迅速被 AI 工具取代。";
+    waveNote = "2020 後全球資金狂潮、ETF 大爆發與高利差環境讓金控獲利創高，但背後是銀行背業績 KPI 與四大會計師事務所的忙季地獄；同時，中階行政與基礎報表正快速被自動化工具取代。";
     regretAlt = "你最懂錢的規則，卻也最常算著「如果當年大學再修一個資工雙主修」，現在就能站在 FinTech 與量化交易的最前線。";
   } else if (["law", "pol", "soc", "pa"].includes(fid)) {
     company = fid === "law"
@@ -10686,7 +10686,7 @@ function buildMajorResult() {
       ? (hasGrad ? [105, 165, 250, 380, 580, 900] : [72, 108, 158, 230, 340, 520])
       : [60, 82, 112, 150, 205, 280];
     waveNote = fid === "law"
-      ? "跨國科技併購、智財專利與個資法規在 AI 時代反而更搶手，撐過前五年的考試與案件量後，專業門檻會越老越值錢。"
+      ? "律師國考改制後錄取人數增加，一般受雇律師起薪與案件量壓力大、競爭趨於飽和；但跨國科技併購、智財專利與個資法規門檻極高，撐過前幾年熬出專業後依然越老越值錢。"
       : "公共政策、ESG 與社會治理逐漸受到重視，工作相對穩定，但薪資天花板仍明顯低於科技與金融業。";
     regretAlt = fid === "law"
       ? "如果你考上後轉進科技廠當專利或法務長，2027 年的生活會完全是另一種風景。"
@@ -11319,7 +11319,6 @@ function buildMajorResult() {
       { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
       { name: `首份工作｜${firstCompany}`, meta: `${gradEndYear} 年畢業加入「${firstCompany}」，職等「${startGrade}」，起薪月領 ${startMonthly} 萬（預估年薪約 ${startAnnual} 萬）。${isWeakOpen ? "（因在學投入度偏低，求職碰壁後從底層出發）" : (isStrongOpen ? "（憑在學表現直通一線大廠）" : "")}`, rightTop: `${startAnnual} 萬`, rightSub: startGrade, cls: "" },
       { name: "升遷與跳槽軌跡", meta: promoHighlights, rightTop: `${fmtMoney(annualSalary)}`, rightSub: "2027 年薪", cls: "text-green" },
-      { name: "社會對這份職業的聲音", meta: (MAJOR_SECTOR_PROFILES[getMajorProfileKey(finalMajor.id, sector)] || MAJOR_SECTOR_PROFILES.edu_human).society, rightTop: (MAJOR_SECTOR_PROFILES[getMajorProfileKey(finalMajor.id, sector)] || MAJOR_SECTOR_PROFILES.edu_human).label, rightSub: "社會眼光", cls: "" },
       { name: `校園命運｜${fateEv.tag}`, meta: `${fateEv.text}（本次大廠錄取率約 ${Math.round(topChance * 100)}%，擲中「${tierLabel}」）`, rightTop: tierLabel, rightSub: "隨機機運", cls: "" },
       { name: `AI 浪潮｜${aiBadge}`, meta: aiStory, rightTop: "2027", rightSub: aiBadge, cls: aiBadge === "AI 飛黃騰達" ? "text-green" : (aiBadge === "受 AI 衝擊" ? "text-red" : "") },
       { name: "時代記憶｜世界大事件", meta: eventTimelineText, rightTop: `${ms.major.uniYear}–27`, rightSub: "親歷時代", cls: "" },
