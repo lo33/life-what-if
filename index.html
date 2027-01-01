@@ -8773,11 +8773,23 @@ const FIRST_COMPANY_POOLS = {
     startup: ["KPMG 安侯永續", "永訊智庫", "博仲法律事務所", "聖島國際專利商標"],
     small: ["連江國際法律事務所", "瀛睿律師事務所", "中銀律師事務所", "中華民國外貿協會", "工研院"]
   },
+  "建築與空間": {
+    top: ["潘冀聯合建築師事務所", "大元聯合建築師事務所", "遠雄建設", "大陸工程", "國泰建設"],
+    mid: ["興富發建設", "潤泰創新", "長虹建設", "達欣工程", "華固建設"],
+    startup: ["九典聯合建築師事務所", "寬月室內設計", "大墨設計", "築內國際"],
+    small: ["境向聯合建築師事務所", "邱文傑建築師事務所", "太工創作", "拾雅客空間設計"]
+  },
   "設計與媒體": {
     top: ["奧美集團", "電通集團", "LINE 台灣", "華碩設計中心", "BenQ 設計中心", "天下雜誌"],
-    mid: ["商周集團", "鏡週刊", "遠見雜誌", "聯廣傳播", "遠雄建設", "潘冀聯合建築師事務所"],
+    mid: ["商周集團", "鏡週刊", "遠見雜誌", "聯廣傳播", "凱絡媒體", "電通安吉斯"],
     startup: ["Dcard 狄卡", "PressPlay", "薩泰爾娛樂", "究方社", "Bito 甲蟲創意"],
-    small: ["格帝控股", "春樹科技", "大墨設計", "誠品行銷", "國泰建設", "大陸工程"]
+    small: ["格帝控股", "春樹科技", "大墨設計", "誠品行銷", "天下文化", "換日線"]
+  },
+  "心理與諮商": {
+    top: ["104 人力銀行", "聯合利華台灣", "寶僑 P&G 台灣", "誠品生活", "馬偕醫院協談中心"],
+    mid: ["遠東百貨", "新光三越", "晶華酒店", "華人心理治療基金會", "張老師基金會"],
+    startup: ["女人迷", "Hahow 好學校", "Meet.jobs", "FarHugs 遠距抱抱"],
+    small: ["旭立文教基金會", "呂旭立基金會", "心曦心理諮商所", "啟宗心理諮商所"]
   },
   "教育與文教": {
     top: ["建國中學", "北一女中", "師大附中", "康軒文教", "南一書局"],
@@ -11183,16 +11195,25 @@ function buildMajorResult() {
 
   // 計算畢業後第一間真實公司、起薪（月薪／年薪）、職等與逐年升遷／調薪／跳槽／裁員軌跡
   const gradeLadder = GRADE_SYSTEM_BY_SECTOR[sector] || GRADE_SYSTEM_BY_SECTOR["人文與社會"];
-  const compPoolBySector = FIRST_COMPANY_POOLS[sector] || FIRST_COMPANY_POOLS["人文與社會"];
+  const compPoolKey = fid === "arch" ? "建築與空間" : (fid === "psy" ? "心理與諮商" : (fid === "law" ? "法律與公共" : sector));
+  const compPoolBySector = FIRST_COMPANY_POOLS[compPoolKey] || FIRST_COMPANY_POOLS[sector] || FIRST_COMPANY_POOLS["人文與社會"];
   const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const isWeakOpen = !isMedOrDent && (companyTier === "small" || (studyS <= 2.4 && workS <= 2.6) || (loveS >= 4.1 && studyS <= 2.8));
   const isStrongOpen = !isWeakOpen && (companyTier === "top" || studyS >= 3.9);
   const isHustleOpen = !isWeakOpen && !isStrongOpen && (companyTier === "startup" || clubS >= 4 || workS >= 4);
   const openTierKey = isStrongOpen ? "top" : (isWeakOpen ? "small" : (companyTier === "startup" ? "startup" : "mid"));
   const firstCompany = pickFrom(compPoolBySector[openTierKey] || compPoolBySector.mid);
+  if (/大型醫學中心|大型連鎖牙醫|本土生技廠|學研實驗室|外商營運與行銷|企業人資與行政|檢驗與品保廠|指標建築事務所|非營利組織|政府部門|企業永續|四大事務所|教育研究機構|大型工程顧問|設計工作室|國際媒體集團|國際建築事務所|外商投行/.test(company)) {
+    company = pickFrom(compPoolBySector.top || compPoolBySector.mid);
+  }
   const startFactor = openTierKey === "top" ? 1.0 : (openTierKey === "mid" ? 0.86 : (openTierKey === "startup" ? 0.82 : 0.72));
   const monthsPay = openTierKey === "top" ? 14 : (openTierKey === "small" ? 12.5 : 13.5);
-  const startAnnual = Math.max(36, Math.round(salTable[0] * startFactor));
+  // 台灣全職年薪保底至少貼近基本工資水準（約 36 萬／年），避免出現不合理低於基本工資的結果
+  annualSalary = Math.max(36, annualSalary);
+  let startAnnual = Math.max(36, Math.round(salTable[0] * startFactor));
+  if (startAnnual > Math.round(annualSalary * 0.96)) {
+    startAnnual = Math.max(36, Math.round(annualSalary * (workYears <= 2 ? 0.92 : 0.80)));
+  }
   const startMonthly = Math.round((startAnnual / monthsPay) * 10) / 10;
   const startGrade = gradeLadder[0];
 
