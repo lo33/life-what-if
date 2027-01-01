@@ -8685,10 +8685,16 @@ function pickNonRepeat(pool, lastText) {
 const GRADE_SYSTEM_BY_SECTOR = {
   "半導體與科技": ["工程師 E6", "資深工程師 E7", "主任工程師 E8", "技術經理 M1", "部門處長 M2", "副總裁 VP"],
   "軟體與網路":   ["軟體工程師 L3", "資深工程師 L4", "Tech Lead L5", "工程經理 EM", "技術總監 Dir", "副總裁 VP"],
+  "金融業":       ["辦事員 / 專員", "資深專員 / 襄理", "副理", "經理", "協理", "資深副總"],
   "金融與保險":   ["辦事員 / 專員", "資深專員 / 襄理", "副理", "經理", "協理", "資深副總"],
-  "醫療與照護":   ["PGY / R1", "住院醫師 R3", "總醫師 CR", "主治醫師", "科主任", "副院長"],
+  "醫療與生技":   ["PGY / R1 住院醫師", "住院醫師 R2–R3", "總醫師 CR", "主治醫師 VS", "科主任", "副院長 / 院長"],
+  "醫療與照護":   ["PGY / R1 住院醫師", "住院醫師 R2–R3", "總醫師 CR", "主治醫師 VS", "科主任", "副院長 / 院長"],
+  "醫療前線":     ["護理師 N1", "護理師 N2", "資深護理師 N3", "護理長", "督導", "護理部主任"],
+  "生技與研究":   ["研究助理", "專員 / 助理研究員", "資深研究員 / 組長", "研發經理", "部門處長", "副總經理"],
   "生技與農食":   ["助理研究員 / 品保", "研究員 / 專員", "資深研究員 / 組長", "研發經理", "部門處長", "副總經理"],
-  "法律與公共":   ["法務助理 / 實習", "律師 / 專員", "資深律師 / 組長", "合夥律師 / 科長", "資深合夥人", "所長 / 司長"],
+  "法政":         ["法務助理 / 實習律師", "律師 / 專員", "資深律師 / 組長", "合夥律師 / 科長", "資深合夥人", "所長 / 司長"],
+  "法律與公共":   ["法務助理 / 實習律師", "律師 / 專員", "資深律師 / 組長", "合夥律師 / 科長", "資深合夥人", "所長 / 司長"],
+  "營建與工程":   ["現場工程師", "專案工程師", "工地主任 / 副理", "專案經理", "工程處長", "副總經理"],
   "設計與媒體":   ["助理設計師 / 編輯", "設計師 / 資深編輯", "資深設計師 / 組長", "設計總監 / 主編", "創意副總", "品牌合夥人"],
   "教育與文教":   ["代理教師 / 助教", "正式教師", "導師 / 行政組長", "主任 / 教務主管", "副校長 / 協理", "校長 / 執行長"],
   "人文與社會":   ["行政專員 / 助理", "資深專員", "專案組長", "部門經理", "營運協理", "執行長"]
@@ -8707,23 +8713,59 @@ const FIRST_COMPANY_POOLS = {
     startup: ["iKala", "AmazingTalker", "Hahow 好學校", "Crescendo Lab 漸強實驗室", "Cake"],
     small: ["精誠資訊", "凌群電腦", "資通電腦", "鼎新數智", "銳俤科技", "群益資訊"]
   },
+  "金融業": {
+    top: ["國泰金控", "富邦金控", "中信金控", "玉山金控", "元大金控", "勤業眾信 Deloitte", "資誠 PwC"],
+    mid: ["永豐金控", "台新金控", "兆豐金控", "凱基金控", "安侯建業 KPMG", "安永 EY", "第一銀行"],
+    startup: ["LINE Bank", "將來銀行", "樂天國際銀行", "MAX 現代財富"],
+    small: ["上海商銀", "遠東商銀", "台中銀行", "京城銀行", "群益金鼎證券", "正大聯合會計師事務所"]
+  },
   "金融與保險": {
     top: ["國泰金控", "富邦金控", "中信金控", "玉山金控", "元大金控", "勤業眾信 Deloitte", "資誠 PwC"],
     mid: ["永豐金控", "台新金控", "兆豐金控", "凱基金控", "安侯建業 KPMG", "安永 EY", "第一銀行"],
     startup: ["LINE Bank", "將來銀行", "樂天國際銀行", "MAX 現代財富"],
     small: ["上海商銀", "遠東商銀", "台中銀行", "京城銀行", "群益金鼎證券", "正大聯合會計師事務所"]
   },
+  "醫療與生技": {
+    top: ["台大醫院", "台北榮總", "林口長庚", "中國附醫", "成大醫院", "馬偕醫院"],
+    mid: ["國泰醫院", "新光醫院", "亞東醫院", "奇美醫院", "慈濟醫院", "中山附醫"],
+    startup: ["大學眼科", "禾馨醫療", "慧智基因", "諾貝爾眼科"],
+    small: ["雙和醫院", "萬芳醫院", "臺北市立聯合醫院", "恩主公醫院", "衛生福利部臺北醫院"]
+  },
   "醫療與照護": {
     top: ["台大醫院", "台北榮總", "林口長庚", "中國附醫", "成大醫院", "馬偕醫院"],
     mid: ["國泰醫院", "新光醫院", "亞東醫院", "奇美醫院", "慈濟醫院", "大樹藥局"],
-    startup: ["丁丁藥局", "佑全保健藥局", "晶亮眼科", "大學眼科", "慧智基因"],
-    small: ["杏一醫療", "諾貝爾眼科", "康是美藥局", "屈臣氏藥局", "雙和醫院", "萬芳醫院"]
+    startup: ["丁丁藥局", "佑全保健藥局", "大學眼科", "慧智基因"],
+    small: ["雙和醫院", "萬芳醫院", "杏一醫療", "康是美藥局", "屈臣氏藥局"]
+  },
+  "醫療前線": {
+    top: ["台大醫院", "台北榮總", "林口長庚", "馬偕醫院", "成大醫院"],
+    mid: ["國泰醫院", "新光醫院", "亞東醫院", "奇美醫院", "慈濟醫院"],
+    startup: ["禾馨醫療", "大學眼科", "諾貝爾眼科"],
+    small: ["雙和醫院", "萬芳醫院", "臺北市立聯合醫院", "恩主公醫院"]
+  },
+  "生技與研究": {
+    top: ["中研院", "國家衛生研究院", "保瑞藥業", "藥華藥", "統一企業"],
+    mid: ["南六企業", "大成集團", "葡萄王", "佳格食品", "生展生技"],
+    startup: ["大江生醫", "合一生技", "高端疫苗", "安成藥業", "聯亞生技"],
+    small: ["台美檢驗", "SGS 台灣檢驗", "永信藥品", "中化製藥", "東洋藥品"]
   },
   "生技與農食": {
     top: ["統一企業", "保瑞藥業", "藥華藥", "中研院", "國家衛生研究院", "義美食品"],
     mid: ["南六企業", "大成集團", "卜蜂", "佳格食品", "生展生技", "葡萄王"],
     startup: ["大江生醫", "合一生技", "高端疫苗", "安成藥業", "聯亞生技"],
     small: ["台美檢驗", "SGS 台灣檢驗", "永信藥品", "中化製藥", "東洋藥品", "味全食品"]
+  },
+  "營建與工程": {
+    top: ["大陸工程", "達欣工程", "潤弘精密", "台灣世曦", "中興工程顧問"],
+    mid: ["根基營造", "泰興工程顧問", "遠雄營造", "建國工程", "皇昌營造"],
+    startup: ["世曦工程顧問", "中鼎工程", "新亞建設"],
+    small: ["互助營造", "德昌營造", "工信工程", "崇偉營造", "麗明營造"]
+  },
+  "法政": {
+    top: ["理律法律事務所", "萬國法律事務所", "常在國際法律事務所", "國際通商", "經濟部"],
+    mid: ["寰瀛法律事務所", "協合國際法律事務所", "眾達國際法律事務所", "富邦金控法遵部", "台北市政府"],
+    startup: ["KPMG 安侯永續", "永訊智庫", "博仲法律事務所", "聖島國際專利商標"],
+    small: ["連江國際法律事務所", "瀛睿律師事務所", "中銀律師事務所", "中華民國外貿協會", "工研院"]
   },
   "法律與公共": {
     top: ["理律法律事務所", "萬國法律事務所", "常在國際法律事務所", "國際通商", "經濟部"],
@@ -8970,6 +9012,52 @@ const RICH_MODE_STORIES = {
         "經歷一次小幅組織改組與換主管，雖然一度想提離職，最後撐過去穩穩保住「{grade}」（年薪 {annual} 萬）。",
         "這一年被派去跟國外客戶／總部密集開會，英文跟臨場反應被迫暴衝，職場戰鬥力再升一階。",
         "忙到忘了上一次完整休假是什麼時候，拿到年終（年薪約 {annual} 萬）後火速訂了一張機票放空五天。"
+      ]
+    },
+    medUni: {
+      1: ["「{uMajor}」大一剛入學，在普生、微積分與社團迎新之間度過還睡得飽的黃金青春。"],
+      2: ["「{uMajor}」大二開始接觸有機化學與胚胎學，知道接下來幾年會越來越硬，先好好享受最後的輕鬆。"],
+      3: ["「{uMajor}」大三迎來大體解剖學與神經解剖地獄，雙手泡福馬林味、凌晨在實驗室背肌肉神經走到懷疑人生。"],
+      4: ["「{uMajor}」大四全力衝刺第一階段醫師國考（一階國考），考古題刷到爛掉，考完那天跟同學衝去吃大餐慶祝！"],
+      5: ["「{uMajor}」大五正式穿上白袍進醫院當見習醫學生 Clerk，第一次跟診聽主治醫師查房，興奮又緊張。"],
+      6: ["「{uMajor}」大六實習醫學生 Intern 輪轉內外婦兒四大科，開始體會值班與接病人的震撼，同時準備二階醫師國考！"],
+      7: ["「{uMajor}」大七完成實習與二階醫師國考，七年長跑終於走到終點，準備以醫師身分踏進真實醫院戰場！"]
+    },
+    medJobHunt: [
+      "通過醫師國考取得執照，順利進入「{comp}」開始 PGY1 不分科住院醫師訓練，月薪約 {monthly} 萬（年薪約 {annual} 萬），人生第一張醫師章正式蓋下去！",
+      "經歷激烈選配分發，終於拿到「{comp}」PGY1 訓練名額（{grade}），月薪 {monthly} 萬、預估年薪約 {annual} 萬，白袍底下的真實人生正式開局！"
+    ],
+    medWork: {
+      pgy: [
+        "在「{comp}」當 {grade}（月薪 {monthly} 萬／年薪 {annual} 萬），一個月輪值好幾個大夜班，半夜被護理站 Call 醒處理發燒與喘的病人。",
+        "PGY 期間在內科、外科、急診與婦兒輪轉，第一次獨立向家屬解釋病情緊張到手心冒汗，但也飛快累積臨床膽量。",
+        "開始為「選科」失眠！到底要選內外婦兒急診救人熱血，還是拚皮膚／眼科／骨科等熱門科別？每天都在跟學長姐打聽行情。"
+      ],
+      resident: [
+        "進入「{comp}」專科住院醫師階段（{grade}，月薪 {monthly} 萬／年薪 {annual} 萬），值完 28 小時班隔天回家倒頭秒睡，連夢裡都在開醫囑。",
+        "跟主治醫師進開刀房從拉勾一路熬到主刀切縫，這一年累到黑眼圈消不掉，但技術肉眼可見地突飛猛進。",
+        "凌晨急診湧進大量重症病患，在「{comp}」撐完整整一夜成功救回一位阿公，家屬鞠躬道謝那一秒突然覺得一切都值了。"
+      ],
+      cr: [
+        "升上「{comp}」總醫師 CR（月薪 {monthly} 萬／年薪 {annual} 萬）！一邊排全科值班表、一邊帶學弟妹，還要衝刺專科醫師執照考試。",
+        "今年高分通過專科醫師甄審考試！從沒睡飽的住院醫師終於熬到總醫師，離獨立主治醫師只剩最後一步。"
+      ],
+      vs: [
+        "在「{comp}」擔任「{grade}」（月薪 {monthly} 萬／年薪約 {annual} 萬），終於熬出頭能獨立開診與排刀，病患口碑慢慢累積起來。",
+        "這一年在醫學中心兼顧臨床門診、研究升等與教學，雖然還是忙到沒時間休長假，但專業權威與收入都穩穩站上高點。",
+        "偶爾看著同期同學轉去區域醫院或開業診所兼顧家庭，你一邊整理病歷一邊思考：下一步要留醫院衝主任，還是出來闖自己的診所？"
+      ],
+      promo: [
+        "多年苦熬終於迎來關鍵晉升！在「{comp}」正式升任「{grade}」，月薪跳上 {monthly} 萬（年薪衝上 {annual} 萬，{delta}），當年大體解剖與無數夜班都值得了！",
+        "獲得科部肯定正式晉升「{grade}」（{comp}），獨立門診與手術權限全面開啟，預估年薪來到 {annual} 萬（{delta}）！"
+      ],
+      transfer: [
+        "完成階段訓練後轉戰「{comp}」擔任「{grade}」，值班壓力減輕了不少，年薪穩穩來到 {annual} 萬，終於能多陪家人吃幾頓晚飯。",
+        "在醫學中心練成一身硬功夫後，被延攬至「{comp}」（{grade}），年薪躍升至 {annual} 萬（{delta}），生活質感明顯提升！"
+      ],
+      stuck: [
+        "醫院人力吃緊、評鑑與病歷文書把時間塞滿，雖然領著 {annual} 萬年薪（{grade}），但連續值班與家屬壓力讓你今年特別疲憊。",
+        "今年為了升等論文與門診量雙重夾擊，連續幾個月沒有好好陪家人過週末，開始認真考慮調整職涯節奏。"
       ]
     }
   },
@@ -10126,11 +10214,15 @@ function renderModeMajor(root) {
       const uNameShort = uObj.name.replace(/（\d+年）/, "");
       const hasGradP = ms.major.gradPath !== "none";
       const gObj = hasGradP ? (allMajors.find(m => m.id === ms.major.gMajorId) || uObj) : null;
-      const enterWorkY = hasGradP ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (uObj.id === "med" ? 6 : 4));
+      const isMedPath = uObj.id === "med" || uObj.id === "dent";
+      const uniDuration = uObj.id === "med" ? (ms.major.uniYear <= 2012 ? 7 : 6) : (uObj.id === "dent" ? 6 : 4);
+      const enterWorkY = isMedPath
+        ? Math.min(2026, hasGradP ? Math.max(ms.major.uniYear + uniDuration, ms.major.gradYear + 2) : (ms.major.uniYear + uniDuration))
+        : (hasGradP ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + uniDuration));
       const cm = res.careerMeta || { companyTier: "mid", tierLabel: "中堅企業", company: "", role: "", studyS: 3, clubS: 3, loveS: 3, workS: 2, careerYearMap: {} };
       const uL = ms.major.uniLife || { study: 3, club: 3, love: 3, work: 2 };
       const gL = ms.major.gradLife || { study: 3, club: 2, love: 2, work: 2 };
-      const isWeakStart = cm.isWeakOpen !== undefined ? cm.isWeakOpen : (cm.companyTier === "small" || (cm.studyS <= 2.4 && cm.workS <= 2.6) || (cm.loveS >= 4.1 && cm.studyS <= 2.8));
+      const isWeakStart = !isMedPath && (cm.isWeakOpen !== undefined ? cm.isWeakOpen : (cm.companyTier === "small" || (cm.studyS <= 2.4 && cm.workS <= 2.6) || (cm.loveS >= 4.1 && cm.studyS <= 2.8)));
       const isStrongStart = cm.isStrongOpen !== undefined ? cm.isStrongOpen : (!isWeakStart && (cm.companyTier === "top" || cm.studyS >= 3.9));
       const isHustleStart = cm.isHustleOpen !== undefined ? cm.isHustleOpen : (!isWeakStart && !isStrongStart && (cm.companyTier === "startup" || cm.clubS >= 4 || cm.workS >= 4));
       const cyMap = cm.careerYearMap || {};
@@ -10140,13 +10232,15 @@ function renderModeMajor(root) {
       majorMilestones[ms.major.uniYear] = [{
         pill: `${ms.major.uniYear}入學`,
         title: `走進「${uNameShort}」`,
-        sub: uL.study >= 4
-          ? "一入學就立志拚書卷，搶到圖書館固定座位"
-          : (uL.love >= 4 ? "拿到學生證第一件事，心裡想著這四年要好好談場戀愛"
-          : (uL.club >= 4 ? "迎新茶會逛完就一口氣加了三個社團，熱血開局"
-          : "拿到學生證的那一天，青春正式開始"))
+        sub: isMedPath
+          ? `展開 ${uniDuration} 年制醫學生長征（一階／二階國考與醫院實習）`
+          : (uL.study >= 4
+            ? "一入學就立志拚書卷，搶到圖書館固定座位"
+            : (uL.love >= 4 ? "拿到學生證第一件事，心裡想著這四年要好好談場戀愛"
+            : (uL.club >= 4 ? "迎新茶會逛完就一口氣加了三個社團，熱血開局"
+            : "拿到學生證的那一天，青春正式開始")))
       }];
-      if (hasGradP) {
+      if (hasGradP && !isMedPath) {
         if (!majorMilestones[ms.major.gradYear]) majorMilestones[ms.major.gradYear] = [];
         majorMilestones[ms.major.gradYear].push({
           pill: `${ms.major.gradYear}碩士`,
@@ -10157,22 +10251,24 @@ function renderModeMajor(root) {
       if (!majorMilestones[enterWorkY]) majorMilestones[enterWorkY] = [];
       const firstRec = cyMap[enterWorkY] || {
         comp: cm.firstCompany || cm.company,
-        grade: cm.startGrade || "專員",
-        monthly: cm.startMonthly || 4.0,
-        annual: cm.startAnnual || 54
+        grade: cm.startGrade || (isMedPath ? "PGY / R1 住院醫師" : "專員"),
+        monthly: cm.startMonthly || (isMedPath ? 8.2 : 4.0),
+        annual: cm.startAnnual || (isMedPath ? 115 : 54)
       };
       const huntPoolKey = isWeakStart ? "weak" : (isStrongStart ? "strong" : (isHustleStart ? "hustle" : "mid"));
       majorMilestones[enterWorkY].push({
-        pill: `${enterWorkY}入職`,
+        pill: `${enterWorkY}${isMedPath ? "執業" : "入職"}`,
         title: `入職「${firstRec.comp}」・${firstRec.grade}`,
-        sub: pickRichStory(RICH_MODE_STORIES.major.jobHunt[huntPoolKey], firstRec, majorUsed)
+        sub: isMedPath
+          ? pickRichStory(RICH_MODE_STORIES.major.medJobHunt, firstRec, majorUsed)
+          : pickRichStory(RICH_MODE_STORIES.major.jobHunt[huntPoolKey], firstRec, majorUsed)
       });
 
       const gNameShort = gObj ? gObj.name.replace(/（\d+年）/, "") : "";
       const majorTimeline = buildYearlyStoryTimeline("major", ms.major.uniYear, 2027, {
         milestonesByYear: majorMilestones,
         getStateAt: (y) => {
-          if (hasGradP && y >= ms.major.gradYear && y < enterWorkY) return "grad";
+          if (hasGradP && !isMedPath && y >= ms.major.gradYear && y < enterWorkY) return "grad";
           if (y < enterWorkY) return "uni";
           return "work";
         },
@@ -10185,12 +10281,20 @@ function renderModeMajor(root) {
             : { comp: cm.company, grade: cm.role, monthly: "-", annual: cm.annualSalary, delta: "", n: workN };
 
           if (world && st !== "work") {
-            if (y === 2020) return { sub: `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
-            if (y === 2021) return { sub: `在「${st === "grad" ? gNameShort + "所" : uNameShort}」經歷線上期末與視訊討論，同學好幾個月只能隔著螢幕見面。` };
-            if (y === 2023) return { sub: `還在念「${st === "grad" ? gNameShort + "所" : uNameShort}」就遇上 AI 元年，同學們寫報告與程式的規則一夕被改寫。` };
+            if (y === 2020) return { sub: isMedPath ? `疫情爆發，醫院全面管制，「${uNameShort}」見習／實習戴上 N95 與面罩，直接站在防疫第一線旁邊。` : `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
+            if (y === 2021) return { sub: isMedPath ? `三級警戒時醫護人力吃緊，你在「${uNameShort}」加速學習採檢、防護與急診節奏，比誰都早長大。` : `在「${st === "grad" ? gNameShort + "所" : uNameShort}」經歷線上期末與視訊討論，同學好幾個月只能隔著螢幕見面。` };
+            if (y === 2023 && !isMedPath) return { sub: `還在念「${st === "grad" ? gNameShort + "所" : uNameShort}」就遇上 AI 元年，同學們寫報告與程式的規則一夕被改寫。` };
             return null;
           }
           if (st === "uni") {
+            if (isMedPath) {
+              const gNum = clamp(uniGrade, 1, uniDuration);
+              const medLabels = ["", "大一", "大二", "大三", "大四", "大五 Clerk", "大六 Intern", "大七 實習"];
+              return {
+                title: `${y} 年・${uNameShort} ${medLabels[gNum] || `第 ${gNum} 年`}`,
+                sub: pickRichStory(RICH_MODE_STORIES.major.medUni[gNum] || RICH_MODE_STORIES.major.medUni[6], { uMajor: uNameShort }, majorUsed)
+              };
+            }
             const gLabel = ["", "大一", "大二", "大三", "大四", "延畢", "實習"][Math.min(6, Math.max(1, uniGrade))];
             const focus = uL.study >= 4 ? "study" : (uL.love >= 4 ? "love" : (uL.club >= 4 ? "club" : (uL.work >= 4 ? "work" : "balanced")));
             return {
@@ -10204,6 +10308,30 @@ function renderModeMajor(root) {
             return {
               title: `${y} 年・${gNameShort}所${gLbl}`,
               sub: pickRichStory(RICH_MODE_STORIES.major.grad[gFocus], { gMajor: gNameShort, gLbl }, majorUsed)
+            };
+          }
+
+          // 醫學系／牙醫系專屬真實醫院職涯（PGY → R1-R3 → CR 總醫師 → VS 主治醫師 → 科主任）
+          if (isMedPath) {
+            if (world && y === 2020) return { title: `${y} 年・防疫前線・${vars.comp}`, sub: `COVID-19 爆發，你在「${vars.comp}」（${vars.grade}）穿上全套防護衣進專責病房，口罩勒痕一整年沒消過。` };
+            if (world && y === 2021) return { title: `${y} 年・三級警戒醫院戰場`, sub: `在「${vars.comp}」守住急診與篩檢站，累到靠超商飯糰撐過值班夜，卻也更確定這身白袍的重量。` };
+            if (world && y === 2023) return { title: `${y} 年・疫後醫療常態化`, sub: `在「${vars.comp}」擔任「${vars.grade}」（年薪約 ${vars.annual} 萬），病患回流門診爆量，終於慢慢找回生活節奏。` };
+            if (rec && rec.evType === "promo") {
+              return { title: `${y} 年・晉升 ${rec.grade}（${rec.deltaText}）`, sub: pickRichStory(RICH_MODE_STORIES.major.medWork.promo, vars, majorUsed) };
+            }
+            if (rec && (rec.evType === "hopStrong" || rec.evType === "hopWeak" || rec.evType === "afterLayoff")) {
+              return { title: `${y} 年・轉戰 ${rec.comp}`, sub: pickRichStory(RICH_MODE_STORIES.major.medWork.transfer, vars, majorUsed) };
+            }
+            if (rec && rec.evType === "stuck") {
+              return { title: `${y} 年・值班高壓期（${rec.comp}）`, sub: pickRichStory(RICH_MODE_STORIES.major.medWork.stuck, vars, majorUsed) };
+            }
+            const stagePool = workN <= 2 ? RICH_MODE_STORIES.major.medWork.pgy
+              : (workN <= 5 ? RICH_MODE_STORIES.major.medWork.resident
+              : (workN <= 7 ? RICH_MODE_STORIES.major.medWork.cr
+              : RICH_MODE_STORIES.major.medWork.vs));
+            return {
+              title: `${y} 年・${vars.comp}（${vars.grade}）`,
+              sub: pickRichStory(stagePool, vars, majorUsed)
             };
           }
 
@@ -10264,7 +10392,11 @@ function buildMajorResult() {
   const finalMajor = gMajor || uMajor;
   const switched = hasGrad && gMajor.id !== uMajor.id;
   const isMed = finalMajor.id === "med" || uMajor.id === "med";
-  const gradEndYear = hasGrad ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + (isMed ? 6 : 4));
+  const isMedOrDent = isMed || finalMajor.id === "dent" || uMajor.id === "dent";
+  const medDur = uMajor.id === "med" ? (ms.major.uniYear <= 2012 ? 7 : 6) : (uMajor.id === "dent" ? 6 : 4);
+  const gradEndYear = isMedOrDent
+    ? Math.min(2026, hasGrad ? Math.max(ms.major.uniYear + medDur, ms.major.gradYear + 2) : (ms.major.uniYear + medDur))
+    : (hasGrad ? Math.min(2026, ms.major.gradYear + 2) : Math.min(2026, ms.major.uniYear + medDur));
   const workYears = Math.max(1, 2027 - gradEndYear);
   const cluster = finalMajor.cluster || "人文與社會";
 
@@ -10849,7 +10981,7 @@ function buildMajorResult() {
   const gradeLadder = GRADE_SYSTEM_BY_SECTOR[sector] || GRADE_SYSTEM_BY_SECTOR["人文與社會"];
   const compPoolBySector = FIRST_COMPANY_POOLS[sector] || FIRST_COMPANY_POOLS["人文與社會"];
   const pickFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const isWeakOpen = companyTier === "small" || (studyS <= 2.4 && workS <= 2.6) || (loveS >= 4.1 && studyS <= 2.8);
+  const isWeakOpen = !isMedOrDent && (companyTier === "small" || (studyS <= 2.4 && workS <= 2.6) || (loveS >= 4.1 && studyS <= 2.8));
   const isStrongOpen = !isWeakOpen && (companyTier === "top" || studyS >= 3.9);
   const isHustleOpen = !isWeakOpen && !isStrongOpen && (companyTier === "startup" || clubS >= 4 || workS >= 4);
   const openTierKey = isStrongOpen ? "top" : (isWeakOpen ? "small" : (companyTier === "startup" ? "startup" : "mid"));
@@ -10895,7 +11027,7 @@ function buildMajorResult() {
       deltaPct = Math.round(pct * 100);
       curAnnual = Math.round(curAnnual * (1 + pct));
       evType = isWeakOpen ? "earlyWeak" : (isStrongOpen ? "earlyStrong" : "daily");
-    } else if (y === 2022 && !didLayoff && Math.random() < 0.55) {
+    } else if (!isMedOrDent && y === 2022 && !didLayoff && Math.random() < 0.55) {
       didLayoff = true;
       lastLayoffY = y;
       evType = "layoff";
@@ -10911,7 +11043,7 @@ function buildMajorResult() {
         deltaPct = Math.round(((target - curAnnual) / curAnnual) * 100);
         curAnnual = target;
         evType = "promo";
-      } else if (!didLayoff && wn >= 4 && r >= 0.28 && r < 0.42) {
+      } else if (!isMedOrDent && !didLayoff && wn >= 4 && r >= 0.28 && r < 0.42) {
         didLayoff = true;
         lastLayoffY = y;
         evType = "layoff";
