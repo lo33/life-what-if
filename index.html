@@ -9137,6 +9137,188 @@ function pickRichStory(pool, vars = {}, usedSet = null) {
   return raw.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : ""));
 }
 
+/* ---------- 各科系專屬：大學生活 / 找工作 / 職場日常 / 社會聲音 ---------- */
+const MAJOR_SECTOR_PROFILES = {
+  tech_hw: {
+    label: "科技半導體",
+    uni: [
+      "在「{uMajor}」實驗室焊電路、跑模擬到凌晨三點，電磁學與工程數學厚到能當枕頭。",
+      "系館晚上永遠燈火通明，為了把專題波形調出來，跟組員吃了整週的宵夜鹹酥雞。",
+      "校園徵才博覽會排隊塞爆，你穿著襯衫拿著履歷，聽學長說進竹科三年就能看竹北房。",
+      "教授要求每週 meeting 報進度，實驗做不出來那天緊張到胃痛，但也練出抗壓神經。"
+    ],
+    hunt: [
+      "面試主管直接問：「能接受輪大夜班跟 on-call 嗎？」你遲疑兩秒還是點頭說可以。",
+      "跑了三場竹科預聘面試，考完專業題與英文簡報後，終於拿到夢寐以求的門票。"
+    ],
+    work: [
+      "在「{comp}」輪班到日夜顛倒，手機凌晨兩點響起產線異常 on-call，抓起外套就衝回廠區。",
+      "加班到沒時間過生活，原本交往兩年的女友哭著說「你愛機台比愛我多」，最後默默提了分手。",
+      "年底分紅開獎數字漂亮到讓人傻眼，但看著健檢報告上的紅字，突然懷疑這筆錢要拿去買什麼。",
+      "每天早高峰塞在竹科交流道，午餐跟同事邊抱怨主管邊聊哪間竹北建案又開高價。",
+      "員工餐廳的排骨飯吃到會背菜色，咖啡機成了續命神物，這一年幾乎沒完整看過幾次夕陽。",
+      "跟部門戰友扛完良率危機，大家累攤在機台旁乾杯超商飲料，笑稱「這就是護國神山日常」。"
+    ],
+    society: "過年親戚都在問：「在竹科年薪是不是破三百萬？」交友軟體聽到工程師好感度很高，但大家都怕你忙到沒時間談戀愛；只有你自己知道，分紅是拿肝指數跟錯過的節日換來的。"
+  },
+  software: {
+    label: "軟體與網路",
+    uni: [
+      "「{uMajor}」熬夜寫程式改 Bug，黑客松連撐 48 小時沒睡，鍵盤聲成了青春的配樂。",
+      "大三開始天天刷 LeetCode，室友在打電動，你在白板前背紅黑樹與動態規劃。",
+      "專題 demo 前一晚整個伺服器掛掉，全組喝光六罐紅牛才在天亮前把系統救回來。"
+    ],
+    hunt: [
+      "白板演算法面試卡了一題，回家檢討到半夜，最後靠著紮實 Side Project 拿下 Offer。",
+      "歷經四輪技術面與英文主管關，終於從眾多競爭者中殺出重圍。"
+    ],
+    work: [
+      "每天早上站會 Scrum，下午狂修 Production Bug，上線前夕 Rollback 驚魂讓人瞬間清醒。",
+      "約會到一半手機跳出告警訊息，女友看著你掏出筆電回 Slack，無奈嘆了口氣。",
+      "雖然彈性上班偶爾能遠距，但技術更新快到不敢鬆懈，下班後還得自己追新框架。",
+      "股票 RSU 終於解鎖一筆，轉頭先把電腦椅子換成兩萬塊的人體工學椅犒賞自己的腰。"
+    ],
+    society: "長輩總以為「念資工就是很會修電腦、幫我灌 Windows」。朋友羨慕你能在咖啡廳遠距辦公，卻沒看見追趕技術浪潮與隨時怕被裁員洗牌的焦慮。"
+  },
+  med_doc: {
+    label: "醫學牙醫",
+    society: "長輩眼中的相親市場天花板，過年親戚最愛說：「以後看病掛號就靠你啦！」但只有你自己知道，這份光環是用無數個 28 小時值班夜、睡不飽的眼袋與沉重的醫療責任換來的。"
+  },
+  nurs: {
+    label: "護理醫療",
+    uni: [
+      "在「{uMajor}」示教室狂練打針、抽血與翻身，手背被練習針扎得像蜂窩一樣。",
+      "醫院實習每天早上六點集合，護理紀錄寫到凌晨兩點，被學姊電到躲進樓梯間偷哭。",
+      "大四拼死刷護理師國考題庫，考過放榜那天覺得肩上的石頭終於掉下來一半。"
+    ],
+    hunt: [
+      "醫院面試幾乎沒問太多，第一句就問：「急診跟加護病房可以接受嗎？能輪花花班嗎？」"
+    ],
+    work: [
+      "在「{comp}」輪三班花花班，忙到一整天沒喝到兩口水、不敢上廁所，膀胱炎成了職業病。",
+      "凌晨病房突然急救壓胸，全員腎上腺素飆到頂點，把病人拉回來那一秒手都在發抖。",
+      "好不容易下大夜班想補眠，回家卻接到親友訊息問「為什麼不趕快結婚？」。",
+      "面對情緒失控的家屬耐心安撫完，轉身回到護理站深呼吸一口氣，又繼續下一床給藥。"
+    ],
+    society: "社會嘴上常喊「醫護人員辛苦了」，但一講到調薪與改善護病比就安靜；家人心疼你的黑眼圈與作息，每次聚餐都勸你「要不要轉去診所或門診？」。"
+  },
+  pharm_bio: {
+    label: "藥學與生科",
+    uni: [
+      "「{uMajor}」天天泡在實驗室養細胞、跑電泳，週末還得默默回學校換培養液。",
+      "有機化學與藥理學厚得像磚頭，期末考前整間宿舍都在背機轉跟受體名稱。",
+      "實驗數據連跑三次都失敗，指導教授皺眉問「你昨晚有顧嗎？」讓人瞬間冒冷汗。"
+    ],
+    hunt: [
+      "畢業看著求職網上的碩士起薪，忍不住跟念電資的室友苦笑：「我們好像真的選錯行了。」",
+      "藥師考照後在醫院與連鎖藥局之間天人交戰，最後挑了離家較近的那一家開始站櫃。"
+    ],
+    work: [
+      "在「{comp}」重複做著品管檢驗／研發實驗，數據沒過就得加班重來，連週末都得掛念樣品。",
+      "藥局站一整天包藥衛教、處理奧客問東問西，下班脫掉鞋子時腳底板痛到像踩針。",
+      "看著身邊同學轉去當業務或科技廠設備，心裡偶爾閃過「如果當年咬牙轉考電資呢？」。",
+      "熬過無數次失敗實驗終於做出一筆漂亮數據，團隊在茶水間開了一包洋芋片慶祝。"
+    ],
+    society: "網路名梗「一日生科，終生科科」讓長輩與朋友都替你捏冷汗；藥師則常被親戚認為「穩定又好賺」，卻沒人看見整天久站、重複核藥的高強度消耗。"
+  },
+  finance: {
+    label: "金融與會計",
+    uni: [
+      "「{uMajor}」大學四年考了滿手金融證照，社團都在辦投資競賽與商業個案簡報。",
+      "大三開始穿西裝套裝跑企業實習，同學還在穿拖鞋上課，你已經在煩惱履歷排版。",
+      "為了進金控 MA 儲備幹部，每週跟戰友練英文個案辯論到凌晨。"
+    ],
+    hunt: [
+      "跑完四大會計師事務所跟金控團體面試，最後擠進高壓但履歷漂亮的「{comp}」。"
+    ],
+    work: [
+      "忙季直接睡在「{comp}」會議室，報稅季跟查帳財報堆成山，咖啡喝到胃食道逆流。",
+      "穿著筆挺西裝擠早高峰捷運，看起來光鮮亮麗，其實腦袋裡全是這個月的業績 KPI。",
+      "客戶一句「這個模型明天早上重給我一份」，原本排好的約會晚餐瞬間泡湯。",
+      "年底年終入帳比想像中香，但看看自己這一年加班換來的黑眼圈，覺得真的不容易。"
+    ],
+    society: "外人看你穿西裝套裝吹冷氣、領著不錯的年終，總覺得光鮮體面；只有同行才知道背業績、查帳忙季與法遵壓力的靈魂耗損有多驚人。"
+  },
+  law_pub: {
+    label: "法律與公職",
+    uni: [
+      "「{uMajor}」扛著厚到能防身的六法全書，每天在圖書館搶固定位背法條與判例。",
+      "大四開始補習班從早坐到晚，模擬考分數起伏不定，焦慮到半夜睡不著。",
+      "同學已經在規劃畢業旅行，你還在書桌前把憲法跟民訴講義翻到破爛。"
+    ],
+    hunt: [
+      "放榜那天手抖著點開榜單，一邊兼職當助理一邊啃書的日子終於迎來答案。"
+    ],
+    work: [
+      "在「{comp}」案件多到像山一樣，寫狀紙寫到凌晨三點，隔天還要趕場跑法院開庭。",
+      "當事人半夜打電話奪命連環 call 崩潰求助，你深呼吸一口氣繼續專業安撫。",
+      "公職日常被無止境的公文、簽呈與質詢資料淹沒，下班只想關掉手機放空。"
+    ],
+    society: "過年親戚一有房租或車禍糾紛就找你「免費諮詢一下，反正你是律師嘛！」；考上公職長輩就說「鐵飯碗超穩」，卻沒看見裡頭的僵化與壓力。"
+  },
+  arch_civil: {
+    label: "建築與營建",
+    uni: [
+      "「{uMajor}」評圖前三天集體不睡覺，系館地板睡滿人，割模型割到手貼滿 OK 繃。",
+      "結構力學與測量實習在操場曬成黑炭，同學笑說還沒畢業就已經先準備當工地人。"
+    ],
+    hunt: [
+      "頂著太陽跑了幾家工地與事務所面試，最後接下「{comp}」的現場工程師／設計師職務。"
+    ],
+    work: [
+      "戴著安全帽頂著 38 度大太陽在工地監工，鞋底永遠沾著泥土與水泥粉塵。",
+      "業主一句「這面牆往左移三十公分」，熬了三天的施工圖直接全部打掉重練。",
+      "灌漿搶進度一路盯到深夜，回頭看著原本的空地一層層長成大樓，突然覺得有點驕傲。"
+    ],
+    society: "長輩看你曬得黝黑常問：「讀到大學怎麼像在做工？」大家只覺得建商蓋房很好賺，卻沒人看到第一線風吹日曬、扛安全責任有多辛苦。"
+  },
+  design_media: {
+    label: "設計與傳播",
+    uni: [
+      "「{uMajor}」系館凌晨三點依然燈火通明，畢展燒光所有打工積蓄，只為了做出完美作品。",
+      "熬夜剪片、排版、改海報到眼睛乾澀，同學互相笑稱「沒肝哪能叫設計／傳播人」。"
+    ],
+    hunt: [
+      "作品集改到第十版、試稿被白嫖了兩次，面試還被問「能不能順便剪片＋寫文案＋拍片？」。"
+    ],
+    work: [
+      "客戶回一句「幫我再大一點、要有質感但不要太貴」，你在螢幕前深呼吸了十秒才回「好的」。",
+      "截稿倒數半小時盯著後台點閱數焦慮，演算法一改整週的企劃直接白做。",
+      "雖然薪水不算頂高，但看到自己的作品真的出現在街頭看板或熱搜上，還是忍不住偷笑。"
+    ],
+    society: "親戚總愛說：「學設計很輕鬆吧，順便幫我做張免費長輩圖！」外界只看見光鮮亮麗的作品與流量，卻看不到背後廉價加班與被催稿的崩潰。"
+  },
+  edu_human: {
+    label: "教育與人文",
+    uni: [
+      "「{uMajor}」在教案、文本與心理統計之間打轉，常在咖啡廳跟同學聊理想聊到打烊。",
+      "教育系忙著試教與板書練習；文史外語系則在報告、社團營隊與未來迷惘中尋找方向。"
+    ],
+    hunt: [
+      "考教甄背著教具全台跑透透，或拿著人文學歷在職場投履歷，學會用溝通力替自己加分。"
+    ],
+    work: [
+      "白天在教室管 30 個學生，晚上十點還在回恐龍家長的 LINE 訊息，嗓子沙啞到喝膨大海。",
+      "放寒暑假還要備課、寫評鑑與辦營隊，沒有外界想像中那麼清閒。",
+      "在「{comp}」從行政企劃一路磨練，把同理心與表達力練成別人搶不走的軟實力。"
+    ],
+    society: "長輩最愛說：「當老師最爽了，每年都有寒暑假！」對文組則常貼上「不好找工作」的標籤，卻忽略了陪伴孩子與理解人心其實是最難被取代的價值。"
+  }
+};
+
+function getMajorProfileKey(majorId, sector) {
+  if (majorId === "med" || majorId === "dent") return "med_doc";
+  if (majorId === "nurs" || sector === "醫療前線") return "nurs";
+  if (majorId === "pharm" || majorId === "bio" || majorId === "agri" || sector === "生技與研究" || sector === "生技與農食") return "pharm_bio";
+  if (majorId === "cs" || majorId === "im") return "software";
+  if (sector === "半導體與科技") return "tech_hw";
+  if (sector === "金融業" || sector === "金融與保險") return "finance";
+  if (sector === "法政" || sector === "法律與公共") return "law_pub";
+  if (majorId === "arch" || majorId === "ce" || sector === "營建與工程") return "arch_civil";
+  if (sector === "設計與媒體") return "design_media";
+  return "edu_human";
+}
+
 function buildYearlyStoryTimeline(mode, startYear, endYear = 2027, ctx = {}) {
   const sY = clamp(Math.round(startYear), 1982, 2026);
   const eY = Math.max(sY + 1, Math.min(2027, Math.round(endYear)));
@@ -10255,13 +10437,20 @@ function renderModeMajor(root) {
         monthly: cm.startMonthly || (isMedPath ? 8.2 : 4.0),
         annual: cm.startAnnual || (isMedPath ? 115 : 54)
       };
+      const profKey = cm.profileKey || getMajorProfileKey(uObj.id, cm.sector);
+      const prof = MAJOR_SECTOR_PROFILES[profKey] || MAJOR_SECTOR_PROFILES.edu_human;
+      let usedSocietyNote = false;
       const huntPoolKey = isWeakStart ? "weak" : (isStrongStart ? "strong" : (isHustleStart ? "hustle" : "mid"));
+      const baseHuntSub = isMedPath
+        ? pickRichStory(RICH_MODE_STORIES.major.medJobHunt, firstRec, majorUsed)
+        : pickRichStory(RICH_MODE_STORIES.major.jobHunt[huntPoolKey], firstRec, majorUsed);
+      const extraHunt = (!isMedPath && prof.hunt && prof.hunt.length)
+        ? ` ${pickRichStory(prof.hunt, firstRec, majorUsed)}`
+        : "";
       majorMilestones[enterWorkY].push({
         pill: `${enterWorkY}${isMedPath ? "執業" : "入職"}`,
         title: `入職「${firstRec.comp}」・${firstRec.grade}`,
-        sub: isMedPath
-          ? pickRichStory(RICH_MODE_STORIES.major.medJobHunt, firstRec, majorUsed)
-          : pickRichStory(RICH_MODE_STORIES.major.jobHunt[huntPoolKey], firstRec, majorUsed)
+        sub: baseHuntSub + extraHunt
       });
 
       const gNameShort = gObj ? gObj.name.replace(/（\d+年）/, "") : "";
@@ -10277,8 +10466,8 @@ function renderModeMajor(root) {
           const rec = cyMap[y];
           const workN = rec ? rec.wn : Math.max(1, y - enterWorkY + 1);
           const vars = rec
-            ? { comp: rec.comp, grade: rec.grade, monthly: rec.monthly, annual: rec.annual, delta: rec.deltaText, n: workN }
-            : { comp: cm.company, grade: cm.role, monthly: "-", annual: cm.annualSalary, delta: "", n: workN };
+            ? { comp: rec.comp, grade: rec.grade, monthly: rec.monthly, annual: rec.annual, delta: rec.deltaText, n: workN, uMajor: uNameShort }
+            : { comp: cm.company, grade: cm.role, monthly: "-", annual: cm.annualSalary, delta: "", n: workN, uMajor: uNameShort };
 
           if (world && st !== "work") {
             if (y === 2020) return { sub: isMedPath ? `疫情爆發，醫院全面管制，「${uNameShort}」見習／實習戴上 N95 與面罩，直接站在防疫第一線旁邊。` : `「${st === "grad" ? gNameShort + "所" : uNameShort}」突然改成遠距上課，盯著視訊螢幕敲報告，青春就這樣戴上了口罩。` };
@@ -10297,9 +10486,12 @@ function renderModeMajor(root) {
             }
             const gLabel = ["", "大一", "大二", "大三", "大四", "延畢", "實習"][Math.min(6, Math.max(1, uniGrade))];
             const focus = uL.study >= 4 ? "study" : (uL.love >= 4 ? "love" : (uL.club >= 4 ? "club" : (uL.work >= 4 ? "work" : "balanced")));
+            const useSectorUni = prof.uni && prof.uni.length && (uniGrade === 2 || uniGrade === 3 || Math.random() < 0.55);
             return {
               title: `${y} 年・${uNameShort}${gLabel}`,
-              sub: pickRichStory(RICH_MODE_STORIES.major.uni[focus], { uMajor: uNameShort, grade: gLabel }, majorUsed)
+              sub: useSectorUni
+                ? pickRichStory(prof.uni, { uMajor: uNameShort, grade: gLabel }, majorUsed)
+                : pickRichStory(RICH_MODE_STORIES.major.uni[focus], { uMajor: uNameShort, grade: gLabel }, majorUsed)
             };
           }
           if (st === "grad") {
@@ -10308,6 +10500,15 @@ function renderModeMajor(root) {
             return {
               title: `${y} 年・${gNameShort}所${gLbl}`,
               sub: pickRichStory(RICH_MODE_STORIES.major.grad[gFocus], { gMajor: gNameShort, gLbl }, majorUsed)
+            };
+          }
+
+          // 2025/2026 穿插一段「社會對這份職業的聲音」
+          if (!usedSocietyNote && (y === 2025 || y === 2026) && prof.society) {
+            usedSocietyNote = true;
+            return {
+              title: `${y} 年・外界看「${vars.comp}」的你`,
+              sub: prof.society
             };
           }
 
@@ -10371,9 +10572,12 @@ function renderModeMajor(root) {
             if (y === 2023) return { sub: `AI 元年衝擊產業，在「${vars.comp}」擔任 ${vars.grade}（年薪 ${vars.annual} 萬）的你趕緊把新工具裝進工作流。` };
             return null;
           }
+          const useSectorWork = prof.work && prof.work.length && Math.random() < 0.72;
           return {
             title: `${y} 年・${vars.comp}（${vars.grade}）`,
-            sub: pickRichStory(RICH_MODE_STORIES.major.work.daily, vars, majorUsed)
+            sub: useSectorWork
+              ? pickRichStory(prof.work, vars, majorUsed)
+              : pickRichStory(RICH_MODE_STORIES.major.work.daily, vars, majorUsed)
           };
         },
         endTitle: `2027｜${cm.company.split(" / ")[0]}・${cm.role}`,
@@ -11098,6 +11302,7 @@ function buildMajorResult() {
     headline, summary: finalSummary,
     careerMeta: {
       companyTier, tierLabel, company, role: roleBase[levelIdx],
+      sector, profileKey: getMajorProfileKey(finalMajor.id, sector),
       studyS, clubS, loveS, workS, topChance, annualSalary,
       firstCompany, startGrade, startMonthly, startAnnual,
       isWeakOpen, isStrongOpen, isHustleOpen,
@@ -11114,6 +11319,7 @@ function buildMajorResult() {
       { name: "學涯軌跡", meta: eduStr, rightTop: `${ms.major.uniYear}`, rightSub: "入學", cls: "" },
       { name: `首份工作｜${firstCompany}`, meta: `${gradEndYear} 年畢業加入「${firstCompany}」，職等「${startGrade}」，起薪月領 ${startMonthly} 萬（預估年薪約 ${startAnnual} 萬）。${isWeakOpen ? "（因在學投入度偏低，求職碰壁後從底層出發）" : (isStrongOpen ? "（憑在學表現直通一線大廠）" : "")}`, rightTop: `${startAnnual} 萬`, rightSub: startGrade, cls: "" },
       { name: "升遷與跳槽軌跡", meta: promoHighlights, rightTop: `${fmtMoney(annualSalary)}`, rightSub: "2027 年薪", cls: "text-green" },
+      { name: "社會對這份職業的聲音", meta: (MAJOR_SECTOR_PROFILES[getMajorProfileKey(finalMajor.id, sector)] || MAJOR_SECTOR_PROFILES.edu_human).society, rightTop: (MAJOR_SECTOR_PROFILES[getMajorProfileKey(finalMajor.id, sector)] || MAJOR_SECTOR_PROFILES.edu_human).label, rightSub: "社會眼光", cls: "" },
       { name: `校園命運｜${fateEv.tag}`, meta: `${fateEv.text}（本次大廠錄取率約 ${Math.round(topChance * 100)}%，擲中「${tierLabel}」）`, rightTop: tierLabel, rightSub: "隨機機運", cls: "" },
       { name: `AI 浪潮｜${aiBadge}`, meta: aiStory, rightTop: "2027", rightSub: aiBadge, cls: aiBadge === "AI 飛黃騰達" ? "text-green" : (aiBadge === "受 AI 衝擊" ? "text-red" : "") },
       { name: "時代記憶｜世界大事件", meta: eventTimelineText, rightTop: `${ms.major.uniYear}–27`, rightSub: "親歷時代", cls: "" },
