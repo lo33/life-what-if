@@ -10374,10 +10374,17 @@ function renderModeMajor(root) {
     ms.major.gradYear = clamp(ms.major.uniYear + 4, ms.major.uniYear + 3, 2026);
     Sound.click(); renderModeMajor(root);
   });
-  document.getElementById("mm-umaj").addEventListener("change", (e) => { ms.major.uMajorId = e.target.value; Sound.click(); });
+  document.getElementById("mm-umaj").addEventListener("change", (e) => {
+    ms.major.uMajorId = e.target.value;
+    Sound.click();
+    saveModeState();
+    const freshU = allMajors.find(m => m.id === ms.major.uMajorId) || allMajors[0];
+    const barMeta = document.getElementById("bb-info");
+    if (barMeta) barMeta.textContent = `${ms.major.uniYear} ${freshU.name.replace(/（\d+年）/, "")}`;
+  });
   root.querySelectorAll("[data-mm-gp]").forEach(b => b.addEventListener("click", () => {
     ms.major.gradPath = b.dataset.mmGp;
-    Sound.click(); renderModeMajor(root);
+    Sound.click(); saveModeState(); renderModeMajor(root);
   }));
   root.querySelectorAll("[data-life-scope]").forEach(b => b.addEventListener("click", () => {
     const scope = b.dataset.lifeScope;
@@ -10394,15 +10401,27 @@ function renderModeMajor(root) {
     saveModeState();
   }));
   const gyrEl = document.getElementById("mm-gyr");
-  if (gyrEl) gyrEl.addEventListener("change", (e) => { ms.major.gradYear = Number(e.target.value); Sound.click(); });
+  if (gyrEl) gyrEl.addEventListener("change", (e) => { ms.major.gradYear = Number(e.target.value); Sound.click(); saveModeState(); });
   const gmajEl = document.getElementById("mm-gmaj");
-  if (gmajEl) gmajEl.addEventListener("change", (e) => { ms.major.gMajorId = e.target.value; Sound.click(); });
+  if (gmajEl) gmajEl.addEventListener("change", (e) => { ms.major.gMajorId = e.target.value; Sound.click(); saveModeState(); });
 
-  const uObj = allMajors.find(m => m.id === ms.major.uMajorId) || allMajors[0];
+  const uInitObj = allMajors.find(m => m.id === ms.major.uMajorId) || allMajors[0];
   setModeBottomBar(
-    `${ms.major.uniYear} ${uObj.name.replace(/（\d+年）/, "")}`,
+    `${ms.major.uniYear} ${uInitObj.name.replace(/（\d+年）/, "")}`,
     "跳到 2027 看職涯結果 →",
     () => {
+      // 永遠在點擊當下重讀畫面上的最新科系與年份，避免閉包抓到上一把的舊科系
+      const uMajNow = document.getElementById("mm-umaj");
+      if (uMajNow && uMajNow.value) ms.major.uMajorId = uMajNow.value;
+      const gMajNow = document.getElementById("mm-gmaj");
+      if (gMajNow && gMajNow.value) ms.major.gMajorId = gMajNow.value;
+      const uYrNow = document.getElementById("mm-uyr");
+      if (uYrNow && uYrNow.value) ms.major.uniYear = Number(uYrNow.value);
+      const gYrNow = document.getElementById("mm-gyr");
+      if (gYrNow && gYrNow.value) ms.major.gradYear = Number(gYrNow.value);
+      saveModeState();
+
+      const uObj = allMajors.find(m => m.id === ms.major.uMajorId) || allMajors[0];
       const res = buildMajorResult();
       Sound.confirm();
       const uNameShort = uObj.name.replace(/（\d+年）/, "");
