@@ -9698,66 +9698,65 @@ function runInvestChartAnimation(items, firstYr, onDone) {
   const titleLabel = items.length > 1 ? `投資組合（${items.length} 檔）` : primaryName;
 
   overlay.innerHTML = `
-    <div class="montage-frame" id="inv-chart-frame" data-era="gold" style="max-width:410px;width:calc(100% - 28px);padding:20px 18px 18px;gap:12px;">
+    <div class="montage-frame" id="inv-chart-frame" style="background:radial-gradient(380px 300px at 50% 18%, rgba(217,167,74,0.16), transparent 72%),linear-gradient(180deg, #191512 0%, #0E0B09 100%);color:#F7F1E5;border:1px solid rgba(217,167,74,0.34);max-width:410px;width:calc(100% - 28px);min-height:auto;border-radius:22px;padding:22px 18px 18px;gap:13px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
       <div class="montage-corner tl"></div>
       <div class="montage-corner tr"></div>
       <div class="montage-corner bl"></div>
       <div class="montage-corner br"></div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
-        <span class="montage-kicker" style="margin:0;letter-spacing:0.12em;">資產成長曲線</span>
-        <span id="ic-year-age" class="num" style="font-size:12px;font-weight:700;color:#E8D6B5;background:rgba(217,167,74,0.14);border:1px solid rgba(217,167,74,0.3);padding:3px 9px;border-radius:999px;">${startY} 年・${series[0].age} 歲</span>
+        <span class="montage-kicker" style="margin:0;letter-spacing:0.12em;color:#E8C476;font-size:12px;font-weight:800;">資產成長曲線</span>
+        <span id="ic-year-age" class="num" style="font-size:13px;font-weight:800;color:#FFF4D8;background:rgba(217,167,74,0.22);border:1px solid rgba(217,167,74,0.45);padding:4px 10px;border-radius:999px;">${startY} 年・${series[0].age} 歲</span>
       </div>
 
       <div style="width:100%;text-align:left;">
-        <div style="font-size:12px;color:rgba(245,239,227,0.65);font-weight:600;margin-bottom:2px;">${escapeHtml(titleLabel)}・帳面總市值</div>
+        <div style="font-size:13px;color:rgba(255,248,235,0.88);font-weight:700;margin-bottom:3px;">${escapeHtml(titleLabel)}・帳面總市值</div>
         <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-          <div id="ic-val" class="num" style="font-size:32px;font-weight:900;letter-spacing:-0.02em;line-height:1.05;color:#FF6B5E;">${fmtMoney(series[0].val)}</div>
-          <div id="ic-pct" class="num" style="font-size:13px;font-weight:800;padding:3px 8px;border-radius:6px;background:rgba(255,107,94,0.16);color:#FF8B7F;">+0%</div>
+          <div id="ic-val" class="num" style="font-size:34px;font-weight:900;letter-spacing:-0.02em;line-height:1.08;color:#FF6B5E;">${fmtMoney(series[0].val)}</div>
+          <div id="ic-pct" class="num" style="font-size:14px;font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(255,107,94,0.22);color:#FFA096;">+0%</div>
         </div>
-        <div id="ic-gain" class="num" style="font-size:12px;color:rgba(245,239,227,0.72);margin-top:3px;">本金 ${fmtMoney(series[0].cost)}・損益 +0 萬</div>
+        <div id="ic-gain" class="num" style="font-size:13px;font-weight:600;color:rgba(255,248,235,0.86);margin-top:4px;">本金 ${fmtMoney(series[0].cost)}・損益 +0 萬</div>
       </div>
 
-      <div style="width:100%;background:rgba(16,13,11,0.68);border:1px solid rgba(217,167,74,0.22);border-radius:14px;padding:8px 8px 4px;box-sizing:border-box;">
+      <div style="width:100%;background:rgba(10,8,6,0.72);border:1px solid rgba(217,167,74,0.26);border-radius:14px;padding:10px 8px 6px;box-sizing:border-box;">
         <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;" aria-hidden="true">
           <defs>
             <linearGradient id="icAreaPos" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#FF6B5E" stop-opacity="0.38" />
-              <stop offset="100%" stop-color="#FF6B5E" stop-opacity="0.02" />
+              <stop offset="0%" stop-color="#FF6B5E" stop-opacity="0.42" />
+              <stop offset="100%" stop-color="#FF6B5E" stop-opacity="0.03" />
             </linearGradient>
             <linearGradient id="icAreaNeg" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.32" />
-              <stop offset="100%" stop-color="#4ADE80" stop-opacity="0.02" />
+              <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#4ADE80" stop-opacity="0.03" />
             </linearGradient>
             <filter id="icGlow" x="-40%" y="-40%" width="180%" height="180%">
               <feGaussianBlur stdDeviation="3.2" result="blur"/>
               <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
             </filter>
           </defs>
-          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-          <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-          <line x1="${padL}" y1="${clamp(baseLineY, padT, padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${clamp(baseLineY, padT, padT + plotH).toFixed(1)}" stroke="rgba(217,167,74,0.38)" stroke-dasharray="4 4"/>
-          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.14)"/>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(255,255,255,0.10)" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="rgba(255,255,255,0.10)" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${clamp(baseLineY, padT, padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${clamp(baseLineY, padT, padT + plotH).toFixed(1)}" stroke="rgba(217,167,74,0.46)" stroke-dasharray="4 4"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.20)"/>
           <path id="ic-area" d="" fill="url(#icAreaPos)"/>
           <path id="ic-line" d="" fill="none" stroke="#FF6B5E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle id="ic-pulse" cx="${coords[0].x}" cy="${coords[0].y}" r="8" fill="#FF6B5E" fill-opacity="0.28"/>
+          <circle id="ic-pulse" cx="${coords[0].x}" cy="${coords[0].y}" r="8" fill="#FF6B5E" fill-opacity="0.32"/>
           <circle id="ic-dot" cx="${coords[0].x}" cy="${coords[0].y}" r="4.5" fill="#FFF" stroke="#FF6B5E" stroke-width="2.5" filter="url(#icGlow)"/>
-          <text x="${padL}" y="${H - 5}" fill="rgba(245,239,227,0.52)" font-size="10" font-weight="700">${startY}</text>
-          <text x="${W - padR}" y="${H - 5}" fill="rgba(245,239,227,0.52)" font-size="10" font-weight="700" text-anchor="end">2027</text>
-          <text x="${padL + 2}" y="${padT - 5}" fill="rgba(245,239,227,0.45)" font-size="9" font-weight="600">最高 ${escapeHtml(fmtMoney(maxRaw))}${useLog ? "（對數刻度）" : ""}</text>
+          <text x="${padL}" y="${H - 4}" fill="rgba(255,248,235,0.82)" font-size="11" font-weight="700">${startY}</text>
+          <text x="${W - padR}" y="${H - 4}" fill="rgba(255,248,235,0.82)" font-size="11" font-weight="700" text-anchor="end">2027</text>
         </svg>
       </div>
 
-      <div style="min-height:46px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;">
-        <div id="ic-event" style="display:inline-block;font-size:11px;font-weight:800;color:#F3C66A;background:rgba(217,167,74,0.14);border:1px solid rgba(217,167,74,0.3);border-radius:999px;padding:2px 10px;">起點・${startY} 年進場</div>
-        <div id="ic-sub" style="font-size:12px;color:rgba(245,239,227,0.78);line-height:1.45;">投入 ${fmtMoney(series[0].cost)}，讓時間開始滾動複利</div>
+      <div style="min-height:50px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;">
+        <div id="ic-event" style="display:inline-block;font-size:12px;font-weight:800;color:#FFE291;background:rgba(217,167,74,0.20);border:1px solid rgba(217,167,74,0.42);border-radius:999px;padding:3px 12px;">起點・${startY} 年進場</div>
+        <div id="ic-sub" style="font-size:13px;font-weight:500;color:#F7F1E5;line-height:1.5;">投入 ${fmtMoney(series[0].cost)}，讓時間開始滾動複利</div>
       </div>
 
       <div class="montage-progress-wrap" style="width:100%;">
         <div class="montage-progress-fill" id="ic-fill" style="width:0%;"></div>
       </div>
       <div style="width:100%;display:flex;justify-content:flex-end;">
-        <button type="button" class="montage-skip" id="ic-skip" style="position:static;margin:0;">跳過 ›</button>
+        <button type="button" class="montage-skip" id="ic-skip" style="position:static;margin:0;color:#F7F1E5;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.24);">跳過 ›</button>
       </div>
     </div>
   `;
