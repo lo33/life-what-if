@@ -9686,23 +9686,25 @@ function renderModeInvest(root) {
     </div>
   `;
 
-  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
-  document.getElementById("mi-year").addEventListener("change", (e) => { Sound.click(); ms.invest.buyYear = Number(e.target.value); renderModeInvest(root); });
+  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.lastYearByYear = []; ms.invest.items = []; ms.screen = "hub"; saveModeState(); renderApp(); });
+  document.getElementById("mi-year").addEventListener("change", (e) => { Sound.click(); ms.invest.buyYear = Number(e.target.value); saveModeState(); renderModeInvest(root); });
   document.getElementById("mi-amt").addEventListener("input", (e) => {
     ms.invest.amount = Math.max(1, Number(e.target.value) || 1);
     const hint = document.getElementById("mi-quick-hint");
     if (hint) hint.textContent = `${buyYear} 年 ${active.name}・${fmtMoney(ms.invest.amount)}`;
   });
-  root.querySelectorAll("[data-mi-asset]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.invest.assetId = b.dataset.miAsset; renderModeInvest(root); }));
+  root.querySelectorAll("[data-mi-asset]").forEach(b => b.addEventListener("click", () => { Sound.click(); ms.invest.assetId = b.dataset.miAsset; saveModeState(); renderModeInvest(root); }));
   root.querySelectorAll("[data-inv-preset]").forEach(b => b.addEventListener("click", () => {
     const [aid, yr, amt] = b.dataset.invPreset.split(",");
     ms.invest.assetId = aid; ms.invest.buyYear = Number(yr); ms.invest.amount = Number(amt);
-    Sound.click(); renderModeInvest(root);
+    Sound.click(); saveModeState(); renderModeInvest(root);
   }));
   document.getElementById("btn-mi-add").addEventListener("click", () => {
+    const yrEl = document.getElementById("mi-year");
+    const liveYr = yrEl && yrEl.value ? Number(yrEl.value) : buyYear;
     const amt = Math.max(1, Math.round(Number(document.getElementById("mi-amt").value) || 30));
-    ms.invest.items.push({ id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 999), assetId: active.id, name: active.name, buyYear, amount: amt, leverage: 1 });
-    Sound.confirm(); saveModeState(); showToast(`已加入 ${buyYear} 年 ${active.name}`); renderModeInvest(root);
+    ms.invest.items.push({ id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 999), assetId: active.id, name: active.name, buyYear: liveYr, amount: amt, leverage: 1 });
+    Sound.confirm(); saveModeState(); showToast(`已加入 ${liveYr} 年 ${active.name}`); renderModeInvest(root);
   });
   root.querySelectorAll("[data-mi-del]").forEach(b => b.addEventListener("click", () => {
     ms.invest.items.splice(Number(b.dataset.miDel), 1); Sound.click(); saveModeState(); renderModeInvest(root);
@@ -9712,10 +9714,16 @@ function renderModeInvest(root) {
     ms.invest.items.length > 0 ? `已選 ${ms.invest.items.length} 筆投資` : `${buyYear} ${active.name}`,
     "跳到 2027 看財富結果 →",
     () => {
+      const yrEl = document.getElementById("mi-year");
+      const liveYr = yrEl && yrEl.value ? Number(yrEl.value) : buyYear;
+      if (yrEl && yrEl.value) ms.invest.buyYear = liveYr;
+      const amtEl = document.getElementById("mi-amt");
+      const liveAmt = Math.max(1, Math.round(Number((amtEl && amtEl.value) || ms.invest.amount || 30)));
+      ms.invest.amount = liveAmt;
       if (ms.invest.items.length === 0) {
-        const amt = Math.max(1, Math.round(Number(document.getElementById("mi-amt").value) || 30));
-        ms.invest.items.push({ id: "inv_" + Date.now(), assetId: active.id, name: active.name, buyYear, amount: amt, leverage: 1 });
+        ms.invest.items.push({ id: "inv_" + Date.now(), assetId: active.id, name: active.name, buyYear: liveYr, amount: liveAmt, leverage: 1 });
       }
+      saveModeState();
       const res = buildInvestResult();
       const firstYr = Math.min(...ms.invest.items.map(x => x.buyYear));
       Sound.confirm();
@@ -10045,16 +10053,17 @@ function renderModeHouse(root) {
     };
   };
 
-  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.screen = "hub"; saveModeState(); renderApp(); });
-  document.getElementById("mh-year").addEventListener("change", (e) => { Sound.click(); ms.house.buyYear = Number(e.target.value); renderModeHouse(root); });
+  document.getElementById("btn-to-hub").addEventListener("click", () => { Sound.click(); ms.lastYearByYear = []; ms.house.items = []; ms.screen = "hub"; saveModeState(); renderApp(); });
+  document.getElementById("mh-year").addEventListener("change", (e) => { Sound.click(); ms.house.buyYear = Number(e.target.value); saveModeState(); renderModeHouse(root); });
   document.getElementById("mh-city").addEventListener("change", (e) => {
     Sound.click();
     ms.house.city = e.target.value;
     ms.house.town = TAIWAN_HOUSE_TREE[ms.house.city][0].name;
+    saveModeState();
     renderModeHouse(root);
   });
-  document.getElementById("mh-town").addEventListener("change", (e) => { Sound.click(); ms.house.town = e.target.value; renderModeHouse(root); });
-  document.getElementById("mh-type").addEventListener("change", (e) => { Sound.click(); ms.house.typeId = e.target.value; renderModeHouse(root); });
+  document.getElementById("mh-town").addEventListener("change", (e) => { Sound.click(); ms.house.town = e.target.value; saveModeState(); renderModeHouse(root); });
+  document.getElementById("mh-type").addEventListener("change", (e) => { Sound.click(); ms.house.typeId = e.target.value; saveModeState(); renderModeHouse(root); });
   document.getElementById("mh-note").addEventListener("input", (e) => { ms.house.customNote = e.target.value; });
 
   document.getElementById("btn-mh-add").addEventListener("click", () => {
@@ -10069,7 +10078,18 @@ function renderModeHouse(root) {
     ms.house.items.length > 0 ? `已選 ${ms.house.items.length} 間房產` : `${ms.house.city} ${zone.name}`,
     "跳到 2027 看房價報告 →",
     () => {
+      const yEl = document.getElementById("mh-year");
+      if (yEl && yEl.value) ms.house.buyYear = Number(yEl.value);
+      const cEl = document.getElementById("mh-city");
+      if (cEl && cEl.value && TAIWAN_HOUSE_TREE[cEl.value]) ms.house.city = cEl.value;
+      const tEl = document.getElementById("mh-town");
+      if (tEl && tEl.value) ms.house.town = tEl.value;
+      const tpEl = document.getElementById("mh-type");
+      if (tpEl && tpEl.value) ms.house.typeId = tpEl.value;
+      const nEl = document.getElementById("mh-note");
+      if (nEl) ms.house.customNote = nEl.value;
       if (ms.house.items.length === 0) ms.house.items.push(makeItem());
+      saveModeState();
       const res = buildHouseResult();
       const firstYr = Math.min(...ms.house.items.map(x => x.buyYear));
       Sound.confirm();
@@ -11534,26 +11554,36 @@ function renderModeLove(root) {
 
   document.getElementById("btn-ml-back1").addEventListener("click", () => { Sound.click(); l.step = 1; renderModeLove(root); });
   root.querySelectorAll("[data-ml-mi]").forEach(b => b.addEventListener("click", () => { Sound.click(); l.marryIntent = b.dataset.mlMi; renderModeLove(root); }));
+  const updateLoveDock = () => {
+    const bm = document.getElementById("bb-info");
+    if (!bm) return;
+    bm.textContent = l.marryIntent === "yes" ? `${l.marriageYear} 結婚・${l.plannedKids} 子` : (l.marryIntent === "maybe" ? `順其自然・${l.plannedKids} 子` : `不婚・${l.plannedKids} 子`);
+  };
   const myrEl = document.getElementById("ml-myr");
-  if (myrEl) myrEl.addEventListener("change", (e) => { l.marriageYear = Number(e.target.value); Sound.click(); });
+  if (myrEl) myrEl.addEventListener("change", (e) => { l.marriageYear = Number(e.target.value); Sound.click(); saveModeState(); updateLoveDock(); });
   root.querySelectorAll("[data-ml-kids]").forEach(b => b.addEventListener("click", () => {
     l.plannedKids = Number(b.dataset.mlKids);
     if (l.plannedKids < 2) l.isTwins = false;
-    Sound.click(); renderModeLove(root);
+    Sound.click(); saveModeState(); renderModeLove(root);
   }));
   const cyrEl = document.getElementById("ml-cyr");
-  if (cyrEl) cyrEl.addEventListener("change", (e) => { l.childStartYear = Number(e.target.value); Sound.click(); });
+  if (cyrEl) cyrEl.addEventListener("change", (e) => { l.childStartYear = Number(e.target.value); Sound.click(); saveModeState(); updateLoveDock(); });
   const twBtn = document.getElementById("btn-ml-twins");
   if (twBtn) twBtn.addEventListener("click", () => {
     l.isTwins = !l.isTwins;
     if (l.isTwins && l.plannedKids < 2) l.plannedKids = 2;
-    Sound.click(); renderModeLove(root);
+    Sound.click(); saveModeState(); renderModeLove(root);
   });
 
   setModeBottomBar(
     l.marryIntent === "yes" ? `${l.marriageYear} 結婚・${l.plannedKids} 子` : (l.marryIntent === "maybe" ? `順其自然・${l.plannedKids} 子` : `不婚・${l.plannedKids} 子`),
     "跳到 2027 看感情結局 →",
     () => {
+      const mNow = document.getElementById("ml-myr");
+      if (mNow && mNow.value) l.marriageYear = Number(mNow.value);
+      const cNow = document.getElementById("ml-cyr");
+      if (cNow && cNow.value) l.childStartYear = Number(cNow.value);
+      saveModeState();
       const res = buildLoveResult();
       Sound.confirm();
       const loveMilestones = {};
@@ -12201,13 +12231,23 @@ function renderModeResult(root, res) {
   document.getElementById("btn-gen-share-img").addEventListener("click", () => openShareCardModal(res));
   document.getElementById("btn-replay-mode").addEventListener("click", () => {
     Sound.confirm();
+    ms.lastYearByYear = [];
+    if (res.mode === "invest") ms.invest.items = [];
+    if (res.mode === "house") ms.house.items = [];
+    if (res.mode === "love") ms.love.step = 1;
     ms.screen = "play";
+    saveModeState();
     renderApp();
     window.scrollTo({ top: 0 });
   });
   document.getElementById("btn-back-to-hub").addEventListener("click", () => {
     Sound.click();
+    ms.lastYearByYear = [];
+    ms.invest.items = [];
+    ms.house.items = [];
+    ms.love.step = 1;
     ms.screen = "hub";
+    saveModeState();
     renderApp();
     window.scrollTo({ top: 0 });
   });
