@@ -8226,7 +8226,7 @@ function createModeState() {
   return {
     screen: "hub", // hub | setup | play | result
     mode: "invest", // invest | house | major | love
-    player: { name: "", birthDate: "1995-05-15", birthYear: 1995, region: "台北市", customRegion: "" },
+    player: { name: "", gender: "male", birthDate: "1995-05-15", birthYear: 1995, region: "台北市", customRegion: "" },
     invest: { buyYear: 2018, assetId: "nvda", amount: 30, items: [] },
     house: { buyYear: 2018, city: "新竹縣", town: "竹北市（高鐵特區）", customNote: "", typeId: "elevator", items: [] },
     major: {
@@ -8258,17 +8258,25 @@ function loadModeState() {
     const raw = localStorage.getItem(MODE_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return (parsed && parsed.player) ? { ...createModeState(), ...parsed } : null;
+    return (parsed && parsed.player) ? { ...createModeState(), ...parsed, player: { ...createModeState().player, ...parsed.player } } : null;
   } catch (_) { return null; }
 }
 function getModeRegionDisplay() {
   return ms.player.region === "其他" ? (ms.player.customRegion || "其他地區") : ms.player.region;
 }
 function getModeAge2027() {
-  return Math.max(18, 2027 - (ms.player.birthYear || 1995));
+  return Math.max(13, 2027 - (ms.player.birthYear || 1995));
 }
 function getModeMinYear() {
   return clamp((ms.player.birthYear || 1995) + 18, 2000, 2026);
+}
+function getLoveMinYear() {
+  return clamp((ms.player.birthYear || 1995) + 13, 1988, 2025);
+}
+function getPartnerTerms() {
+  const g = ms.player && ms.player.gender;
+  if (g === "female") return { gf: "男朋友", spouse: "老公", exSpouse: "前夫", pronoun: "他" };
+  return { gf: "女朋友", spouse: "老婆", exSpouse: "前妻", pronoun: "她" };
 }
 
 function updateModeTopbar() {
@@ -9517,6 +9525,13 @@ function renderModeSetup(root) {
       </div>
       <form id="form-mode-start" class="card form-stack">
         <div class="field">
+          <label>性別</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+            <button type="button" class="dist-chip ${(ms.player.gender || "male") === "male" ? "active" : ""}" data-setup-gender="male" style="min-height:42px;font-size:14px;">男</button>
+            <button type="button" class="dist-chip ${ms.player.gender === "female" ? "active" : ""}" data-setup-gender="female" style="min-height:42px;font-size:14px;">女</button>
+          </div>
+        </div>
+        <div class="field">
           <label>出生日期</label>
           <div style="display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;width:100%;">
             <select id="inp-birth-y" class="select num" aria-label="出生年份">${yearOpts}</select>
@@ -9538,6 +9553,16 @@ function renderModeSetup(root) {
       </form>
     </section>
   `;
+
+  let selectedGender = ms.player.gender === "female" ? "female" : "male";
+  root.querySelectorAll("[data-setup-gender]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedGender = btn.dataset.setupGender;
+      ms.player.gender = selectedGender;
+      root.querySelectorAll("[data-setup-gender]").forEach(b => b.classList.toggle("active", b.dataset.setupGender === selectedGender));
+      Sound.click();
+    });
+  });
 
   const selY = document.getElementById("inp-birth-y");
   const selM = document.getElementById("inp-birth-m");
@@ -9576,17 +9601,18 @@ function renderModeSetup(root) {
     const bd = selD.value || "15";
     const region = selRegion.value;
     const customRegion = document.getElementById("inp-custom-region").value.trim();
-    ms.player = { name, birthDate: `${by}-${bm}-${bd}`, birthYear: by, region, customRegion };
+    ms.player = { name, gender: selectedGender, birthDate: `${by}-${bm}-${bd}`, birthYear: by, region, customRegion };
 
     const minY = getModeMinYear();
+    const loveMinY = getLoveMinYear();
     ms.invest.buyYear = clamp(ms.invest.buyYear || minY, minY, 2026);
     ms.house.buyYear = clamp(ms.house.buyYear || minY, minY, 2026);
     ms.major.uniYear = clamp(by + 18, 1993, 2025);
     ms.major.gradYear = clamp(ms.major.uniYear + 4, ms.major.uniYear + 3, 2026);
     ms.love.step = 1;
-    ms.love.eventYear = clamp(by + 20, minY, 2026);
-    ms.love.marriageYear = clamp(by + 27, minY, 2026);
-    ms.love.childStartYear = clamp(by + 29, minY, 2026);
+    ms.love.eventYear = clamp(by + 13, loveMinY, 2026);
+    ms.love.marriageYear = clamp(by + 27, Math.max(loveMinY, by + 18), 2026);
+    ms.love.childStartYear = clamp(by + 29, Math.max(loveMinY, by + 18), 2026);
 
     ms.screen = "play";
     saveModeState();
@@ -9598,12 +9624,261 @@ function renderModeSetup(root) {
 }
 
 /* ==========================================================================
-   模式 1：投資（年份、標的、金額 → 2027 財富報告）
+   投資篇專用：即時股票／資產成長曲線動畫
+   ========================================================================== */
+function runInvestChartAnimation(items, firstYr, onDone) {
+  const overlay = document.getElementById("montage");
+  if (!overlay) { onDone(); return; }
+  Sound.startBGM("finale");
+
+  const startY = clamp(firstYr, 2000, 2026);
+  const endY = 2027;
+  const birthYear = ms.player.birthYear || 1995;
+  const EVENT_BADGES = {
+    2008: "金融海嘯・腰斬考驗",
+    2009: "QE 大印鈔・谷底翻揚",
+    2015: "中國股災・震盪洗盤",
+    2020: "COVID-19・熔斷後暴衝",
+    2021: "三級警戒・全民狂熱",
+    2022: "暴力升息・股幣寒冬",
+    2023: "AI 元年・主浪點燃",
+    2024: "全球創高・複利爆發",
+    2025: "關稅震盪・高檔洗禮"
+  };
+
+  const primaryInv = items[0];
+  const primaryName = (primaryInv?.name || "投資組合").replace(/ \(.*\)/, "");
+  const series = [];
+  for (let y = startY; y <= endY; y++) {
+    let val = 0, cost = 0;
+    const boughtNames = [];
+    items.forEach(it => {
+      if (it.buyYear <= y) {
+        cost += it.amount;
+        val += getInvestmentValueAt(it, y);
+        if (it.buyYear === y) boughtNames.push(it.name.replace(/ \(.*\)/, ""));
+      }
+    });
+    const gain = val - cost;
+    const pct = cost > 0 ? (gain / cost) * 100 : 0;
+    const mult = cost > 0 ? val / cost : 1;
+    series.push({ year: y, age: Math.max(0, y - birthYear), val, cost, gain, pct, mult, boughtNames });
+  }
+
+  // 同步寫入逐年紀錄供 2027 詳情頁查閱
+  ms.lastYearByYear = series.map(pt => {
+    const ev = EVENT_BADGES[pt.year];
+    const tag = pt.boughtNames.length ? "買進" : (ev ? "大事" : (pt.gain >= 0 ? "獲利" : "回檔"));
+    const title = pt.boughtNames.length
+      ? `${pt.year} 年・買進「${pt.boughtNames.join("、")}」`
+      : (ev ? `${pt.year} 年・${ev}` : `${pt.year} 年・帳面 ${fmtMoney(pt.val)}`);
+    const sub = `總投入 ${fmtMoney(pt.cost)} → 帳面 ${fmtMoney(pt.val)}（${pt.gain >= 0 ? "+" : ""}${fmtMoney(pt.gain)}，${fmtSigned(pt.pct, 0)}%）`;
+    return { year: pt.year, pill: `${pt.year}`, title, sub, tag };
+  });
+
+  const minRaw = Math.min(...series.map(p => Math.min(p.val, p.cost)));
+  const maxRaw = Math.max(...series.map(p => p.val), 1);
+  const useLog = (maxRaw / Math.max(minRaw, 0.01)) > 10;
+  const mapVal = (v) => useLog ? Math.log10(Math.max(v, 0.1)) : v;
+  const lo = mapVal(minRaw * 0.92);
+  const hi = mapVal(maxRaw * 1.08);
+  const spanV = Math.max(hi - lo, 0.001);
+
+  const W = 320, H = 186, padL = 12, padR = 14, padT = 18, padB = 22;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const n = series.length;
+  const coords = series.map((pt, i) => ({
+    x: padL + (n <= 1 ? plotW : (i / (n - 1)) * plotW),
+    y: padT + plotH - ((mapVal(pt.val) - lo) / spanV) * plotH
+  }));
+  const baseLineY = padT + plotH - ((mapVal(series[0].cost) - lo) / spanV) * plotH;
+
+  const totalDur = Math.min(18000, Math.max(8500, n * 1150));
+  const titleLabel = items.length > 1 ? `投資組合（${items.length} 檔）` : primaryName;
+
+  overlay.innerHTML = `
+    <div class="montage-frame" id="inv-chart-frame" data-era="gold" style="max-width:410px;width:calc(100% - 28px);padding:20px 18px 18px;gap:12px;">
+      <div class="montage-corner tl"></div>
+      <div class="montage-corner tr"></div>
+      <div class="montage-corner bl"></div>
+      <div class="montage-corner br"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+        <span class="montage-kicker" style="margin:0;letter-spacing:0.12em;">資產成長曲線</span>
+        <span id="ic-year-age" class="num" style="font-size:12px;font-weight:700;color:#E8D6B5;background:rgba(217,167,74,0.14);border:1px solid rgba(217,167,74,0.3);padding:3px 9px;border-radius:999px;">${startY} 年・${series[0].age} 歲</span>
+      </div>
+
+      <div style="width:100%;text-align:left;">
+        <div style="font-size:12px;color:rgba(245,239,227,0.65);font-weight:600;margin-bottom:2px;">${escapeHtml(titleLabel)}・帳面總市值</div>
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
+          <div id="ic-val" class="num" style="font-size:32px;font-weight:900;letter-spacing:-0.02em;line-height:1.05;color:#FF6B5E;">${fmtMoney(series[0].val)}</div>
+          <div id="ic-pct" class="num" style="font-size:13px;font-weight:800;padding:3px 8px;border-radius:6px;background:rgba(255,107,94,0.16);color:#FF8B7F;">+0%</div>
+        </div>
+        <div id="ic-gain" class="num" style="font-size:12px;color:rgba(245,239,227,0.72);margin-top:3px;">本金 ${fmtMoney(series[0].cost)}・損益 +0 萬</div>
+      </div>
+
+      <div style="width:100%;background:rgba(16,13,11,0.68);border:1px solid rgba(217,167,74,0.22);border-radius:14px;padding:8px 8px 4px;box-sizing:border-box;">
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;" aria-hidden="true">
+          <defs>
+            <linearGradient id="icAreaPos" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FF6B5E" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#FF6B5E" stop-opacity="0.02" />
+            </linearGradient>
+            <linearGradient id="icAreaNeg" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#4ADE80" stop-opacity="0.02" />
+            </linearGradient>
+            <filter id="icGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.2" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${padT + plotH * 0.5}" x2="${W - padR}" y2="${padT + plotH * 0.5}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${clamp(baseLineY, padT, padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${clamp(baseLineY, padT, padT + plotH).toFixed(1)}" stroke="rgba(217,167,74,0.38)" stroke-dasharray="4 4"/>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.14)"/>
+          <path id="ic-area" d="" fill="url(#icAreaPos)"/>
+          <path id="ic-line" d="" fill="none" stroke="#FF6B5E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="ic-pulse" cx="${coords[0].x}" cy="${coords[0].y}" r="8" fill="#FF6B5E" fill-opacity="0.28"/>
+          <circle id="ic-dot" cx="${coords[0].x}" cy="${coords[0].y}" r="4.5" fill="#FFF" stroke="#FF6B5E" stroke-width="2.5" filter="url(#icGlow)"/>
+          <text x="${padL}" y="${H - 5}" fill="rgba(245,239,227,0.52)" font-size="10" font-weight="700">${startY}</text>
+          <text x="${W - padR}" y="${H - 5}" fill="rgba(245,239,227,0.52)" font-size="10" font-weight="700" text-anchor="end">2027</text>
+          <text x="${padL + 2}" y="${padT - 5}" fill="rgba(245,239,227,0.45)" font-size="9" font-weight="600">最高 ${escapeHtml(fmtMoney(maxRaw))}${useLog ? "（對數刻度）" : ""}</text>
+        </svg>
+      </div>
+
+      <div style="min-height:46px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;">
+        <div id="ic-event" style="display:inline-block;font-size:11px;font-weight:800;color:#F3C66A;background:rgba(217,167,74,0.14);border:1px solid rgba(217,167,74,0.3);border-radius:999px;padding:2px 10px;">起點・${startY} 年進場</div>
+        <div id="ic-sub" style="font-size:12px;color:rgba(245,239,227,0.78);line-height:1.45;">投入 ${fmtMoney(series[0].cost)}，讓時間開始滾動複利</div>
+      </div>
+
+      <div class="montage-progress-wrap" style="width:100%;">
+        <div class="montage-progress-fill" id="ic-fill" style="width:0%;"></div>
+      </div>
+      <div style="width:100%;display:flex;justify-content:flex-end;">
+        <button type="button" class="montage-skip" id="ic-skip" style="position:static;margin:0;">跳過 ›</button>
+      </div>
+    </div>
+  `;
+
+  overlay.classList.remove("hidden");
+  let finished = false;
+  let rafId = null;
+  let lastYearIdx = -1;
+  const startTime = performance.now();
+
+  const elYearAge = document.getElementById("ic-year-age");
+  const elVal = document.getElementById("ic-val");
+  const elPct = document.getElementById("ic-pct");
+  const elGain = document.getElementById("ic-gain");
+  const elLine = document.getElementById("ic-line");
+  const elArea = document.getElementById("ic-area");
+  const elDot = document.getElementById("ic-dot");
+  const elPulse = document.getElementById("ic-pulse");
+  const elEvent = document.getElementById("ic-event");
+  const elSub = document.getElementById("ic-sub");
+  const elFill = document.getElementById("ic-fill");
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    overlay.classList.add("hidden");
+    onDone();
+  };
+
+  const skipBtn = document.getElementById("ic-skip");
+  if (skipBtn) skipBtn.addEventListener("click", () => { Sound.click(); finish(); });
+
+  const renderAt = (t) => {
+    const f = clamp(t, 0, 1);
+    // 略帶緩衝讓末段加速更有震撼感
+    const pos = f * (n - 1);
+    const i0 = Math.min(n - 1, Math.floor(pos));
+    const i1 = Math.min(n - 1, i0 + 1);
+    const frac = pos - i0;
+
+    const p0 = series[i0], p1 = series[i1];
+    const c0 = coords[i0], c1 = coords[i1];
+    const curX = c0.x + (c1.x - c0.x) * frac;
+    const curY = c0.y + (c1.y - c0.y) * frac;
+    const curVal = p0.val + (p1.val - p0.val) * frac;
+    const curCost = p0.cost + (p1.cost - p0.cost) * frac;
+    const curGain = curVal - curCost;
+    const curPct = curCost > 0 ? (curGain / curCost) * 100 : 0;
+    const isPos = curGain >= 0;
+    const strokeCol = isPos ? "#FF6B5E" : "#4ADE80";
+
+    let dLine = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+    for (let k = 1; k <= i0; k++) dLine += ` L ${coords[k].x.toFixed(1)} ${coords[k].y.toFixed(1)}`;
+    if (frac > 0.001 && i1 !== i0) dLine += ` L ${curX.toFixed(1)} ${curY.toFixed(1)}`;
+    const bottomY = (padT + plotH).toFixed(1);
+    const dArea = `${dLine} L ${curX.toFixed(1)} ${bottomY} L ${coords[0].x.toFixed(1)} ${bottomY} Z`;
+
+    elLine.setAttribute("d", dLine);
+    elLine.setAttribute("stroke", strokeCol);
+    elArea.setAttribute("d", dArea);
+    elArea.setAttribute("fill", isPos ? "url(#icAreaPos)" : "url(#icAreaNeg)");
+    elDot.setAttribute("cx", curX.toFixed(1));
+    elDot.setAttribute("cy", curY.toFixed(1));
+    elDot.setAttribute("stroke", strokeCol);
+    elPulse.setAttribute("cx", curX.toFixed(1));
+    elPulse.setAttribute("cy", curY.toFixed(1));
+    elPulse.setAttribute("fill", strokeCol);
+    elPulse.setAttribute("r", (7 + Math.sin(performance.now() * 0.008) * 3).toFixed(1));
+
+    elVal.textContent = fmtMoney(curVal);
+    elVal.style.color = strokeCol;
+    elPct.textContent = `${fmtSigned(curPct, 0)}%`;
+    elPct.style.color = isPos ? "#FF8B7F" : "#86EFAC";
+    elPct.style.background = isPos ? "rgba(255,107,94,0.16)" : "rgba(74,222,128,0.16)";
+    elGain.textContent = `本金 ${fmtMoney(curCost)}・損益 ${curGain >= 0 ? "+" : ""}${fmtMoney(curGain)}`;
+    elFill.style.width = `${(f * 100).toFixed(1)}%`;
+
+    if (i0 !== lastYearIdx) {
+      lastYearIdx = i0;
+      elYearAge.textContent = `${p0.year} 年・${p0.age} 歲`;
+      const ev = EVENT_BADGES[p0.year];
+      if (p0.boughtNames.length) {
+        elEvent.textContent = `${p0.year}・買進 ${p0.boughtNames.join("、")}`;
+        elSub.textContent = `投入資金到位，帳面累計本金 ${fmtMoney(p0.cost)}`;
+      } else if (ev) {
+        elEvent.textContent = `${p0.year}・${ev}`;
+        elSub.textContent = p0.year === 2022 ? "熊市震盪最難熬，撐過低谷才能看見後面" : (p0.year === 2020 ? "全球熔斷恐慌後，資金浪潮重新改寫帳面" : (p0.year === 2023 ? "主升浪全面展開，時間複利開始加速" : `持有至今倍率 ${p0.mult.toFixed(1)}×`));
+      } else if (p0.year === 2027) {
+        elEvent.textContent = "2027・帳單揭曉";
+        elSub.textContent = `${isPos ? "最終獲利" : "最終虧損"} ${isPos ? "+" : ""}${fmtMoney(p0.gain)}（${p0.mult.toFixed(1)}×）`;
+      } else {
+        elEvent.textContent = `${p0.year}・持有第 ${p0.year - startY + 1} 年`;
+        elSub.textContent = isPos ? `穩穩抱住中，帳面 ${p0.mult.toFixed(1)}×` : "帳面暫時綠字，考驗耐心的時刻";
+      }
+      if (i0 > 0) Sound.click();
+    }
+  };
+
+  const step = (now) => {
+    if (finished) return;
+    const t = (now - startTime) / totalDur;
+    if (t >= 1) {
+      renderAt(1);
+      setTimeout(finish, 900);
+      return;
+    }
+    renderAt(t);
+    rafId = requestAnimationFrame(step);
+  };
+  renderAt(0);
+  rafId = requestAnimationFrame(step);
+}
+
+/* ==========================================================================
+   模式 1：投資（18 歲起年份、標的、金額 → 成長曲線動畫 → 2027 財富報告）
    ========================================================================== */
 function renderModeInvest(root) {
-  const minY = 2000;
+  const minY = clamp((ms.player.birthYear || 1995) + 18, 2000, 2026);
   const maxY = 2026;
-  const buyYear = clamp(ms.invest.buyYear || 2018, minY, maxY);
+  const buyYear = clamp(ms.invest.buyYear || minY, minY, maxY);
   ms.invest.buyYear = buyYear;
   const available = GAME_DATA.investments.filter(a => a.startYear <= buyYear);
   if (!available.find(a => a.id === ms.invest.assetId)) ms.invest.assetId = available[0].id;
@@ -9619,19 +9894,25 @@ function renderModeInvest(root) {
   const grpUs = available.filter(a => usIds.has(a.id));
   const grpTw = available.filter(a => twIds.has(a.id));
   const renderChip = (a) => `<button type="button" class="dist-chip ${a.id === ms.invest.assetId ? "active" : ""}" data-mi-asset="${a.id}">${escapeHtml(a.name)}</button>`;
+  const presetDefs = [
+    ["btc", Math.max(minY, 2010), 10, "比特幣"],
+    ["nvda", Math.max(minY, 2016), 30, "輝達"],
+    ["mu", Math.max(minY, 2020), 30, "美光 MU"],
+    ["tsmc", Math.max(minY, 2015), 50, "台積電"],
+    ["delta", Math.max(minY, 2020), 30, "台達電"]
+  ].map(([aid, yr, amt, lbl]) => {
+    const safeYr = clamp(yr, minY, maxY);
+    return `<button type="button" class="dist-chip" data-inv-preset="${aid},${safeYr},${amt}">${safeYr} ${lbl}</button>`;
+  }).join("");
 
   root.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;">
       <button type="button" class="mode-top-link" id="btn-to-hub">← 回首頁</button>
-      <span class="tag tag-gold">投資篇</span>
+      <span class="tag tag-gold">投資篇・18 歲起</span>
     </div>
     <div class="card" style="display:flex;flex-direction:column;gap:11px;">
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="dist-chip" data-inv-preset="btc,2010,10">2010 比特幣</button>
-        <button type="button" class="dist-chip" data-inv-preset="nvda,2016,30">2016 輝達</button>
-        <button type="button" class="dist-chip" data-inv-preset="mu,2020,30">2020 美光 MU</button>
-        <button type="button" class="dist-chip" data-inv-preset="tsmc,2015,50">2015 台積電</button>
-        <button type="button" class="dist-chip" data-inv-preset="delta,2020,30">2020 台達電</button>
+        ${presetDefs}
       </div>
 
       <div class="kv-2" style="grid-template-columns:1.35fr 1fr;gap:8px;">
@@ -9770,7 +10051,7 @@ function renderModeInvest(root) {
         endTitle: "帳單揭曉的時刻",
         endSub: "看看這幾年的耐心給了你多少倍"
       });
-      runModeMontage("資產時間線", firstYr, 2027, invTimeline, "finale", () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
+      runInvestChartAnimation(ms.invest.items, firstYr, () => { ms.lastResult = res; ms.screen = "result"; renderApp(); window.scrollTo({ top: 0 }); });
     }
   );
 }
@@ -11400,7 +11681,7 @@ function buildMajorResult() {
    模式 4：感情（結婚年份、生小孩年份、單身 → 誇張又戳心的 2027 劇本）
    ========================================================================== */
 function renderModeLove(root) {
-  const minY = getModeMinYear();
+  const minY = getLoveMinYear();
   const maxY = 2026;
   const years = [];
   for (let y = minY; y <= maxY; y++) years.push(y);
@@ -11408,11 +11689,12 @@ function renderModeLove(root) {
   const l = ms.love;
   if (!l.step) l.step = 1;
   l.eventYear = clamp(l.eventYear || minY, minY, maxY);
-  l.marriageYear = clamp(l.marriageYear || Math.min(2026, l.eventYear + 3), l.eventYear, maxY);
+  l.marriageYear = clamp(l.marriageYear || Math.min(2026, Math.max(l.eventYear + 3, (ms.player.birthYear || 1995) + 26)), l.eventYear, maxY);
   l.childStartYear = clamp(l.childStartYear || Math.min(2026, l.marriageYear + 1), l.eventYear, maxY);
   const activeScen = LOVE_SCENARIOS.find(s => s.id === l.scenarioId) || LOVE_SCENARIOS[0];
   l.scenarioId = activeScen.id;
 
+  const PT = getPartnerTerms();
   if (l.step === 1) {
     root.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -11425,15 +11707,19 @@ function renderModeLove(root) {
           <div class="mode-step-seg love"></div>
         </div>
         <div>
-          <h2 class="stage-title" style="font-size:21px;">那一年，如果重來一次⋯</h2>
-          <p class="stage-desc">選下轉折年份與最放不下的那個「如果」，下一步再決定你們想不想結婚、生幾個孩子。</p>
+          <h2 class="stage-title" style="font-size:21px;">從國中一年級開始，如果重來一次⋯</h2>
+          <p class="stage-desc">故事從 13 歲那年展開，看著另一半從「初戀、曖昧對象、${PT.gf}、求婚」一路變成「${PT.spouse}」甚至「${PT.exSpouse}」。</p>
         </div>
 
         <div class="kv-2" style="grid-template-columns:1.32fr 1fr;gap:8px;">
           <div class="field">
-            <label for="ml-eyr">轉折年份</label>
+            <label for="ml-eyr">轉折年份（13 歲起）</label>
             <select id="ml-eyr" class="select num">
-              ${years.map(y => `<option value="${y}" ${y === l.eventYear ? "selected" : ""}>${y}年（${Math.max(18, y - ms.player.birthYear)}歲）</option>`).join("")}
+              ${years.map(y => {
+                const age = Math.max(13, y - (ms.player.birthYear || 1995));
+                const stageLbl = age <= 15 ? "國中" : (age <= 18 ? "高中" : (age <= 22 ? "大學" : "出社會"));
+                return `<option value="${y}" ${y === l.eventYear ? "selected" : ""}>${y}年（${age}歲・${stageLbl}）</option>`;
+              }).join("")}
             </select>
           </div>
           <div class="field">
@@ -11583,41 +11869,113 @@ function renderModeLove(root) {
       if (mNow && mNow.value) l.marriageYear = Number(mNow.value);
       const cNow = document.getElementById("ml-cyr");
       if (cNow && cNow.value) l.childStartYear = Number(cNow.value);
-      saveModeState();
-      const res = buildLoveResult();
-      Sound.confirm();
-      const loveMilestones = {};
-      loveMilestones[l.eventYear] = [{
-        pill: `${l.eventYear}轉折`,
-        title: activeScen.label,
-        sub: "命運在這一刻悄悄轉彎"
-      }];
       const marriedNow = l.marryIntent === "yes" && l.marriageYear;
       const kidsNow = (l.plannedKids || 0) > 0;
       const cYearNow = l.childStartYear || Math.min(2026, (marriedNow ? l.marriageYear : l.eventYear) + 1);
+      // 戲劇張力：若結婚已滿 4 年以上，有機會觸發「前夫／前妻」轉折（並寫入 l.divorceYear）
+      l.divorceYear = 0;
+      if (marriedNow && (2027 - l.marriageYear) >= 4) {
+        const divProb = ["no_breakup", "family_no", "no_situ", "first_love"].includes(activeScen.id) ? 0.34 : 0.22;
+        if (Math.random() < divProb) {
+          l.divorceYear = clamp(l.marriageYear + 2 + Math.floor(Math.random() * Math.max(1, 2026 - l.marriageYear - 2)), l.marriageYear + 2, 2026);
+        }
+      }
+      saveModeState();
+      const res = buildLoveResult();
+      Sound.confirm();
+      const birthY = ms.player.birthYear || 1995;
+      const startAge = Math.max(13, l.eventYear - birthY);
+      const startRole = startAge <= 17 ? "初戀" : "曖昧對象";
+      const loveMilestones = {};
+      loveMilestones[l.eventYear] = [{
+        pill: `${l.eventYear}${startRole}`,
+        title: `${activeScen.label}（${startRole}）`,
+        sub: startAge <= 15 ? "國一操場與福利社的青春，命運在這一刻悄悄轉彎" : "從這一刻起，心動成為你往後最難忘的伏筆"
+      }];
+
+      // 若從國中／高中開始，加入「曖昧對象」→「男/女朋友」的身分升級
+      const crushYr = Math.min(2026, l.eventYear + (startAge <= 15 ? 2 : 1));
+      const gfYr = Math.min(2026, l.eventYear + (startAge <= 15 ? 4 : (startAge <= 18 ? 2 : 1)));
+      if (startAge <= 17 && crushYr < (marriedNow ? l.marriageYear : 2027)) {
+        if (!loveMilestones[crushYr]) loveMilestones[crushYr] = [];
+        loveMilestones[crushYr].push({ pill: `${crushYr}曖昧`, title: `身分升級：曖昧對象`, sub: `深夜傳不完的訊息，對方正式成了你的曖昧對象` });
+      }
+      if (gfYr > l.eventYear && gfYr < (marriedNow ? l.marriageYear : 2027) && (marriedNow || l.marryIntent === "maybe" || kidsNow)) {
+        if (!loveMilestones[gfYr]) loveMilestones[gfYr] = [];
+        loveMilestones[gfYr].push({ pill: `${gfYr}交往`, title: `正式成為「${PT.gf}」`, sub: `終於牽起對方的手，身分從曖昧對象變成你的${PT.gf}` });
+      }
+
       if (marriedNow) {
+        if (l.marriageYear - 1 > l.eventYear) {
+          const propYr = l.marriageYear - 1;
+          if (!loveMilestones[propYr]) loveMilestones[propYr] = [];
+          loveMilestones[propYr].push({
+            pill: `${propYr}求婚`,
+            title: `${propYr} 年・求婚成功`,
+            sub: `單膝下跪掏出戒指的那一刻，從「${PT.gf}」準備邁向「${PT.spouse}」`
+          });
+        }
         const isCovidWed = l.marriageYear >= 2019 && l.marriageYear <= 2021;
         if (!loveMilestones[l.marriageYear]) loveMilestones[l.marriageYear] = [];
         loveMilestones[l.marriageYear].push({
-          pill: `${l.marriageYear}婚禮`,
-          title: isCovidWed ? `${l.marriageYear} 口罩下的「我願意」` : `${l.marriageYear} 年走進禮堂`,
-          sub: isCovidWed ? "宴客縮成家宴與視訊敬酒，但彼此更緊了" : "交換戒指的那一刻，全世界都安靜了"
+          pill: `${l.marriageYear}${PT.spouse}`,
+          title: isCovidWed ? `${l.marriageYear} 口罩下的「${PT.spouse}」` : `${l.marriageYear} 年・升格「${PT.spouse}」`,
+          sub: isCovidWed ? `宴客縮成家宴與視訊敬酒，正式把對方寫進配偶欄` : `交換戒指的那一刻，全世界都安靜了`
         });
       }
+
+      // 小孩陸續出生（非雙胞胎時每 2 年一位）
+      const childYears = [];
       if (kidsNow) {
-        const isCovidKid = cYearNow >= 2019 && cYearNow <= 2021;
-        if (!loveMilestones[cYearNow]) loveMilestones[cYearNow] = [];
-        loveMilestones[cYearNow].push({
-          pill: `${cYearNow}迎新`,
-          title: isCovidKid ? `${cYearNow} 疫情中迎接新生命` : `${cYearNow} 年家裡多了哭聲`,
-          sub: l.isTwins ? "居然還是雙胞胎！兩人直接升級史詩模式" : `迎接 ${l.plannedKids} 位寶貝，從此夜晚再也沒完整睡過`
+        const cnt = Math.min(4, l.plannedKids || 1);
+        if (l.isTwins) {
+          childYears.push(cYearNow);
+          if (!loveMilestones[cYearNow]) loveMilestones[cYearNow] = [];
+          loveMilestones[cYearNow].push({
+            pill: `${cYearNow}雙寶`,
+            title: `${cYearNow} 年迎來雙胞胎！`,
+            sub: `一次抱回兩位寶貝，兩人直接升級史詩模式`
+          });
+        } else {
+          for (let k = 0; k < cnt; k++) {
+            const ky = clamp(cYearNow + k * 2, l.eventYear, 2026);
+            childYears.push(ky);
+            if (!loveMilestones[ky]) loveMilestones[ky] = [];
+            const isCovidKid = ky >= 2019 && ky <= 2021;
+            loveMilestones[ky].push({
+              pill: `${ky}第${k + 1}胎`,
+              title: isCovidKid ? `${ky} 疫情中迎來第 ${k + 1} 位寶貝` : `${ky} 年・第 ${k + 1} 位寶貝出生`,
+              sub: k === 0 ? `家裡多了第一個哭聲，從此夜晚再也沒完整睡過` : `家裡再添一位新成員，從此熱鬧度直接翻倍`
+            });
+          }
+        }
+      }
+
+      if (l.divorceYear > 0) {
+        if (!loveMilestones[l.divorceYear]) loveMilestones[l.divorceYear] = [];
+        loveMilestones[l.divorceYear].push({
+          pill: `${l.divorceYear}${PT.exSpouse}`,
+          title: `${l.divorceYear} 年・變回「${PT.exSpouse}」`,
+          sub: `簽下協議書那天風很安靜，曾經的「${PT.spouse}」退回成了「${PT.exSpouse}」`
         });
       }
+
+      const getRoleAt = (y) => {
+        if (l.divorceYear > 0 && y >= l.divorceYear) return PT.exSpouse;
+        if (marriedNow && y >= l.marriageYear) return PT.spouse;
+        if (marriedNow && y === l.marriageYear - 1 && l.marriageYear > l.eventYear) return "求婚對象";
+        if ((marriedNow || l.marryIntent === "maybe" || kidsNow) && y >= gfYr) return PT.gf;
+        const a = Math.max(13, y - birthY);
+        if (a <= 16) return "初戀";
+        return "曖昧對象";
+      };
+
       const partnerDisp = l.partnerNote ? `「${l.partnerNote}」` : "另一半";
       const loveUsed = new Set();
       const loveTimeline = buildYearlyStoryTimeline("love", l.eventYear, 2027, {
         milestonesByYear: loveMilestones,
         getStateAt: (y) => {
+          if (l.divorceYear > 0 && y >= l.divorceYear) return "divorced";
           if (kidsNow && y >= cYearNow) return "withKids";
           if (marriedNow && y >= l.marriageYear) return "marriedNoKids";
           if (!marriedNow && l.marryIntent !== "maybe" && !kidsNow) return "single";
@@ -11626,71 +11984,83 @@ function renderModeLove(root) {
         describeYear: (y, world, st) => {
           const togetherN = Math.max(1, y - l.eventYear + 1);
           const mN = marriedNow ? Math.max(1, y - l.marriageYear + 1) : 0;
+          const bornSoFar = childYears.filter(cy => cy <= y).length;
+          const displayKids = l.isTwins && bornSoFar > 0 ? (l.plannedKids || 2) : bornSoFar;
           const kidAge = kidsNow ? Math.max(0, y - cYearNow) : -1;
-          const vars = { partner: partnerDisp, togetherN, mN, kidAge };
+          const role = getRoleAt(y);
+          const pNameWithRole = l.partnerNote ? `${role}「${l.partnerNote}」` : role;
+          const vars = { partner: pNameWithRole, togetherN, mN, kidAge };
           if (world) {
             if (y === 2020) {
-              if (st === "withKids") return { sub: `COVID-19 爆發那年孩子才 ${kidAge} 歲，兩人每天狂噴酒精消毒奶瓶與門把，緊緊守住這個小家。` };
-              if (st === "marriedNoKids") return { sub: `結婚第 ${mN} 年遇上全球封城，蜜月與旅行被迫取消，但兩個人在家重看了好多部電影。` };
-              if (st === "single") return { sub: `一個人在租屋處盯著每日確診數字，更懂得照顧自己，也偶爾想起${partnerDisp}。` };
-              return { sub: `戴口罩約會與視訊晚餐成了今年日常，但這場停頓讓你確認${partnerDisp}就是想陪下去的人。` };
+              if (st === "withKids") return { sub: `COVID-19 爆發那年家裡有 ${displayKids} 位孩子（老大 ${kidAge} 歲），跟${pNameWithRole}每天狂噴酒精消毒奶瓶，緊緊守住這個小家。` };
+              if (st === "marriedNoKids") return { sub: `結婚第 ${mN} 年遇上全球封城，蜜月取消，但跟${pNameWithRole}在家重看了好多部電影。` };
+              if (st === "divorced") return { sub: `封城那年一個人在家，偶然想起${PT.exSpouse}${l.partnerNote ? `「${l.partnerNote}」` : ""}，原來放手也是長大的一部分。` };
+              if (st === "single") return { sub: `一個人在租屋處盯著每日確診數字，更懂得照顧自己，也偶爾想起${pNameWithRole}。` };
+              return { sub: `戴口罩約會與視訊晚餐成了今年日常，但這場停頓讓你確認${pNameWithRole}就是想陪下去的人。` };
             }
             if (y === 2021) {
-              if (st === "withKids") return { sub: `三級警戒直接體驗「遠距上班＋帶 ${kidAge} 歲小孩」地獄模式，深夜等孩子睡著兩人在陽台吃鹹酥雞乾杯！` };
-              if (st === "marriedNoKids") return { sub: `三級警戒天天跟${partnerDisp}大眼瞪小眼，搶菜煮咖哩差點把廚房炸掉，但也笑到不行。` };
-              if (st === "single") return { sub: `三級警戒天天自己煮泡麵追劇，滑過${partnerDisp}的限動，突然有一點好奇對方過得好不好。` };
-              return { sub: `三級警戒讓見面變得很珍貴，你們約好「等解封就一起飛日本」，把思念存進明年的行事曆。` };
+              if (st === "withKids") return { sub: `三級警戒直接體驗「遠距上班＋帶 ${displayKids} 位小孩」地獄模式，深夜等孩子睡著跟${pNameWithRole}在陽台吃鹹酥雞乾杯！` };
+              if (st === "marriedNoKids") return { sub: `三級警戒天天跟${pNameWithRole}大眼瞪小眼，搶菜煮咖哩差點把廚房炸掉，但也笑到不行。` };
+              if (st === "divorced") return { sub: `三級警戒學會自己煮飯整理房間，跟過去那段與${PT.exSpouse}的往事好好和解。` };
+              if (st === "single") return { sub: `三級警戒天天自己煮泡麵追劇，滑過${pNameWithRole}的限動，突然有一點好奇對方過得好不好。` };
+              return { sub: `三級警戒讓見面變得很珍貴，你跟${pNameWithRole}約好「等解封就一起飛日本」。` };
             }
             if (y === 2022 && (st === "withKids" || st === "marriedNoKids")) {
               return { sub: st === "withKids"
-                ? `暴力升息與通膨年，奶粉尿布樣樣漲，兩人邊比價搶特價邊拉拔 ${kidAge} 歲的孩子長大。`
-                : `物價與房租很有感，結婚第 ${mN} 年的你們學會互相分擔帳單，日子雖累但心裡很暖。` };
+                ? `暴力升息與通膨年，奶粉尿布樣樣漲，跟${pNameWithRole}邊比價搶特價邊拉拔 ${displayKids} 位孩子長大。`
+                : `物價與房租很有感，結婚第 ${mN} 年的你和${pNameWithRole}學會互相分擔帳單，日子雖累但心裡很暖。` };
             }
             if (y === 2023) {
               return {
                 title: `${y} 年・解封後的第一場旅行`,
                 sub: st === "withKids"
-                  ? `終於能帶 ${kidAge} 歲的孩子搭飛機出國，在機場雖然手忙腳亂，但全家笑容超燦爛。`
-                  : (st === "single"
+                  ? `終於能跟${pNameWithRole}帶 ${displayKids} 位孩子搭飛機出國，在機場手忙腳亂，但全家笑容超燦爛。`
+                  : (st === "single" || st === "divorced"
                     ? `國境重開後你訂了張一個人的機票，在異國街頭喝著咖啡，終於和過去的自己和解。`
-                    : `口罩解禁、國境打開，你跟${partnerDisp}把疫情欠彼此的那場旅行終於補上了。`)
+                    : `口罩解禁、國境打開，你跟${pNameWithRole}把疫情欠彼此的那場旅行終於補上了。`)
               };
             }
             if (y === 2024) {
               return {
                 title: `${y} 年・把平凡過成浪漫`,
                 sub: st === "withKids"
-                  ? `孩子已經 ${kidAge} 歲，每天回家都有人衝過來抱大腿，吵歸吵卻覺得家裡好滿。`
+                  ? `老大已經 ${kidAge} 歲，每天回家都有 ${displayKids} 位寶貝衝過來抱大腿，吵歸吵卻覺得家裡好滿。`
                   : (st === "marriedNoKids"
-                    ? `結婚第 ${mN} 年，兩人不需要盛大節日，下班順路買彼此愛吃的宵夜就是最踏實的浪漫。`
-                    : (st === "single"
-                      ? `這一年學會把生活過得越來越講究，偶爾朋友聚會問起近況，你笑說「我很享受現在」。`
-                      : `相伴第 ${togetherN} 年，你們學會放下手機好好吃頓飯，傾聽彼此今天過得好不好。`))
+                    ? `結婚第 ${mN} 年，跟${pNameWithRole}不需要盛大節日，下班順路買宵夜就是最踏實的浪漫。`
+                    : (st === "single" || st === "divorced"
+                      ? `這一年學會把生活過得越來越講究，朋友問起近況，你笑說「我現在很自在」。`
+                      : `相伴第 ${togetherN} 年，跟${pNameWithRole}學會放下手機好好吃頓飯。`))
               };
             }
             if (y === 2025) {
               return {
                 title: `${y} 年・歲月裡最穩的依靠`,
                 sub: st === "withKids"
-                  ? `拉拔 ${kidAge} 歲的孩子又過了一年，你跟${partnerDisp}在客廳對看一眼，都有一種戰友般的默契。`
-                  : (st === "single"
-                    ? `生活節奏變快了，你把自己照顧得很好，心裡也依然替對的人留著一個位子。`
-                    : `外面的世界轉得飛快，回到家只要看見${partnerDisp}的笑容，所有的焦慮都安靜下來。`)
+                  ? `拉拔 ${displayKids} 位孩子又過了一年，你跟${pNameWithRole}在客廳對看一眼，都有一種戰友般的默契。`
+                  : (st === "single" || st === "divorced"
+                    ? `生活節奏變快了，你把自己照顧得很好，心裡也依然替下一段風景留著位子。`
+                    : `外面的世界轉得飛快，回到家只要看見${pNameWithRole}的笑容，所有的焦慮都安靜下來。`)
               };
             }
             return null;
+          }
+          if (st === "divorced") {
+            return {
+              title: `${y} 年・${PT.exSpouse}之後的獨自生活`,
+              sub: `與${PT.exSpouse}分開後，你重新學會把日子過好${displayKids > 0 ? `，週末還是會帶著 ${displayKids} 位孩子去公園放電` : "，把時間還給朋友、運動與自己"}。`
+            };
           }
           if (st === "withKids") {
             const kStage = kidAge <= 0 ? "剛出生" : (kidAge <= 2 ? "學步期" : (kidAge <= 5 ? "幼稚園" : (kidAge <= 11 ? "國小" : "青春期")));
             const poolKey = kidAge <= 2 ? "withKids_baby" : (kidAge <= 5 ? "withKids_prek" : (kidAge <= 11 ? "withKids_school" : "withKids_teen"));
             return {
-              title: `${y} 年・孩子 ${kidAge} 歲（${kStage}）`,
+              title: `${y} 年・${displayKids} 位孩子（老大 ${kidAge} 歲・${kStage}）`,
               sub: pickRichStory(RICH_MODE_STORIES.love[poolKey], vars, loveUsed)
             };
           }
           if (st === "marriedNoKids") {
             return {
-              title: `${y} 年・結婚第 ${mN} 年`,
+              title: `${y} 年・${PT.spouse}第 ${mN} 年`,
               sub: pickRichStory(RICH_MODE_STORIES.love.marriedNoKids, vars, loveUsed)
             };
           }
@@ -11700,8 +12070,15 @@ function renderModeLove(root) {
               sub: pickRichStory(RICH_MODE_STORIES.love.single, vars, loveUsed)
             };
           }
+          const ageNow = Math.max(13, y - birthY);
+          if (ageNow <= 17 && !marriedNow) {
+            return {
+              title: `${y} 年・${ageNow} 歲・${role}`,
+              sub: `下課總會偷偷多看${pNameWithRole}兩眼，交換考卷與飲料就是這一年最心動的大事。`
+            };
+          }
           return {
-            title: `${y} 年・相伴第 ${togetherN} 年`,
+            title: `${y} 年・${role}第 ${togetherN} 年`,
             sub: pickRichStory(RICH_MODE_STORIES.love.dating, vars, loveUsed)
           };
         },
@@ -11749,8 +12126,26 @@ function buildLoveResult() {
   };
   const scenTwist = scenTwists[scen.id] || scen.hook;
   const yearsSinceEvent = Math.max(1, 2027 - (l.eventYear || 2018));
+  const PT = getPartnerTerms();
+  const divorced = married && l.divorceYear > 0;
 
-  if (!married && !maybeMarry && kids === 0) {
+  if (divorced) {
+    posterTheme = "poster-melancholy";
+    posterRank = "重啟人生";
+    heroValue = kids > 0 ? `離婚・${kids} 位孩子` : "恢復單身・曾婚";
+    heroSub = `${mYear} 結婚 → ${l.divorceYear} 成為${PT.exSpouse}`;
+    headline = `${scen.short}後曾經走進禮堂，最後卻把「${PT.spouse}」還給了歲月`;
+    summary = `${l.eventYear} 年的「${scen.label}」讓你們從初戀一路走到 ${mYear} 年結婚，卻在 ${l.divorceYear} 年決定分開，對方從此成為你的「${PT.exSpouse}」。2027 年的你，學會笑著說「我們曾經很相愛」。`;
+    chapters = [
+      { title: "曾經的永遠", text: `${scen.hook} 後來你們真的從曖昧對象、${PT.gf}走到求婚與婚禮，那幾年是真的甜過。` },
+      { title: `${l.divorceYear} 轉折`, text: `柴米油鹽與彼此節奏的落差慢慢累積，簽下協議書那天風很安靜，曾經的${PT.spouse}退回成了${PT.exSpouse}。` },
+      { title: "2027 的你", text: kids > 0 ? `雖然分開了，但你們依然一起守護 ${kids} 位孩子長大。2027 年你把生活重新收拾好，學會更溫柔地愛自己。` : `2027 年的你已經走出低谷，偶爾路過當年常去的店，會想起${PT.exSpouse}${l.partnerNote ? `「${l.partnerNote}」` : ""}，然後輕輕微笑往前走。` }
+    ];
+    regretTitle = "如果當年少吵那一次架，現在還會在同一張餐桌嗎？";
+    regretText = `有些關係不是不夠愛，只是走到了各自的終點。變成${PT.exSpouse}以後，你們都在彼此的青春裡留下最深的刻痕。`;
+    regretDiff = `戲劇張力 96% ／ 成長值 94%`;
+    meters = { free: 78, warm: 48, emo: 84, drama: 96 };
+  } else if (!married && !maybeMarry && kids === 0) {
     posterTheme = "poster-melancholy";
     posterRank = "瀟灑獨行";
     heroValue = "頂級自由單身";
